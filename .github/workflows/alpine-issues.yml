@@ -451,6 +451,7 @@ jobs:
         with:
           name: MshellImage-${{ steps.build-loader.outputs.TAG }}-${{ env.model }}-${{ env.version }}
           path: /opt/output
+          retention-days: 5
 
       - name: Check existing success comment
         if: env.iscustom == 'true' && success()
