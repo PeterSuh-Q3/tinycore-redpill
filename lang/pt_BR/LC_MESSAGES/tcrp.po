@@ -1099,3 +1099,9 @@ msgstr "Restauração dos módulos originais do Synology DSM U0 (de hda1.tgz)"
 #: menu_m.sh:build-pre-option
 msgid "When enabled, the next loader build downloads a fresh Synology PAT and embeds its hda1.tgz in initrd-dsm."
 msgstr "Quando ativada, a próxima compilação do loader baixa um novo PAT da Synology e inclui o hda1.tgz em initrd-dsm."
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "Somente discos de dados NVMe foram detectados. Um sistema apenas com NVMe pode precisar do complemento nvmesystem. Abrir as opções de compilação para verificar e ativar?"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "Não foi possível atualizar ou salvar a seleção de nvmesystem. Verifique a configuração do carregador."

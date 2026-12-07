@@ -1099,3 +1099,9 @@ msgstr "የSynology DSM U0 ኦሪጅናል ሞዱል መመለስ (ከ hda1.tgz)
 #: menu_m.sh:build-pre-option
 msgid "When enabled, the next loader build downloads a fresh Synology PAT and embeds its hda1.tgz in initrd-dsm."
 msgstr "ሲነቃ በሚቀጥለው የሎደር ግንባታ አዲስ የSynology PAT ያወርዳል እና hda1.tgz ን በinitrd-dsm ውስጥ ያካትታል።"
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "የNVMe የውሂብ ዲስኮች ብቻ ተገኝተዋል። NVMe ብቻ የሚጠቀም ስርዓት nvmesystem ተጨማሪ ሊፈልግ ይችላል። ለመመርመርና ለማንቃት የግንባታ አማራጮችን ይክፈቱ?"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "የnvmesystem ምርጫን ማዘመን ወይም ማስቀመጥ አልተቻለም። የሎደር ቅንብሩን ያረጋግጡ።"

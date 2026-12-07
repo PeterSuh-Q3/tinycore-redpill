@@ -1099,3 +1099,9 @@ msgstr "กู้คืนโมดูล Synology DSM U0 ต้นฉบับ 
 #: menu_m.sh:build-pre-option
 msgid "When enabled, the next loader build downloads a fresh Synology PAT and embeds its hda1.tgz in initrd-dsm."
 msgstr "เมื่อเปิดใช้ การสร้างตัวโหลดครั้งถัดไปจะดาวน์โหลด Synology PAT ใหม่และรวม hda1.tgz ไว้ใน initrd-dsm"
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "ตรวจพบดิสก์ข้อมูล NVMe เท่านั้น ระบบที่ใช้ NVMe อย่างเดียวอาจต้องใช้ส่วนเสริม nvmesystem ต้องการเปิดตัวเลือกการสร้างเพื่อตรวจสอบและเปิดใช้งานหรือไม่?"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "ไม่สามารถปรับปรุงหรือบันทึกตัวเลือก nvmesystem ได้ โปรดตรวจสอบการตั้งค่าโหลดเดอร์"

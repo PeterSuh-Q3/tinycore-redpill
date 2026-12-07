@@ -1099,3 +1099,9 @@ msgstr "還原 Synology DSM U0 原廠模組（來自 hda1.tgz）"
 #: menu_m.sh:build-pre-option
 msgid "When enabled, the next loader build downloads a fresh Synology PAT and embeds its hda1.tgz in initrd-dsm."
 msgstr "啟用後，下次建置載入器時會重新下載 Synology PAT，並將其中的 hda1.tgz 放入 initrd-dsm。"
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "偵測到的資料磁碟均為 NVMe。僅使用 NVMe 的系統可能需要 nvmesystem 附加元件。是否開啟建置選項以檢查並啟用？"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "無法更新或儲存 nvmesystem 選項。請檢查載入器設定。"

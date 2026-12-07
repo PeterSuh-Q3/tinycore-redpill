@@ -1099,3 +1099,9 @@ msgstr "Pemulihan modul asli Synology DSM U0 (dari hda1.tgz)"
 #: menu_m.sh:build-pre-option
 msgid "When enabled, the next loader build downloads a fresh Synology PAT and embeds its hda1.tgz in initrd-dsm."
 msgstr "Jika diaktifkan, build loader berikutnya mengunduh PAT Synology baru dan menyertakan hda1.tgz di initrd-dsm."
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "Hanya disk data NVMe yang terdeteksi. Sistem khusus NVMe mungkin memerlukan addon nvmesystem. Buka opsi build untuk memeriksa dan mengaktifkannya?"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "Pilihan nvmesystem tidak dapat diperbarui atau disimpan. Periksa konfigurasi loader."

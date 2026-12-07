@@ -1099,3 +1099,9 @@ msgstr "Восстановление оригинальных модулей Syn
 #: menu_m.sh:build-pre-option
 msgid "When enabled, the next loader build downloads a fresh Synology PAT and embeds its hda1.tgz in initrd-dsm."
 msgstr "При включении следующая сборка загрузчика скачает новый PAT Synology и включит его hda1.tgz в initrd-dsm."
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "Обнаружены только диски данных NVMe. Для системы только с NVMe может потребоваться дополнение nvmesystem. Открыть параметры сборки для проверки и включения?"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "Не удалось изменить или сохранить выбор nvmesystem. Проверьте настройки загрузчика."

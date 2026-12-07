@@ -1103,3 +1103,9 @@ msgstr "Wi-Fi configuration saved. Rebuild the loader to apply it."
 #: MSGZZ280
 msgid "Could not save the Wi-Fi configuration."
 msgstr "Could not save the Wi-Fi configuration."
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "Could not update or save the nvmesystem selection. Check the loader configuration."

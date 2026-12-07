@@ -3292,18 +3292,77 @@ function synopart() {
   done
 }
 
+# Restore the saved nvmesystem choice after redpill-load is freshly cloned.
+# Never interpret a missing/invalid addon list as a successful restoration.
+function setNvmeSystemAddon() {
+  local bundled="/home/tc/redpill-load/bundled-exts.json" tmp operation="${1:-}"
+  [ -f "$bundled" ] && jq -e 'type == "object"' "$bundled" >/dev/null 2>&1 || return 1
+  tmp=$(mktemp "${bundled}.nvmesystem.XXXXXX") || return 1
+  if jq --arg operation "$operation" --arg url 'https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-addons/main/nvmesystem/rpext-index.json' \
+      'if $operation == "enable" then . + {nvmesystem:$url} elif $operation == "disable" then del(.nvmesystem) else error("invalid operation") end' \
+      "$bundled" > "$tmp" && mv -f "$tmp" "$bundled"; then
+    return 0
+  else
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
+function reconcileNvmeSystemMenu() {
+  local bundled="/home/tc/redpill-load/bundled-exts.json"
+  [ "$(readConfigKey general nvmesystem)" = "true" ] || return 0
+  [ -f "$bundled" ] && jq -e 'type == "object"' "$bundled" >/dev/null 2>&1 || return 1
+  jq -e 'has("nvmesystem")' "$bundled" >/dev/null 2>&1 && return 0
+  setNvmeSystemAddon enable || return 1
+  echo '[nvmesystem] Restored saved selection in bundled-exts.json.'
+}
+
+# Only offer guidance when every discovered data disk is NVMe, and the loader
+# disk is positively identified. Optical, loop and device-mapper nodes are not
+# disks; a missing/unknown transport or any non-NVMe disk makes this fail safe.
+function onlyNvmeDataDisks() {
+  local loader="${loaderdisk_raw:-${loaderdisk:-}}" disks
+  [ "${MSHELL_DOCKER_BUILDER:-0}" != "1" ] || return 1
+  loader="${loader#/dev/}"
+  [[ "$loader" =~ ^(nvme[0-9]+n[0-9]+|mmcblk[0-9]+)p$ ]] && loader="${loader%p}"
+  [ -n "$loader" ] || return 1
+  disks=$(lsblk -dn -o NAME,TYPE,TRAN 2>/dev/null) || return 1
+  printf '%s\n' "$disks" | awk -v loader="$loader" '
+    $2 == "disk" {
+      if ($1 == loader) { found=1; next }
+      count++
+      if ($1 !~ /^nvme[0-9]+n[0-9]+$/ || $3 != "nvme") other=1
+    }
+    END { exit !(found && count > 0 && !other) }
+  '
+}
+
+function offerNvmeSystemBeforeBuild() {
+  local bundled="/home/tc/redpill-load/bundled-exts.json" message
+  reconcileNvmeSystemMenu || return 1
+  jq -e 'type == "object" and has("nvmesystem")' "$bundled" >/dev/null 2>&1 && return 1
+  onlyNvmeDataDisks || return 1
+  message=$(gettext 'tcrp' 'Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?')
+  if dialog --backtitle "$(backtitle)" --title 'nvmesystem' --yesno "$message" 0 0; then
+    build-pre-option f
+    return 0
+  fi
+  return 1
+}
+
 function build-pre-option() {
 
   # a(selectldrmode), b(seleudev) 는 최상위 메뉴의 k/c 가 여기로 종속된
   # 것이다 - 문구(MSG06/MSG01)는 원래 최상위에서 쓰던 것을 그대로 재사용
   # (MSGID 변경 없음). 최초 진입 시 a(구 k)가 디폴트 인덱스로 선택된다.
   # 캐시 패널 크기는 e, NVMe/vmtools-qemuga/sanmanager-repair 항목은 f/g/h에 배치.
-  default_resp="a"
+  default_resp="${1:-a}"
 
   MSG64="vmtools-qemuga addon"
   MSG65="sanmanager repair (Use only when package issue occurs)"
 
   while true; do
+    reconcileNvmeSystemMenu || echo '[nvmesystem] Could not restore saved addon selection.' >&2
     # vmtoolsaction/nvmeaction 은 최상위 Main loop 에서만 재계산되므로, 이
     # 함수 자신의 while 루프 안에서 f)/g)/h) 토글을 반복해도 그 값이 갱신되지
     # 않아 화면에는 한 번 나갔다 다시 들어와야 반영되는 문제가 실기에서
@@ -3372,20 +3431,27 @@ Do you really want to continue enabling nvmesystem?" 0 0
         if [ $? -ne 0 ]; then
           continue
         fi
-        del-addon "nvmesystem"
-        jsonfile=$(jq --arg url "https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-addons/main/nvmesystem/rpext-index.json" \
-          '. + {"nvmesystem": $url}' /home/tc/redpill-load/bundled-exts.json) \
-          && echo "${jsonfile}" | jq . > /home/tc/redpill-load/bundled-exts.json
+        setNvmeSystemAddon enable || {
+            dialog --msgbox "$(gettext 'tcrp' 'Could not update or save the nvmesystem selection. Check the loader configuration.')" 0 0
+            continue
+          }
         NVMES="true"
         BLOCK_DDSML="Y"
         DMPM="EUDEV"
       else
-        del-addon "nvmesystem"
+        setNvmeSystemAddon disable || {
+          dialog --msgbox "$(gettext 'tcrp' 'Could not update or save the nvmesystem selection. Check the loader configuration.')" 0 0
+          continue
+        }
         NVMES="false"
         BLOCK_DDSML="N"
         DMPM="DDSML"
       fi
-      writeConfigKey "general" "nvmesystem" "${NVMES}"
+      if ! writeConfigKey "general" "nvmesystem" "${NVMES}"; then
+        if [ "${NVMES}" = "true" ]; then setNvmeSystemAddon disable || true; else setNvmeSystemAddon enable || true; fi
+        dialog --msgbox "$(gettext 'tcrp' 'Could not update or save the nvmesystem selection. Check the loader configuration.')" 0 0
+        continue
+      fi
       writeConfigKey "general" "devmod" "${DMPM}"
       notify_config_saved rebuild
       NEXT="z" ;;
@@ -4913,6 +4979,7 @@ chk_shr_ex
 _gv=""; kver=""; origin_plat=""; drmmode=""
 
 while true; do
+  reconcileNvmeSystemMenu || echo '[nvmesystem] Could not restore saved addon selection.' >&2
   _gv="$(resolveLiveKver)" || _gv="unknown|unknown"
   kver="${_gv%%|*}"
   if [ "${MDLNAME}" = "all-modules" ]; then
@@ -5076,6 +5143,15 @@ while true; do
     p) # epyc7003ntb (PAS7700): 단일(single) standalone 방식으로 통일 —
        # 이중 컨트롤러 역할 선택 다이얼로그(ntbfsdn)는 제거했다. 피어가 없으므로
        # 두 번째 박스도 불필요하며, 설치는 misc addon 의 단일 노드 우회로 진행된다.
+       if ! reconcileNvmeSystemMenu; then
+         dialog --msgbox "$(gettext 'tcrp' 'Could not update or save the nvmesystem selection. Check the loader configuration.')" 0 0
+         NEXT="z"
+         continue
+       fi
+       if offerNvmeSystemBeforeBuild; then
+         NEXT="p"
+         continue
+       fi
        if [ "${LDRMODE}" == "FRIEND" ]; then
          make_with_progress "fri" "${PREVENT_INIT}"
        #else  

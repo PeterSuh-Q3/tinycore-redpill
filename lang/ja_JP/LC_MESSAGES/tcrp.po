@@ -1099,3 +1099,9 @@ msgstr "Synology DSM U0 純正モジュールの復元（hda1.tgz から）"
 #: menu_m.sh:build-pre-option
 msgid "When enabled, the next loader build downloads a fresh Synology PAT and embeds its hda1.tgz in initrd-dsm."
 msgstr "有効にすると、次回のローダービルドでSynology PATを新規ダウンロードし、そのhda1.tgzをinitrd-dsmに含めます。"
+
+msgid "Only NVMe data disks were detected. The nvmesystem addon may be required for an NVMe-only system. Open the build options to review and enable it?"
+msgstr "データディスクとしてNVMeのみが検出されました。NVMeのみのシステムではnvmesystemアドオンが必要な場合があります。ビルドオプションを開いて確認し、有効にしますか？"
+
+msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
+msgstr "nvmesystemの選択を更新または保存できませんでした。ローダー設定を確認してください。"
