@@ -2,8 +2,8 @@
 
 set -u # Unbound variable errors are not allowed
 
-rploaderver="1.4.7.3"
-builddate="2026.11.21"
+rploaderver="1.4.7.4"
+builddate="2026.12.08"
 redpillmake="prod"
 
 # raw.githubusercontent.com 은 경로 기준으로 최대 5분(max-age=300) CDN 캐싱한다.
@@ -1096,6 +1096,7 @@ function history() {
     1.4.7.1 Raise the minimum Alpine OpenSSH package version
     1.4.7.2 Improve Alpine OpenSSH security and include offline WiFi scanning tools
     1.4.7.3 Add junior WiFi setup Intel Mac USB support and Gen8 compatibility guidance
+    1.4.7.4 Improve NVMe system guidance and legacy hardware compatibility
     --------------------------------------------------------------------------------------
 EOF
 }
@@ -1867,6 +1868,9 @@ EOF
 # 2026.11.21 v1.4.7.3
 # Add junior WiFi setup Intel Mac USB support and Gen8 compatibility guidance
 
+# 2026.12.08 v1.4.7.4
+# Improve NVMe system guidance and legacy hardware compatibility
+
 function showlastupdate() {
     cat <<'EOF'
 
@@ -2316,6 +2320,9 @@ function showlastupdate() {
 
 # 2026.11.21 v1.4.7.3
 # Add junior WiFi setup Intel Mac USB support and Gen8 compatibility guidance
+
+# 2026.12.08 v1.4.7.4
+# Improve NVMe system guidance and legacy hardware compatibility
 EOF
 }
 
