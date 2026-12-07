@@ -15,6 +15,15 @@ mkdir -p "${ADDONS_DIR}"
 # when the current machine/platform/kernel no longer qualifies.
 rm -f "${ADDONS_DIR}"/syno-amdgpu-runtime-*.spk "${ADDONS_DIR}/amdgpu-driver.json"
 
+# These HP MicroServer generations expose an older AMD onboard VGA which is
+# not sufficient evidence that the AMDGPU runtime is applicable. Exclude the
+# entire CPU family, including systems with an additional AMD graphics card.
+CPU_MODEL="$(cat /proc/cpuinfo 2>/dev/null | grep -im1 '^model name[[:space:]]*:' || true)"
+if printf '%s\n' "${CPU_MODEL}" | grep -Eiq 'AMD.*(^|[^[:alnum:]])N(36|40|54)L([^[:alnum:]]|$)'; then
+  echo "[amdgpu] HP MicroServer N36L/N40L/N54L CPU detected; runtime auto-install skipped"
+  exit 0
+fi
+
 # AMD userspace runtime integrates the SynoCommunity Jellyfin SPK. Only stage
 # it for the x64 platforms declared by that package's current DSM 7.2+ build.
 # This is intentionally narrower than the amdgpu.ko platform set: a kernel
