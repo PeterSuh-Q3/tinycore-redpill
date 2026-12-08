@@ -8377,6 +8377,21 @@ NCEOF
     #sudo chmod +x $rdtemp/usr/sbin/losetup
 
     RAMDISK_PATH="$rdtemp"
+    # Wi-Fi configuration must remain root-only, but the surrounding addons
+    # staging directory and build-generated metadata must be writable by the
+    # current builder.  Do not recursively change extracted archive owners.
+    [ ! -L "$rdtemp/addons" ] || { echo '[addons] Refusing symlink staging directory' >&2; return 99; }
+    sudo mkdir -p "$rdtemp/addons" || return 99
+    sudo chown "$(id -u):$(id -g)" "$rdtemp/addons" || return 99
+    local _addon_file
+    for _addon_file in VERSION LKM_VERSION MODULES_VERSION MODULE_TYPE DMI synoinfo.conf mshell-manager.json synosmartinfo.json amdgpu-driver.json; do
+        [ ! -L "$rdtemp/addons/$_addon_file" ] || { echo "[addons] Refusing symlink: $_addon_file" >&2; return 99; }
+        if [ -e "$rdtemp/addons/$_addon_file" ]; then
+            [ -f "$rdtemp/addons/$_addon_file" ] || return 99
+            sudo chown "$(id -u):$(id -g)" "$rdtemp/addons/$_addon_file" || return 99
+        fi
+    done
+    [ -w "$rdtemp/addons" ] || { echo '[addons] Staging directory is not writable' >&2; return 99; }
     # Encode SSID/password as hex so configuration cannot inject directives.
     sudo rm -f "$rdtemp/addons/mshell-wifi.conf"
     if jq -e '.wifi != null' "$userconfigfile" >/dev/null; then
@@ -8385,7 +8400,6 @@ NCEOF
             umask 077
             jq -e '(.wifi.ssid|type)=="string" and (.wifi.ssid|utf8bytelength)>0 and (.wifi.ssid|utf8bytelength)<=32 and (.wifi.password|type)=="string" and (.wifi.password|length)>=8 and (.wifi.password|length)<=63 and (.wifi.password|test("^[ -~]+$"))' "$userconfigfile" >/dev/null || exit 1
             ssid_hex=$(jq -j '.wifi.ssid' "$userconfigfile" | od -An -tx1 | tr -d ' \n')
-            sudo mkdir -p "$rdtemp/addons"
             set -o pipefail
             tools=$(mktemp -d) || exit 1
             trap 'rm -rf "$tools"' EXIT
@@ -8398,34 +8412,34 @@ NCEOF
         ) || { echo "[wifi] Invalid configuration or staging failure" >&2; return 99; }
     fi
     # Patch synoinfo.conf
-    mkdir -p "${RAMDISK_PATH}/addons"
+    mkdir -p "${RAMDISK_PATH}/addons" || return 99
     if [ "$(readConfigKey general synology_module_restore)" = "true" ]; then
         [ -d /dev/shm/hda1-smallfix ] || { echo "[synology-module-restore] missing smallfix bundle" >&2; return 99; }
         [ -s /dev/shm/hda1-smallfix/U0.tar ] || { echo "[synology-module-restore] missing staged U0.tar" >&2; return 99; }
         sudo cp -a /dev/shm/hda1-smallfix "${RAMDISK_PATH}/addons/" || return 99
         echo "[synology-module-restore] Embedded U0 module archive and smallfix layers in initrd-dsm"
     fi
-    echo "v${rploaderver}" >"${RAMDISK_PATH}/addons/VERSION"
+    echo "v${rploaderver}" >"${RAMDISK_PATH}/addons/VERSION" || return 99
     # MSHELL Manager 의 System Info 탭에서 표시할 빌드 시점 스냅샷.
     # user_config.json(라이브 설정)과는 별개로, 이 커스텀 램디스크가
     # 실제로 어떤 LKM/모듈팩/모듈 로딩 방식으로 빌드됐는지를 기록한다 -
     # 재빌드 전까지는 라이브 설정이 바뀌어도 이 값은 그대로여야 정확하다.
-    echo "${redpillmake}-${TAG}" >"${RAMDISK_PATH}/addons/LKM_VERSION"
-    echo "${MODULES_TAG}" >"${RAMDISK_PATH}/addons/MODULES_VERSION"
-    echo "${MDLNAME} (${MLMETHOD})" >"${RAMDISK_PATH}/addons/MODULE_TYPE"
+    echo "${redpillmake}-${TAG}" >"${RAMDISK_PATH}/addons/LKM_VERSION" || return 99
+    echo "${MODULES_TAG}" >"${RAMDISK_PATH}/addons/MODULES_VERSION" || return 99
+    echo "${MDLNAME} (${MLMETHOD})" >"${RAMDISK_PATH}/addons/MODULE_TYPE" || return 99
     # menu_m.sh records current board DMI in general.board before an
     # interactive build. Headless builds use the last saved value, if any.
     local board_snapshot
     board_snapshot="$(readConfigKey "general" "board")"
     if [ -n "${board_snapshot}" ]; then
-      printf '%s\n' "${board_snapshot}" >"${RAMDISK_PATH}/addons/DMI"
-      chmod 644 "${RAMDISK_PATH}/addons/DMI"
+      printf '%s\n' "${board_snapshot}" >"${RAMDISK_PATH}/addons/DMI" || return 99
+      chmod 644 "${RAMDISK_PATH}/addons/DMI" || return 99
     fi
     echo -n "."
-    echo -n "" >"${RAMDISK_PATH}/addons/synoinfo.conf"
+    echo -n "" >"${RAMDISK_PATH}/addons/synoinfo.conf" || return 99
     for KEY in "${!SYNOINFO[@]}"; do
       echo "Set synoinfo ${KEY}"
-      echo "${KEY}=\"${SYNOINFO[${KEY}]}\"" >>"${RAMDISK_PATH}/addons/synoinfo.conf"
+      echo "${KEY}=\"${SYNOINFO[${KEY}]}\"" >>"${RAMDISK_PATH}/addons/synoinfo.conf" || return 99
       _set_conf_kv "${RAMDISK_PATH}/etc/synoinfo.conf" "${KEY}" "${SYNOINFO[${KEY}]}"
       _set_conf_kv "${RAMDISK_PATH}/etc.defaults/synoinfo.conf" "${KEY}" "${SYNOINFO[${KEY}]}"
     done
@@ -8487,7 +8501,7 @@ NCEOF
         ! echo "${MSHELL_MANAGER_SIZE}" | grep -Eq '^[1-9][0-9]*$'; then
       echo "[!] MSHELL Manager latest release metadata is missing or invalid; skipped."
     else
-      printf '%s' "${MSHELL_MANAGER_ASSET_JSON}" > "${RAMDISK_PATH}/addons/mshell-manager.json"
+      printf '%s' "${MSHELL_MANAGER_ASSET_JSON}" > "${RAMDISK_PATH}/addons/mshell-manager.json" || return 99
       echo "MSHELL Manager metadata saved; SPK will be downloaded after DSM boots"
     fi
 
@@ -8505,7 +8519,7 @@ NCEOF
         ! echo "${SSI_SIZE}" | grep -Eq '^[1-9][0-9]*$'; then
       echo "[!] Syno Smart Info latest release metadata is missing or invalid; skipped."
     else
-      printf '%s' "${SSI_ASSET_JSON}" > "${RAMDISK_PATH}/addons/synosmartinfo.json"
+      printf '%s' "${SSI_ASSET_JSON}" > "${RAMDISK_PATH}/addons/synosmartinfo.json" || return 99
       echo "Syno Smart Info metadata saved; SPK will be downloaded after DSM boots"
     fi
 
