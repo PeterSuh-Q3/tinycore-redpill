@@ -7762,44 +7762,71 @@ st "copyfiles" "Copying files to P1,P2" "Copied boot files to the loader"
     #    jsonfile=$(jq "del(.[\"localrss\"])" /home/tc/redpill-load/bundled-exts.json) && echo $jsonfile | jq . > /home/tc/redpill-load/bundled-exts.json
     #fi 
     
+    # Keep the persistent selection unchanged; swap only this test build's manifest.
+    local nvme_build_manifest="/home/tc/redpill-load/bundled-exts.json" nvme_test_manifest="" nvme_build_status
+    if [ -f /tmp/test_mode ] && jq -e 'has("nvmesystem")' "$nvme_build_manifest" >/dev/null 2>&1; then
+        if [ "$MODEL" != "SA6400" ] || [ "$TARGET_REVISION" != "90080" ]; then
+            echo "[nvmesystem-test] Only SA6400 build 90080 is supported." >&2
+            return 99
+        fi
+        if jq -e '(.extensions // []) | index("nvmesystem") != null' "$userconfigfile" >/dev/null 2>&1; then
+            echo "[nvmesystem-test] Remove nvmesystem from the custom extensions list before this test." >&2
+            return 99
+        fi
+        if [ -d /home/tc/redpill-load/custom/extensions/nvmesystem ]; then
+            echo "[nvmesystem-test] Production nvmesystem was added by another source; refusing to combine addons." >&2
+            return 99
+        fi
+        nvme_test_manifest=$(mktemp /tmp/nvmesystem-test-exts.XXXXXXXX) || return 99
+        if ! jq 'del(.nvmesystem) | .["nvmesystem-test"] = "https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-addons/main/nvmesystem-test/rpext-index.json"' "$nvme_build_manifest" > "$nvme_test_manifest"; then
+            rm -f "$nvme_test_manifest"
+            return 99
+        fi
+        chmod 644 "$nvme_test_manifest" || { rm -f "$nvme_test_manifest"; return 99; }
+        nvme_build_manifest="$nvme_test_manifest"
+        echo "[nvmesystem-test] Experimental scemd branch patch enabled for this build."
+    fi
+
     if [ "$JUNLOADER" == "YES" ]; then
         echo "jun build option has been specified, so JUN MOD loader will be created"
         # jun's mod must patch using custom.gz from the first partition, so you need to fix the partition.
         sed -i "s/BRP_OUT_P2}\/\${BRP_CUSTOM_RD_NAME/BRP_OUT_P1}\/\${BRP_CUSTOM_RD_NAME/g" /home/tc/redpill-load/build-loader.sh
         if [ -n "${DETOURBMI2_PROFILE}" ]; then
             if [ "$FRKRNL" = "NO" ]; then
-                sudo env BRP_JUN_MOD=1 BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
+                sudo env RPT_BUNDLED_EXTS_CFG="$nvme_build_manifest" BRP_JUN_MOD=1 BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
                     BRP_KERNEL_PROFILE=detourbmi2 BRP_DETOURBMI2_DIR="${DETOURBMI2_ASSET_DIR}" \
                     BRP_DETOURBMI2_MANIFEST_SHA256="${DETOURBMI2_MANIFEST_SHA256}" \
                     ./build-loader.sh "$MODEL" "${detour_release}" loader.img "${UPPER_ORIGIN_PLATFORM}" "${KVER}" "${SYNOMODEL}"
             else
-                env BRP_JUN_MOD=1 BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
+                env RPT_BUNDLED_EXTS_CFG="$nvme_build_manifest" BRP_JUN_MOD=1 BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
                     BRP_KERNEL_PROFILE=detourbmi2 BRP_DETOURBMI2_DIR="${DETOURBMI2_ASSET_DIR}" \
                     BRP_DETOURBMI2_MANIFEST_SHA256="${DETOURBMI2_MANIFEST_SHA256}" \
                     ./build-loader.sh "$MODEL" "${detour_release}" loader.img "${UPPER_ORIGIN_PLATFORM}" "${KVER}" "${SYNOMODEL}"
             fi
         else
-            $( [ "$FRKRNL" = "NO" ] && echo sudo ) BRP_JUN_MOD=1 BRP_DEBUG=0 BRP_USER_CFG=user_config.json ./build-loader.sh $MODEL $TARGET_VERSION-$TARGET_REVISION loader.img ${UPPER_ORIGIN_PLATFORM} ${KVER} ${SYNOMODEL}
+            $( [ "$FRKRNL" = "NO" ] && echo sudo ) env RPT_BUNDLED_EXTS_CFG="$nvme_build_manifest" BRP_JUN_MOD=1 BRP_DEBUG=0 BRP_USER_CFG=user_config.json ./build-loader.sh $MODEL $TARGET_VERSION-$TARGET_REVISION loader.img ${UPPER_ORIGIN_PLATFORM} ${KVER} ${SYNOMODEL}
         fi
     else
         if [ -n "${DETOURBMI2_PROFILE}" ]; then
             if [ "$FRKRNL" = "NO" ]; then
-                sudo env BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
+                sudo env RPT_BUNDLED_EXTS_CFG="$nvme_build_manifest" BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
                     BRP_KERNEL_PROFILE=detourbmi2 BRP_DETOURBMI2_DIR="${DETOURBMI2_ASSET_DIR}" \
                     BRP_DETOURBMI2_MANIFEST_SHA256="${DETOURBMI2_MANIFEST_SHA256}" \
                     ./build-loader.sh "$MODEL" "${detour_release}" loader.img "${UPPER_ORIGIN_PLATFORM}" "${KVER}" "${SYNOMODEL}"
             else
-                env BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
+                env RPT_BUNDLED_EXTS_CFG="$nvme_build_manifest" BRP_DEBUG=0 BRP_USER_CFG=user_config.json \
                     BRP_KERNEL_PROFILE=detourbmi2 BRP_DETOURBMI2_DIR="${DETOURBMI2_ASSET_DIR}" \
                     BRP_DETOURBMI2_MANIFEST_SHA256="${DETOURBMI2_MANIFEST_SHA256}" \
                     ./build-loader.sh "$MODEL" "${detour_release}" loader.img "${UPPER_ORIGIN_PLATFORM}" "${KVER}" "${SYNOMODEL}"
             fi
         else
-            $( [ "$FRKRNL" = "NO" ] && echo sudo ) ./build-loader.sh $MODEL $TARGET_VERSION-$TARGET_REVISION loader.img ${UPPER_ORIGIN_PLATFORM} ${KVER} ${SYNOMODEL}
+            $( [ "$FRKRNL" = "NO" ] && echo sudo ) env RPT_BUNDLED_EXTS_CFG="$nvme_build_manifest" ./build-loader.sh $MODEL $TARGET_VERSION-$TARGET_REVISION loader.img ${UPPER_ORIGIN_PLATFORM} ${KVER} ${SYNOMODEL}
         fi
     fi
 
-    [ $? -ne 0 ] && echo "FAILED : Loader creation failed check the output for any errors" && exit 99
+    nvme_build_status=$?
+    [ -z "$nvme_test_manifest" ] || rm -f "$nvme_test_manifest"
+    [ "$nvme_build_status" -ne 0 ] && echo "FAILED : Loader creation failed check the output for any errors" && exit 99
     msgnormal "Chkeck Result of build-loader"
     ls -l /mnt/${loaderdisk}1/
     ls -l /mnt/${loaderdisk}2/
@@ -7900,7 +7927,7 @@ st "frienddownload" "Friend downloading" "TCRP friend copied to /mnt/${loaderdis
             #    fi
             #fi
 
-            if [ -d "/home/tc/redpill-load/custom/extensions/nvmesystem" ]; then
+            if [ -d "/home/tc/redpill-load/custom/extensions/nvmesystem" ] || [ -d "/home/tc/redpill-load/custom/extensions/nvmesystem-test" ]; then
                 echo "Add configuration pci=nommconf for nvmesystem addon"
                 USB_LINE="$(cmdline_append "${USB_LINE}" "pci=nommconf")"
             fi
