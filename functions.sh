@@ -7765,10 +7765,11 @@ st "copyfiles" "Copying files to P1,P2" "Copied boot files to the loader"
     # Keep the persistent selection unchanged; swap only this test build's manifest.
     local nvme_build_manifest="/home/tc/redpill-load/bundled-exts.json" nvme_test_manifest="" nvme_build_status
     if [ -f /tmp/test_mode ] && jq -e 'has("nvmesystem")' "$nvme_build_manifest" >/dev/null 2>&1; then
-        if [ "$MODEL" != "SA6400" ] || [ "$TARGET_REVISION" != "90080" ]; then
-            echo "[nvmesystem-test] Only SA6400 build 90080 is supported." >&2
-            return 99
-        fi
+        case "${MODEL^^}" in
+            SA6400) [ "$TARGET_REVISION" = "90080" ] || { echo "[nvmesystem-test] SA6400 requires build 90080." >&2; return 99; } ;;
+            DS3622XS+|DS920+|DS918+) echo "[nvmesystem-test] Kernel 4 baseline diagnostics only; NULL guard is not applied." ;;
+            *) echo "[nvmesystem-test] Unsupported test model: $MODEL" >&2; return 99 ;;
+        esac
         if jq -e '(.extensions // []) | index("nvmesystem") != null' "$userconfigfile" >/dev/null 2>&1; then
             echo "[nvmesystem-test] Remove nvmesystem from the custom extensions list before this test." >&2
             return 99
@@ -7784,7 +7785,7 @@ st "copyfiles" "Copying files to P1,P2" "Copied boot files to the loader"
         fi
         chmod 644 "$nvme_test_manifest" || { rm -f "$nvme_test_manifest"; return 99; }
         nvme_build_manifest="$nvme_test_manifest"
-        echo "[nvmesystem-test] Experimental scemd branch patch enabled for this build."
+        echo "[nvmesystem-test] Test addon selected for this build; check junior logs for actual applied features."
     fi
 
     if [ "$JUNLOADER" == "YES" ]; then
