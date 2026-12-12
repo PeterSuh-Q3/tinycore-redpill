@@ -3610,7 +3610,7 @@ function sortnetif() {
   detail=$(awk '{printf "eth%d <- %s (%s)\n", NR-1, $3, $1}' "$ETHLIST")
   title=$(gettext 'tcrp' 'NIC PCI ordering')
   prompt=$(gettext 'tcrp' 'Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?')
-  if [ ! -t 0 ] || [ ! -t 1 ] || ! dialog --defaultno --backtitle "$(backtitle)" --title "$title" --yesno "${detail}\n${prompt}" 20 78; then
+  if [ ! -t 0 ] || [ ! -t 1 ] || ! dialog --backtitle "$(backtitle)" --title "$title" --yesno "${detail}\n${prompt}" 20 78; then
     rm -f "$ETHLIST"
     return 0
   fi
