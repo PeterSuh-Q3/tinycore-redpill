@@ -573,11 +573,12 @@ function gitdownload() {
             return 0
         fi
         echo "Loader sources already downloaded, pulling latest"
-        git pull
-        if [ $? -ne 0 ]; then
+        if ! git pull; then
            cd /home/tc
-           rploader clean
-           gitclone
+           if ! command -v resetRedpillCheckout >/dev/null 2>&1 || ! resetRedpillCheckout update; then
+               echo "[ERROR] Unable to update loader sources; existing checkout was retained." >&2
+               return 1
+           fi
         fi
         cd /home/tc
     else
@@ -1074,7 +1075,7 @@ if [ "${offline}" = "NO" ]; then
       /bin/cp -vf /home/tc/redpill-load/config/pats_t.json /home/tc/redpill-load/config/pats.json
       /bin/cp -vf /home/tc/redpill-load/bundled-exts_t.json /home/tc/redpill-load/bundled-exts.json
     elif [ "$oldver" = "unknown" ]; then
-      gitdownload
+      gitdownload || exit 1
       #echo "this is normal case not unknown parameter !!!"
       safe_fetch "https://raw.githubusercontent.com/PeterSuh-Q3/tinycore-redpill/${UPDATE_BRANCH}/functions.sh" "/home/tc/functions.sh" "rploaderver="
     else

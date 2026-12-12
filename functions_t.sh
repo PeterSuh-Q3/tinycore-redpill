@@ -4861,11 +4861,12 @@ function gitdownload() {
     if [ -d "/home/tc/redpill-load" ]; then
         cecho y "Loader sources already downloaded, pulling latest"
         cd /home/tc/redpill-load
-        git pull
-        if [ $? -ne 0 ]; then
+        if ! git pull; then
            cd /home/tc
-           rploader clean
-           gitclone    
+           if ! resetRedpillCheckout update; then
+               echo "[ERROR] Unable to update loader sources; existing checkout was retained." >&2
+               return 1
+           fi
         fi   
         cd /home/tc
     else
@@ -6175,9 +6176,10 @@ function getvars() {
 }
 
 function resetRedpillCheckout() {
-    local base="/home/tc" repo="/home/tc/redpill-load" stage="" backup="" branch="" remote="" old_head="" new_head=""
+    local base="/home/tc" repo="/home/tc/redpill-load" stage="" backup="" branch="" remote="" old_head="" new_head="" mode="${1:-local}"
     local git_kb files_kb required_kb available_kb memory_kb
     local current_bundled="${repo}/bundled-exts.json"
+    case "${mode}" in local|update) ;; *) return 1 ;; esac
     if [ ! -e "${repo}" ] && [ ! -L "${repo}" ]; then
         echo "[cleanloader] Loader checkout is absent; it will be downloaded before the next build."
         return 0
@@ -6210,25 +6212,54 @@ function resetRedpillCheckout() {
         return 1
     fi
     stage=$(mktemp -d "${base}/.redpill-load.new.XXXXXX") || return 1
-    # Disallow remote protocols: a partial clone with missing objects must
-    # fail safely instead of silently fetching from the network.
-    if ! GIT_ALLOW_PROTOCOL=file GIT_TERMINAL_PROMPT=0 git clone --quiet --no-hardlinks --no-local --single-branch --branch "${branch}" "${repo}" "${stage}"; then
-        echo "[cleanloader] Offline checkout could not be prepared; original retained." >&2
-        sudo rm -rf -- "${stage}"
-        return 1
+    if [ "${mode}" = update ]; then
+        if ! GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 --filter=blob:none --single-branch --branch "${branch}" "${remote}" "${stage}"; then
+            echo "[cleanloader] Remote checkout could not be prepared; original retained." >&2
+            sudo rm -rf -- "${stage}"
+            return 1
+        fi
+    elif ! GIT_ALLOW_PROTOCOL=file GIT_TERMINAL_PROMPT=0 git clone --quiet --no-hardlinks --no-local --single-branch --branch "${branch}" "${repo}" "${stage}" 2>/dev/null; then
+        # A partial clone can be missing objects. Fetch the same committed
+        # revision from origin into a separate staging checkout if possible.
+        echo "[cleanloader] Offline objects unavailable; trying origin for the same revision."
+        sudo rm -rf -- "${stage}" || return 1
+        stage=$(mktemp -d "${base}/.redpill-load.new.XXXXXX") || return 1
+        if ! GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 --filter=blob:none --single-branch --branch "${branch}" "${remote}" "${stage}" || \
+           { [ "$(git -C "${stage}" rev-parse HEAD 2>/dev/null)" != "${old_head}" ] && \
+             ! (git -C "${stage}" fetch --quiet --depth 1 origin "${old_head}" && git -C "${stage}" checkout --quiet -B "${branch}" FETCH_HEAD); }; then
+            echo "[cleanloader] Checkout could not be prepared; original retained." >&2
+            sudo rm -rf -- "${stage}"
+            return 1
+        fi
     fi
     new_head=$(git -C "${stage}" rev-parse --verify HEAD) || new_head=""
-    if [ "${new_head}" != "${old_head}" ] || [ ! -f "${stage}/bundled-exts.json" ] || \
+    if { [ "${mode}" = local ] && [ "${new_head}" != "${old_head}" ]; } || [ -z "${new_head}" ] || [ ! -f "${stage}/bundled-exts.json" ] || \
        ! jq -e 'type == "object"' "${stage}/bundled-exts.json" >/dev/null 2>&1 || \
        ! git -C "${stage}" remote set-url origin "${remote}"; then
         echo "[cleanloader] Fresh checkout validation failed; original retained." >&2
         sudo rm -rf -- "${stage}"
         return 1
     fi
-    if [ -f "${current_bundled}" ] && ! cp -p "${current_bundled}" "${stage}/bundled-exts.json"; then
-        echo "[cleanloader] Could not preserve addon selections; original retained." >&2
-        sudo rm -rf -- "${stage}"
-        return 1
+    if [ -f "${current_bundled}" ]; then
+        if [ "${mode}" = update ]; then
+            if ! git -C "${repo}" show HEAD:bundled-exts.json > "${stage}/.mshell-bundled-base" || \
+               ! jq -e 'type == "object"' "${stage}/.mshell-bundled-base" >/dev/null 2>&1 || \
+               ! jq -s '.[0] as $base | .[1] as $saved | .[2] as $fresh |
+                 reduce (($base | keys_unsorted) + ($saved | keys_unsorted) | unique[]) as $key ($fresh;
+                   if ($base | has($key)) and (($saved | has($key)) | not) then del(.[$key])
+                   elif ($saved | has($key)) and ((($base | has($key)) | not) or $base[$key] != $saved[$key]) then .[$key] = $saved[$key]
+                   else . end)' "${stage}/.mshell-bundled-base" "${current_bundled}" "${stage}/bundled-exts.json" > "${stage}/.mshell-bundled-merged" || \
+               ! mv "${stage}/.mshell-bundled-merged" "${stage}/bundled-exts.json"; then
+                echo "[cleanloader] Could not merge addon selections; original retained." >&2
+                sudo rm -rf -- "${stage}"
+                return 1
+            fi
+            rm -f "${stage}/.mshell-bundled-base"
+        elif ! cp -p "${current_bundled}" "${stage}/bundled-exts.json"; then
+            echo "[cleanloader] Could not preserve addon selections; original retained." >&2
+            sudo rm -rf -- "${stage}"
+            return 1
+        fi
     fi
     if ! patchredpillload "${stage}/include/file.sh"; then
         echo "[cleanloader] Loader preparation failed; original retained." >&2
@@ -10404,7 +10435,7 @@ echo "$3"
     postupdate)
         getvars $ORIGIN_PLATFORM
         check_github
-        gitdownload
+        gitdownload || return 99
         postupdate
         [ $? -eq 0 ] && savesession
         ;;
@@ -10537,7 +10568,7 @@ function my() {
               fi
           fi
       fi
-      gitdownload
+      gitdownload || return 99
   fi
   
   if [ $# -lt 1 ]; then

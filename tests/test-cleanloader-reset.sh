@@ -30,6 +30,37 @@ test "$(git -C "$T/home/redpill-load" remote get-url origin)" = "file://$T/upstr
 test "$(cat "$T/home/user.tgz")" = keep
 echo 'PASS: offline fresh checkout, addon selection and unrelated archives'
 
+git() {
+  case " $* " in
+    *' clone --quiet --no-hardlinks --no-local '*) echo 'simulated missing local objects' >&2; return 1 ;;
+  esac
+  command git "$@"
+}
+resetRedpillCheckout
+unset -f git
+jq -e '.nvmesystem == "enabled" and .custom == "keep"' "$T/home/redpill-load/bundled-exts.json" >/dev/null
+echo 'PASS: missing local objects fall back to origin for the same revision'
+
+printf '%s\n' '{"default":"upstream changed","new-addon":"new"}' > "$T/upstream/bundled-exts.json"
+git -C "$T/upstream" add bundled-exts.json
+git -C "$T/upstream" commit -qm upstream-update
+awk '/^function gitdownload\(\)/{p=1} p{print} p && /^}/{exit}' "$ROOT/functions.sh" | sed "s|/home/tc|$T/home|g" > "$T/gitdownload.sh"
+. "$T/gitdownload.sh"
+git() { if [ "$1" = config ] && [ "${2:-}" = --global ]; then return 0; fi; command git "$@"; }
+cecho() { :; }
+rploaderver=1.4.7.5; DETOURBMI2_TEST_VERSION=1.4.7.0
+gitdownload
+unset -f git
+test "$(git -C "$T/home/redpill-load" rev-parse HEAD)" = "$(git -C "$T/upstream" rev-parse HEAD)"
+jq -e '.nvmesystem == "enabled" and .custom == "keep" and .["new-addon"] == "new" and (has("default") | not)' "$T/home/redpill-load/bundled-exts.json" >/dev/null
+echo 'PASS: upstream update preserves user additions and deletions while adding new defaults'
+
+git -C "$T/home/redpill-load" remote set-url origin "file://$T/missing-upstream"
+if resetRedpillCheckout update; then echo 'FAIL: unavailable upstream accepted'; exit 1; fi
+jq -e '.nvmesystem == "enabled" and .["new-addon"] == "new"' "$T/home/redpill-load/bundled-exts.json" >/dev/null
+git -C "$T/home/redpill-load" remote set-url origin "file://$T/upstream"
+echo 'PASS: remote clone failure retains existing checkout'
+
 TEST_MEM_KB=1
 if resetRedpillCheckout; then echo 'FAIL: insufficient RAM accepted'; exit 1; fi
 jq -e '.nvmesystem == "enabled"' "$T/home/redpill-load/bundled-exts.json" >/dev/null
