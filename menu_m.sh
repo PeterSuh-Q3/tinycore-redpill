@@ -1320,11 +1320,12 @@ function wifiScanSelect() {
 }
 
 function wifiAutoConnectMenu() {
-  local wifi_tmp cfg_target temp_target ssid selected current action
+  local wifi_tmp cfg_target temp_target ssid selected current action wifi_devmod wifi_switch
   local -a wifi_menu
   wifi_tmp=$(mktemp -d /tmp/mshell-wifi-menu.XXXXXX) || return 1
   chmod 700 "$wifi_tmp"
   while true; do
+    wifi_switch=0
     current=$(jq -r '.wifi.ssid // empty | gsub("[[:cntrl:]]"; "?")' "$userconfigfile" 2>/dev/null)
     dialog --menu "${MSGZZ265}\n${MSGZZ266} ${current:-${MSGZZ267}}" 0 0 5 \
       s "${MSGZZ268}" \
@@ -1357,11 +1358,26 @@ function wifiAutoConnectMenu() {
         dialog --msgbox "${MSGZZ275}" 0 0; continue
       fi
       dialog --yesno "${MSGZZ276}" 0 0 || continue
+      wifi_devmod=$(jq -r '.general.devmod // "DDSML"' "$userconfigfile" 2>/dev/null)
+      if [ "$wifi_devmod" = "DDSML" ]; then
+        dialog --msgbox "$(gettext "tcrp" "Wi-Fi driver detection requires EUDEV. Device detection will be changed from DDSML to DDSML+EUDEV. Rebuild the loader to apply this change.")" 0 0
+        if ! jq '.general.devmod = "DDSML+EUDEV"' "$wifi_tmp/config" > "$wifi_tmp/config.devmod" || ! mv "$wifi_tmp/config.devmod" "$wifi_tmp/config"; then
+          dialog --msgbox "${MSGZZ280}" 0 0; continue
+        fi
+        wifi_switch=1
+      fi
     fi
     cfg_target=$userconfigfile
     if [ -L "$cfg_target" ]; then cfg_target=$(readlink -f "$cfg_target") || continue; fi
     temp_target=$(sudo mktemp "${cfg_target}.wifi.XXXXXX") || { dialog --msgbox "${MSGZZ277}" 0 0; continue; }
     if sudo cp -p "$cfg_target" "$temp_target" && sudo chmod 600 "$temp_target" && sudo cp "$wifi_tmp/config" "$temp_target" && sudo mv "$temp_target" "$cfg_target"; then
+      if [ "$wifi_switch" -eq 1 ]; then
+        DMPM="DDSML+EUDEV"
+        if ! add-addons "eudev"; then
+          dialog --msgbox "$(gettext "tcrp" "Could not enable EUDEV. Check the addon configuration before rebuilding.")" 0 0
+          continue
+        fi
+      fi
       sync_part_config || dialog --msgbox "${MSGZZ278}" 0 0
       dialog --msgbox "${MSGZZ279}" 0 0
     else

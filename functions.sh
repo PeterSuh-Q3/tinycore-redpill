@@ -7670,6 +7670,34 @@ function _set_conf_kv() {
   return $?
 }
 
+function stageWifiPmlPack() (
+    local name="${ORIGIN_PLATFORM}-${DSMVER}-${KVER}-wifi.tgz" base="https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-modules/main" tmp file hash expected
+    [[ "$name" =~ ^[a-z0-9]+-7\.[0-9]-[0-9.]+-wifi\.tgz$ ]] || return 99
+    tmp=$(mktemp -d /dev/shm/mshell-wifi-pack.XXXXXXXX) || return 99
+    trap 'rm -rf "$tmp"' EXIT
+    for file in "wifi-modules/wifi-sha256.txt" "wifi-modules/$name" firmware/common/firmwarewifi.sha256 firmware/common/firmwarewifi.tgz; do
+        if [ -f "/dev/shm/tcrp-modules/$file" ]; then cp "/dev/shm/tcrp-modules/$file" "$tmp/${file##*/}" || return 99
+        else curl -kfsSL --retry 3 "$base/$file" -o "$tmp/${file##*/}" || return 99; fi
+    done
+    for file in "$name" firmwarewifi.tgz; do
+        if [ "$file" = "$name" ]; then hash="$tmp/wifi-sha256.txt"; else hash="$tmp/firmwarewifi.sha256"; fi
+        [ "$(awk -v n="$file" '$2==n {c++} END {print c+0}' "$hash")" = 1 ] || return 99
+        expected=$(awk -v n="$file" '$2==n {print $1}' "$hash")
+        [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || return 99
+        [ "$(sha256sum "$tmp/$file" | awk '{print $1}')" = "$expected" ] || return 99
+        tar -tzf "$tmp/$file" > "$tmp/list" || return 99
+        [ -s "$tmp/list" ] && ! grep -Eq '(^/|(^|/)\.\.(/|$))' "$tmp/list" || return 99
+        [ "$(wc -l < "$tmp/list")" -eq "$(sort -u "$tmp/list" | wc -l)" ] || return 99
+        tar -tvzf "$tmp/$file" | awk 'substr($1,1,1)!="-" {bad=1} END {exit bad}' || return 99
+    done
+    mkdir -p "$rdtemp/addons" || return 99
+    sudo mkdir -p "$rdtemp/usr/lib/modules" "$rdtemp/usr/lib/firmware" || return 99
+    sudo cp "$tmp/$name" "$tmp/firmwarewifi.tgz" "$rdtemp/addons/" || return 99
+    { printf 'filename=%s\nsha256=%s\n' "$name" "$(awk -v n="$name" '$2==n {print $1}' "$tmp/wifi-sha256.txt")"; printf 'firmware_sha256=%s\n' "$(awk '$2=="firmwarewifi.tgz" {print $1}' "$tmp/firmwarewifi.sha256")"; } | sudo tee "$rdtemp/addons/wifi-modules.pack" >/dev/null || return 99
+    sudo tar -xzf "$tmp/$name" -C "$rdtemp/usr/lib/modules" && sudo tar -xzf "$tmp/firmwarewifi.tgz" -C "$rdtemp/usr/lib/firmware" || return 99
+    echo "[wifi] staged $name and firmwarewifi.tgz"
+)
+
 function stageDetourBmi2PmlPack() {
     local name="${ORIGIN_PLATFORM}-${DSMVER}-${KVER}-detour.tgz"
     local base="https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-modules/main/detour-modules"
@@ -8382,6 +8410,9 @@ NCEOF
                 if [ "${ALLMOD_PML_DETOUR_PACK}" -eq 1 ]; then
                     stageDetourBmi2PmlPack || return 99
                     st "Detour pack" "Included in initrd-dsm" "${ORIGIN_PLATFORM}-${DSMVER}-${KVER}-detour.tgz"
+                fi
+                if [ "${MDLNAME}" = all-modules ] && jq -e '.wifi != null' "$userconfigfile" >/dev/null; then
+                    stageWifiPmlPack || { echo '[wifi] failed to stage Wi-Fi modules and firmware' >&2; return 99; }
                 fi
                 # Local-only Broadcom pilot, built against this exact DSM target.
                 # Stage after the PML pack so its copies cannot replace the pilot.
