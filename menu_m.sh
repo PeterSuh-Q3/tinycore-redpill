@@ -1320,7 +1320,7 @@ function wifiScanSelect() {
 }
 
 function wifiAutoConnectMenu() {
-  local wifi_tmp cfg_target temp_target ssid selected current action wifi_devmod wifi_switch
+  local wifi_tmp cfg_target temp_target ssid selected current action wifi_devmod wifi_switch wifi_selection wifi_model wifi_version wifi_kernel wifi_platform
   local -a wifi_menu
   wifi_tmp=$(mktemp -d /tmp/mshell-wifi-menu.XXXXXX) || return 1
   chmod 700 "$wifi_tmp"
@@ -1358,6 +1358,20 @@ function wifiAutoConnectMenu() {
         dialog --msgbox "${MSGZZ275}" 0 0; continue
       fi
       dialog --yesno "${MSGZZ276}" 0 0 || continue
+      wifi_model=$(jq -r '.general.model // empty' "$userconfigfile")
+      wifi_version=$(jq -r '.general.version // empty' "$userconfigfile")
+      if ! mshellLoadDsmResolver || ! wifi_selection=$(mshellDsmSelectionResult "$wifi_model" "$wifi_version" all-modules PML); then
+        dialog --msgbox "$(gettext "tcrp" "Wi-Fi requires all-modules (PML), but that mode is unavailable for the selected model and DSM version.")" 0 0
+        continue
+      fi
+      wifi_kernel=$(printf '%s' "$wifi_selection" | jq -er '.target.kernel') || continue
+      wifi_platform=$(printf '%s' "$wifi_selection" | jq -er '.target.platform') || continue
+      if [ "$(jq -r '.general.modulename // empty' "$userconfigfile")" != all-modules ] || [ "$(jq -r '.general.mlmethod // empty' "$userconfigfile")" != PML ]; then
+        dialog --msgbox "$(gettext "tcrp" "Wi-Fi modules require all-modules (PML). The module mode will be changed. Rebuild the loader to apply this change.")" 0 0
+      fi
+      if ! jq --arg kernel "$wifi_kernel" --arg platform "$wifi_platform" '.general += {modulename:"all-modules",mlmethod:"PML",kver:$kernel,resolver_platform:$platform}' "$wifi_tmp/config" > "$wifi_tmp/config.mode" || ! mv "$wifi_tmp/config.mode" "$wifi_tmp/config"; then
+        dialog --msgbox "${MSGZZ280}" 0 0; continue
+      fi
       wifi_devmod=$(jq -r '.general.devmod // "DDSML"' "$userconfigfile" 2>/dev/null)
       if [ "$wifi_devmod" = "DDSML" ]; then
         dialog --msgbox "$(gettext "tcrp" "Wi-Fi driver detection requires EUDEV. Device detection will be changed from DDSML to DDSML+EUDEV. Rebuild the loader to apply this change.")" 0 0
@@ -1371,6 +1385,14 @@ function wifiAutoConnectMenu() {
     if [ -L "$cfg_target" ]; then cfg_target=$(readlink -f "$cfg_target") || continue; fi
     temp_target=$(sudo mktemp "${cfg_target}.wifi.XXXXXX") || { dialog --msgbox "${MSGZZ277}" 0 0; continue; }
     if sudo cp -p "$cfg_target" "$temp_target" && sudo chmod 600 "$temp_target" && sudo cp "$wifi_tmp/config" "$temp_target" && sudo mv "$temp_target" "$cfg_target"; then
+      if [ "$action" != d ]; then
+        MDLNAME=all-modules
+        MLMETHOD=PML
+        if ! syncBundledExtsModule all-modules; then
+          dialog --msgbox "$(gettext "tcrp" "Could not update the all-modules addon selection. Check the addon configuration before rebuilding.")" 0 0
+          continue
+        fi
+      fi
       if [ "$wifi_switch" -eq 1 ]; then
         DMPM="DDSML+EUDEV"
         if ! add-addons "eudev"; then
