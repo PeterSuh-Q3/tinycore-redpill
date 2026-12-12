@@ -1111,3 +1111,9 @@ msgstr "Ordre PCI des interfaces réseau"
 
 msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
 msgstr "Les noms des interfaces réseau ne correspondent pas à l'ordre PCI. Le réordonnancement interrompt temporairement les interfaces et réinitialise DHCP et les routes par défaut. Les sessions SSH peuvent être déconnectées. Continuer ?"
+
+msgid "Could not download the loader source. Check network and DNS connectivity, then retry."
+msgstr "Impossible de télécharger les sources du chargeur. Vérifiez le réseau et le DNS, puis réessayez."
+
+msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
+msgstr "La liste des extensions du chargeur est absente ou invalide. Vérifiez les sources du chargeur et les autorisations des fichiers."

@@ -1111,3 +1111,9 @@ msgstr "ลำดับ PCI ของอินเทอร์เฟซเคร�
 
 msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
 msgstr "ชื่ออินเทอร์เฟซเครือข่ายไม่ตรงกับลำดับบัส PCI การจัดลำดับใหม่จะตัดการเชื่อมต่อชั่วคราวและตั้งค่า DHCP กับเส้นทางเริ่มต้นใหม่ เซสชัน SSH อาจถูกตัดการเชื่อมต่อ ต้องการดำเนินการต่อหรือไม่?"
+
+msgid "Could not download the loader source. Check network and DNS connectivity, then retry."
+msgstr "ไม่สามารถดาวน์โหลดซอร์สของตัวโหลดได้ ตรวจสอบเครือข่ายและ DNS แล้วลองอีกครั้ง"
+
+msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
+msgstr "รายการส่วนเสริมของตัวโหลดหายไปหรือไม่ถูกต้อง ตรวจสอบซอร์สของตัวโหลดและสิทธิ์ไฟล์"

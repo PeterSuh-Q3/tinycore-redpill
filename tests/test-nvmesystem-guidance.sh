@@ -5,8 +5,8 @@ MENU="${MSHELL_TEST_MENU:-$ROOT/menu_m.sh}"
 T="$(mktemp -d "${TMPDIR:-/tmp}/nvmesystem-guidance.XXXXXXXX")"
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/redpill-load"
-for fn in setNvmeSystemAddon reconcileNvmeSystemMenu onlyNvmeDataDisks offerNvmeSystemBeforeBuild; do
-  awk -v start="function ${fn}()" '$0 == start " {" {p=1} p{print} p && /^}/{exit}' "$MENU" | sed "s|/home/tc/redpill-load|$T/redpill-load|g" >> "$T/functions.sh"
+for fn in setNvmeSystemAddon reconcileNvmeSystemMenu prepareNvmeSystemSources nvmeSystemMenuEnabled onlyNvmeDataDisks offerNvmeSystemBeforeBuild; do
+  awk -v start="function ${fn}()" '$0 == start " {" {p=1} p{print} p && /^}/{exit}' "$MENU" | sed "s|/home/tc|$T|g" >> "$T/functions.sh"
 done
 . "$T/functions.sh"
 readConfigKey() { printf '%s\n' "$CONFIG_FLAG"; }
@@ -98,4 +98,33 @@ MENU_COUNT=0
 build-pre-option f
 [ "$(readConfigKey general nvmesystem)" = false ]
 jq -e 'has("nvmesystem") | not' "$T/redpill-load/bundled-exts.json" >/dev/null
-echo 'PASS: saved selection, fail-safe disk detection, prompt, submenu activation and re-entry'
+
+# A failed build removes the checkout. Keep the saved selection and allow
+# submenu changes without inventing an incomplete bundled-exts.json.
+mv "$T/redpill-load" "$T/cleaned-redpill-load"
+writeConfigKey general nvmesystem true
+nvmeSystemMenuEnabled
+reconcileNvmeSystemMenu
+setNvmeSystemAddon disable
+[ ! -e "$T/redpill-load" ]
+MENU_COUNT=0
+build-pre-option f
+[ "$(readConfigKey general nvmesystem)" = false ]
+[ ! -e "$T/redpill-load" ]
+MENU_COUNT=0
+build-pre-option f
+[ "$(readConfigKey general nvmesystem)" = true ]
+[ ! -e "$T/redpill-load" ]
+gitclone() { mkdir -p "$T/redpill-load"; printf '%s\n' '{"other":"keep"}' > "$T/redpill-load/bundled-exts.json"; }
+prepareNvmeSystemSources
+reconcileNvmeSystemMenu
+jq -e '.nvmesystem and .other == "keep"' "$T/redpill-load/bundled-exts.json" >/dev/null
+mv "$T/redpill-load" "$T/recloned-redpill-load"
+gitclone() { return 1; }
+if prepareNvmeSystemSources; then echo 'FAIL: clone failure accepted'; exit 1; fi
+[ "$(readConfigKey general nvmesystem)" = true ]
+mkdir "$T/redpill-load"
+if prepareNvmeSystemSources; then echo 'FAIL: missing manifest accepted'; exit 1; fi
+printf '%s\n' invalid > "$T/redpill-load/bundled-exts.json"
+if prepareNvmeSystemSources; then echo 'FAIL: invalid manifest accepted'; exit 1; fi
+echo 'PASS: saved selection, cleanup/reclone, error handling, disk detection and submenu'

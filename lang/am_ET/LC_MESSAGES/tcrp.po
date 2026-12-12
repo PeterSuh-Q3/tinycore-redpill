@@ -1111,3 +1111,9 @@ msgstr "የ NIC PCI ቅደም ተከተል"
 
 msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
 msgstr "የኔትወርክ በይነገጽ ስሞች ከ PCI ቅደም ተከተል ይለያሉ። እንደገና ማደራጀት በይነገጾችን ለጊዜው ያቋርጣል፣ DHCP እና ነባሪ መንገዶችንም ዳግም ያስጀምራል። የ SSH ግንኙነቶች ሊቋረጡ ይችላሉ። መቀጠል ይፈልጋሉ?"
+
+msgid "Could not download the loader source. Check network and DNS connectivity, then retry."
+msgstr "የሎደር ምንጩን ማውረድ አልተቻለም። ኔትወርክን እና DNSን አረጋግጠው ዳግም ይሞክሩ።"
+
+msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
+msgstr "የሎደር ተጨማሪዎች ዝርዝር ጎድሏል ወይም ልክ አይደለም። የሎደር ምንጭን እና የፋይል ፈቃዶችን ያረጋግጡ።"

@@ -1111,3 +1111,9 @@ msgstr "ネットワークインターフェースのPCI順序"
 
 msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
 msgstr "ネットワークインターフェース名がPCIバスの順序と異なります。並べ替え中は接続が一時的に切断され、DHCPとデフォルトルートが再設定されます。SSH接続が切断される場合があります。続行しますか？"
+
+msgid "Could not download the loader source. Check network and DNS connectivity, then retry."
+msgstr "ローダーのソースをダウンロードできません。ネットワークとDNSを確認して再試行してください。"
+
+msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
+msgstr "ローダーのアドオン一覧が存在しないか無効です。ローダーのソースとファイルの権限を確認してください。"

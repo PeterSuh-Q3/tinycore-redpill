@@ -3296,6 +3296,12 @@ function synopart() {
 # Never interpret a missing/invalid addon list as a successful restoration.
 function setNvmeSystemAddon() {
   local bundled="/home/tc/redpill-load/bundled-exts.json" tmp operation="${1:-}"
+  case "$operation" in enable|disable) ;; *) return 1 ;; esac
+  # A cleaned checkout is recreated before the next build. The persistent
+  # user_config selection remains authoritative until that happens.
+  if [ ! -e /home/tc/redpill-load ] && [ ! -L /home/tc/redpill-load ]; then
+    return 0
+  fi
   [ -f "$bundled" ] && jq -e 'type == "object"' "$bundled" >/dev/null 2>&1 || return 1
   tmp=$(mktemp "${bundled}.nvmesystem.XXXXXX") || return 1
   if jq --arg operation "$operation" --arg url 'https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-addons/main/nvmesystem/rpext-index.json' \
@@ -3311,10 +3317,39 @@ function setNvmeSystemAddon() {
 function reconcileNvmeSystemMenu() {
   local bundled="/home/tc/redpill-load/bundled-exts.json"
   [ "$(readConfigKey general nvmesystem)" = "true" ] || return 0
+  if [ ! -e /home/tc/redpill-load ] && [ ! -L /home/tc/redpill-load ]; then
+    return 0
+  fi
   [ -f "$bundled" ] && jq -e 'type == "object"' "$bundled" >/dev/null 2>&1 || return 1
   jq -e 'has("nvmesystem")' "$bundled" >/dev/null 2>&1 && return 0
   setNvmeSystemAddon enable || return 1
   echo '[nvmesystem] Restored saved selection in bundled-exts.json.'
+}
+
+# A failed build can clean the checkout while leaving the menu running.
+# Recreate it before validating/applying selections, not on every menu redraw.
+function prepareNvmeSystemSources() {
+  local repo="/home/tc/redpill-load" bundled="/home/tc/redpill-load/bundled-exts.json"
+  if [ ! -e "$repo" ] && [ ! -L "$repo" ]; then
+    if ! (cd /home/tc && gitclone); then
+      dialog --msgbox "$(gettext 'tcrp' 'Could not download the loader source. Check network and DNS connectivity, then retry.')" 0 0
+      return 1
+    fi
+  fi
+  if [ ! -f "$bundled" ] || ! jq -e 'type == "object"' "$bundled" >/dev/null 2>&1; then
+    dialog --msgbox "$(gettext 'tcrp' 'The loader addon list is missing or invalid. Check the loader source and file permissions.')" 0 0
+    return 1
+  fi
+  return 0
+}
+
+function nvmeSystemMenuEnabled() {
+  local bundled="/home/tc/redpill-load/bundled-exts.json"
+  if [ ! -e /home/tc/redpill-load ] && [ ! -L /home/tc/redpill-load ]; then
+    [ "$(readConfigKey general nvmesystem)" = "true" ]
+  else
+    jq -e 'type == "object" and has("nvmesystem")' "$bundled" >/dev/null 2>&1
+  fi
 }
 
 # Only offer guidance when every discovered data disk is NVMe, and the loader
@@ -3378,7 +3413,7 @@ function build-pre-option() {
     else
       SANMANAGER_REPAIR="false"; sanmanagerrepairaction="Disabled"
     fi
-    if jq -e 'has("nvmesystem")' /home/tc/redpill-load/bundled-exts.json >/dev/null 2>&1; then
+    if nvmeSystemMenuEnabled; then
       NVMES="true"; nvmeaction="Enabled"
     else
       NVMES="false"; nvmeaction="Disabled"
@@ -5039,7 +5074,7 @@ while true; do
   # 표시는 항상 그 파일을 직접 확인해서 도출한다(nvidiadriver와 동일한
   # 패턴, functions.sh:reconcile_addon_flags 참고). 이러면 세션 간 파일
   # 리셋으로 플래그와 실제 상태가 어긋나도 메뉴 표시만큼은 항상 정확하다.
-  if jq -e 'has("nvmesystem")' /home/tc/redpill-load/bundled-exts.json >/dev/null 2>&1; then
+  if nvmeSystemMenuEnabled; then
     NVMES="true"; nvmeaction="Enabled"
   else
     NVMES="false"; nvmeaction="Disabled"
@@ -5181,6 +5216,10 @@ while true; do
     p) # epyc7003ntb (PAS7700): 단일(single) standalone 방식으로 통일 —
        # 이중 컨트롤러 역할 선택 다이얼로그(ntbfsdn)는 제거했다. 피어가 없으므로
        # 두 번째 박스도 불필요하며, 설치는 misc addon 의 단일 노드 우회로 진행된다.
+       if ! prepareNvmeSystemSources; then
+         NEXT="z"
+         continue
+       fi
        if ! reconcileNvmeSystemMenu; then
          dialog --msgbox "$(gettext 'tcrp' 'Could not update or save the nvmesystem selection. Check the loader configuration.')" 0 0
          NEXT="z"

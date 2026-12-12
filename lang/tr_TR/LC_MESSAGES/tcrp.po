@@ -1111,3 +1111,9 @@ msgstr "Ağ arayüzlerinin PCI sırası"
 
 msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
 msgstr "Ağ arayüzü adları PCI veri yolu sırasıyla eşleşmiyor. Yeniden sıralama bağlantıları geçici olarak keser ve DHCP ile varsayılan rotaları sıfırlar. SSH oturumları kesilebilir. Devam edilsin mi?"
+
+msgid "Could not download the loader source. Check network and DNS connectivity, then retry."
+msgstr "Yükleyici kaynağı indirilemedi. Ağ ve DNS bağlantısını kontrol edip tekrar deneyin."
+
+msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
+msgstr "Yükleyici eklenti listesi eksik veya geçersiz. Yükleyici kaynağını ve dosya izinlerini kontrol edin."

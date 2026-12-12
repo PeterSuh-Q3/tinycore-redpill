@@ -1115,3 +1115,9 @@ msgstr "네트워크 인터페이스 PCI 순서"
 
 msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
 msgstr "네트워크 인터페이스 이름이 PCI 버스 순서와 다릅니다. 순서를 변경하면 네트워크 연결이 일시적으로 끊기고 DHCP와 기본 라우트가 재설정됩니다. SSH 연결이 끊길 수 있습니다. 계속하시겠습니까?"
+
+msgid "Could not download the loader source. Check network and DNS connectivity, then retry."
+msgstr "로더 소스를 다운로드하지 못했습니다. 네트워크와 DNS 연결을 확인한 후 다시 시도하십시오."
+
+msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
+msgstr "로더 애드온 목록이 없거나 올바르지 않습니다. 로더 소스와 파일 권한을 확인하십시오."

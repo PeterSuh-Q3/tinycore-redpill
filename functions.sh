@@ -6167,14 +6167,94 @@ function getvars() {
 
 }
 
+function resetRedpillCheckout() {
+    local base="/home/tc" repo="/home/tc/redpill-load" stage="" backup="" branch="" remote="" old_head="" new_head=""
+    local git_kb files_kb required_kb available_kb memory_kb
+    local current_bundled="${repo}/bundled-exts.json"
+    if [ ! -e "${repo}" ] && [ ! -L "${repo}" ]; then
+        echo "[cleanloader] Loader checkout is absent; it will be downloaded before the next build."
+        return 0
+    fi
+    if [ -L "${repo}" ] || [ ! -d "${repo}/.git" ]; then
+        echo "[cleanloader] Invalid loader checkout; retaining existing files." >&2
+        return 1
+    fi
+    if [ -e "${current_bundled}" ] && ! jq -e 'type == "object"' "${current_bundled}" >/dev/null 2>&1; then
+        echo "[cleanloader] Invalid addon selection list; retaining existing checkout." >&2
+        return 1
+    fi
+    branch=$(git -C "${repo}" symbolic-ref --quiet --short HEAD) || {
+        echo "[cleanloader] Detached or invalid checkout; retaining existing files." >&2; return 1;
+    }
+    old_head=$(git -C "${repo}" rev-parse --verify HEAD) || return 1
+    remote=$(git -C "${repo}" remote get-url origin) || {
+        echo "[cleanloader] Missing origin URL; retaining existing checkout." >&2; return 1;
+    }
+    git_kb=$(du -sk "${repo}/.git" 2>/dev/null | awk '{print $1}')
+    files_kb=$(git -C "${repo}" ls-tree -rl HEAD | awk '{sum += $4} END {printf "%.0f", (sum + 1023) / 1024}')
+    available_kb=$(df -Pk "${base}" 2>/dev/null | awk 'NR == 2 {print $4}')
+    memory_kb=$(awk '/^MemAvailable:/ {print $2; exit}' /proc/meminfo 2>/dev/null)
+    case "${git_kb}:${files_kb}:${available_kb}:${memory_kb}" in
+        *[!0-9:]*|::*|:*|*:) echo "[cleanloader] Cannot verify free space and memory; original retained." >&2; return 1 ;;
+    esac
+    required_kb=$((git_kb + files_kb + 32768))
+    if [ "${available_kb}" -lt "${required_kb}" ] || [ "${memory_kb}" -lt "${required_kb}" ]; then
+        echo "[cleanloader] Insufficient space or available RAM for a safe checkout; original retained." >&2
+        return 1
+    fi
+    stage=$(mktemp -d "${base}/.redpill-load.new.XXXXXX") || return 1
+    # Disallow remote protocols: a partial clone with missing objects must
+    # fail safely instead of silently fetching from the network.
+    if ! GIT_ALLOW_PROTOCOL=file GIT_TERMINAL_PROMPT=0 git clone --quiet --no-hardlinks --no-local --single-branch --branch "${branch}" "${repo}" "${stage}"; then
+        echo "[cleanloader] Offline checkout could not be prepared; original retained." >&2
+        sudo rm -rf -- "${stage}"
+        return 1
+    fi
+    new_head=$(git -C "${stage}" rev-parse --verify HEAD) || new_head=""
+    if [ "${new_head}" != "${old_head}" ] || [ ! -f "${stage}/bundled-exts.json" ] || \
+       ! jq -e 'type == "object"' "${stage}/bundled-exts.json" >/dev/null 2>&1 || \
+       ! git -C "${stage}" remote set-url origin "${remote}"; then
+        echo "[cleanloader] Fresh checkout validation failed; original retained." >&2
+        sudo rm -rf -- "${stage}"
+        return 1
+    fi
+    if [ -f "${current_bundled}" ] && ! cp -p "${current_bundled}" "${stage}/bundled-exts.json"; then
+        echo "[cleanloader] Could not preserve addon selections; original retained." >&2
+        sudo rm -rf -- "${stage}"
+        return 1
+    fi
+    if ! patchredpillload "${stage}/include/file.sh"; then
+        echo "[cleanloader] Loader preparation failed; original retained." >&2
+        sudo rm -rf -- "${stage}"
+        return 1
+    fi
+    backup=$(mktemp -d "${base}/.redpill-load.old.XXXXXX") || { sudo rm -rf -- "${stage}"; return 1; }
+    if ! rmdir "${backup}" || ! mv "${repo}" "${backup}"; then
+        echo "[cleanloader] Could not reserve original checkout; original retained." >&2
+        sudo rm -rf -- "${stage}"
+        return 1
+    fi
+    if ! mv "${stage}" "${repo}"; then
+        if ! mv "${backup}" "${repo}"; then
+            echo "[cleanloader] WARNING: restore failed; original is at ${backup}." >&2
+        fi
+        echo "[cleanloader] Could not activate fresh checkout." >&2
+        sudo rm -rf -- "${stage}"
+        return 1
+    fi
+    if ! sudo rm -rf -- "${backup}"; then
+        echo "[cleanloader] Fresh checkout ready; previous checkout remains at ${backup}." >&2
+        return 1
+    fi
+    echo "[cleanloader] Fresh local checkout ready; addon selections preserved."
+}
+
 function cleanloader() {
-
-    echo "Clearing local redpill files"
-    sudo rm -rf /home/tc/redpill*
-    sudo rm -rf /home/tc/*tgz
-
+    local result=0
+    echo "Preparing a clean local redpill checkout"
+    resetRedpillCheckout || result=$?
     cleanupmemory
-
+    return "${result}"
 }
 
 # 빌드(성공/실패 무관) 직후 메모리 정리: 페이지캐시/dentry/inode 캐시를 반환하고,

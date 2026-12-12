@@ -1111,3 +1111,9 @@ msgstr "नेटवर्क इंटरफेस का PCI क्रम"
 
 msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
 msgstr "नेटवर्क इंटरफेस के नाम PCI बस क्रम से अलग हैं। क्रम बदलने पर इंटरफेस अस्थायी रूप से बंद होंगे और DHCP तथा डिफ़ॉल्ट रूट रीसेट होंगे। SSH सत्र कट सकते हैं। जारी रखें?"
+
+msgid "Could not download the loader source. Check network and DNS connectivity, then retry."
+msgstr "लोडर स्रोत डाउनलोड नहीं हो सका। नेटवर्क और DNS कनेक्शन जांचकर फिर प्रयास करें।"
+
+msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
+msgstr "लोडर ऐडऑन सूची मौजूद नहीं है या अमान्य है। लोडर स्रोत और फ़ाइल अनुमतियां जांचें।"
