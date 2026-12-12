@@ -4486,7 +4486,7 @@ function validate_loader_cmdline() {
         done
 
         netif="$(jq -r '.extra_cmdline.netif_num // empty' "${userconfigfile}")"
-        mac_count="$(jq -r '[.extra_cmdline // {} | keys[]? | select(test("^mac[1-8]$"))] | length' "${userconfigfile}")"
+        mac_count="$(jq -r '[.extra_cmdline // {} | keys[]? | select(. as $k | ["mac1","mac2","mac3","mac4","mac5","mac6","mac7","mac8"] | index($k) != null)] | length' "${userconfigfile}")"
         if [ -n "${netif}" ] && [[ "${netif}" =~ ^[1-8]$ ]] && [ "${mac_count}" -ne "${netif}" ]; then
             _cmdline_error "netif_num=${netif}, but ${mac_count} MAC address keys are configured"
         fi
@@ -8486,7 +8486,7 @@ NCEOF
         (
             set +x
             umask 077
-            jq -e '(.wifi.ssid|type)=="string" and (.wifi.ssid|utf8bytelength)>0 and (.wifi.ssid|utf8bytelength)<=32 and (.wifi.password|type)=="string" and (.wifi.password|length)>=8 and (.wifi.password|length)<=63 and (.wifi.password|test("^[ -~]+$"))' "$userconfigfile" >/dev/null || exit 1
+            jq -e '(.wifi.ssid|type)=="string" and (.wifi.ssid|utf8bytelength)>0 and (.wifi.ssid|utf8bytelength)<=32 and (.wifi.password|type)=="string" and (.wifi.password|length)>=8 and (.wifi.password|length)<=63 and (.wifi.password|explode|all(. >= 32 and . <= 126))' "$userconfigfile" >/dev/null || exit 1
             ssid_hex=$(jq -j '.wifi.ssid' "$userconfigfile" | od -An -tx1 | tr -d ' \n')
             set -o pipefail
             tools=$(mktemp -d) || exit 1
@@ -8576,8 +8576,11 @@ NCEOF
       "${RAMDISK_PATH}/addons"/syno-amdgpu-runtime-*.spk
 
     MSHELL_MANAGER_ASSET_JSON="$(jq -c '
-      .packages.mshell_manager.assets[]? | select(.name | test("^mshellmanager-x86_64-[0-9]+\\.[0-9]+\\.[0-9]+\\.spk$")) |
-      . + {package_id: "mshellmanager", version: (.name | capture("-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)\\.spk$").version)}
+      def version($prefix): select(type == "string" and startswith($prefix) and endswith(".spk"))
+        | .[($prefix | length):-4] | select((split(".") | length) == 3 and
+          (split(".") | all(length > 0 and (explode | all(. >= 48 and . <= 57)))));
+      .packages.mshell_manager.assets[]? | (.name | version("mshellmanager-x86_64-")) as $version |
+      . + {package_id: "mshellmanager", version: $version}
     ' "${LATEST_PACKAGE_MANIFEST}" 2>/dev/null | head -n 1)"
     MSHELL_MANAGER_SPK="$(printf '%s' "${MSHELL_MANAGER_ASSET_JSON}" | jq -r '.name // empty' 2>/dev/null)"
     MSHELL_MANAGER_URL="$(printf '%s' "${MSHELL_MANAGER_ASSET_JSON}" | jq -r '.url // empty' 2>/dev/null)"
@@ -8594,8 +8597,11 @@ NCEOF
     fi
 
     SSI_ASSET_JSON="$(jq -c '
-      .packages.syno_smart_info.assets[]? | select(.name | test("^Synosmartinfo-x86_64-[0-9]+\\.[0-9]+\\.[0-9]+\\.spk$")) |
-      . + {package_id: "Synosmartinfo", version: (.name | capture("-(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)\\.spk$").version)}
+      def version($prefix): select(type == "string" and startswith($prefix) and endswith(".spk"))
+        | .[($prefix | length):-4] | select((split(".") | length) == 3 and
+          (split(".") | all(length > 0 and (explode | all(. >= 48 and . <= 57)))));
+      .packages.syno_smart_info.assets[]? | (.name | version("Synosmartinfo-x86_64-")) as $version |
+      . + {package_id: "Synosmartinfo", version: $version}
     ' "${LATEST_PACKAGE_MANIFEST}" 2>/dev/null | head -n 1)"
     SSI_SPK="$(printf '%s' "${SSI_ASSET_JSON}" | jq -r '.name // empty' 2>/dev/null)"
     SSI_URL="$(printf '%s' "${SSI_ASSET_JSON}" | jq -r '.url // empty' 2>/dev/null)"
