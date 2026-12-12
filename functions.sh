@@ -7688,7 +7688,16 @@ function stageWifiPmlPack() (
         tar -tzf "$tmp/$file" > "$tmp/list" || return 99
         [ -s "$tmp/list" ] && ! grep -Eq '(^/|(^|/)\.\.(/|$))' "$tmp/list" || return 99
         [ "$(wc -l < "$tmp/list")" -eq "$(sort -u "$tmp/list" | wc -l)" ] || return 99
-        tar -tvzf "$tmp/$file" | awk 'substr($1,1,1)!="-" {bad=1} END {exit bad}' || return 99
+        if ! tar -tvzf "$tmp/$file" | awk '
+          substr($1,1,1)=="-" { regular[$NF]=1; next }
+          substr($1,1,1)=="l" && $(NF-1)=="->" {
+            link=$(NF-2); target=$NF
+            if (link=="brcm/brcmfmac4356-pcie.bin" && target=="../cypress/cyfmac4356-pcie.bin") { need["cypress/cyfmac4356-pcie.bin"]=1; next }
+            if (link=="brcm/brcmfmac43570-pcie.bin" && target=="../cypress/cyfmac43570-pcie.bin") { need["cypress/cyfmac43570-pcie.bin"]=1; next }
+          }
+          { bad=1; print "[wifi] unsupported archive entry: " $0 > "/dev/stderr" }
+          END { for (target in need) if (!(target in regular)) { bad=1; print "[wifi] missing firmware link target: " target > "/dev/stderr" } exit bad }
+        '; then echo "[wifi] invalid archive members: $file" >&2; return 99; fi
     done
     mkdir -p "$rdtemp/addons" || return 99
     sudo mkdir -p "$rdtemp/usr/lib/modules" "$rdtemp/usr/lib/firmware" || return 99
