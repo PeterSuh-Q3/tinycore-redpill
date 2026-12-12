@@ -1105,3 +1105,9 @@ msgstr "检测到的数据磁盘均为 NVMe。仅使用 NVMe 的系统可能需�
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "无法更新或保存 nvmesystem 选项。请检查引导程序配置。"
+
+msgid "NIC PCI ordering"
+msgstr "网络接口 PCI 顺序"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "网络接口名称与 PCI 总线顺序不一致。重新排序会暂时断开网络接口，并重置 DHCP 和默认路由。SSH 会话可能会断开。是否继续？"

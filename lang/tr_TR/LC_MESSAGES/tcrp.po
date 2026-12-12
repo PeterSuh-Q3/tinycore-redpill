@@ -1105,3 +1105,9 @@ msgstr "Yalnızca NVMe veri diskleri algılandı. Yalnızca NVMe kullanan bir si
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "nvmesystem seçimi güncellenemedi veya kaydedilemedi. Yükleyici yapılandırmasını kontrol edin."
+
+msgid "NIC PCI ordering"
+msgstr "Ağ arayüzlerinin PCI sırası"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "Ağ arayüzü adları PCI veri yolu sırasıyla eşleşmiyor. Yeniden sıralama bağlantıları geçici olarak keser ve DHCP ile varsayılan rotaları sıfırlar. SSH oturumları kesilebilir. Devam edilsin mi?"

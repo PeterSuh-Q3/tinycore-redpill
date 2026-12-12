@@ -1105,3 +1105,9 @@ msgstr "केवल NVMe डेटा डिस्क मिली हैं।
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "nvmesystem चयन अपडेट या सहेजा नहीं जा सका। लोडर कॉन्फ़िगरेशन जाँचें।"
+
+msgid "NIC PCI ordering"
+msgstr "नेटवर्क इंटरफेस का PCI क्रम"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "नेटवर्क इंटरफेस के नाम PCI बस क्रम से अलग हैं। क्रम बदलने पर इंटरफेस अस्थायी रूप से बंद होंगे और DHCP तथा डिफ़ॉल्ट रूट रीसेट होंगे। SSH सत्र कट सकते हैं। जारी रखें?"

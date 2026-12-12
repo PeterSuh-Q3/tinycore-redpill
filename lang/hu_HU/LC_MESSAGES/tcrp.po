@@ -1105,3 +1105,9 @@ msgstr "Csak NVMe adatlemezeket észleltünk. A kizárólag NVMe rendszerekhez s
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "A nvmesystem beállítását nem sikerült frissíteni vagy menteni. Ellenőrizze a betöltő beállításait."
+
+msgid "NIC PCI ordering"
+msgstr "Hálózati csatolók PCI sorrendje"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "A hálózati csatolók neve nem követi a PCI sorrendet. Az átrendezés ideiglenesen megszakítja a kapcsolatokat, és visszaállítja a DHCP-t és az alapértelmezett útvonalakat. Az SSH munkamenetek megszakadhatnak. Folytatja?"

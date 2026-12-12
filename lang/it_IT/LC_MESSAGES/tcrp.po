@@ -1105,3 +1105,9 @@ msgstr "Sono stati rilevati solo dischi dati NVMe. Un sistema con soli NVMe potr
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "Impossibile aggiornare o salvare la selezione nvmesystem. Controllare la configurazione del loader."
+
+msgid "NIC PCI ordering"
+msgstr "Ordine PCI delle interfacce di rete"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "I nomi delle interfacce di rete non seguono l'ordine PCI. Il riordino disconnette temporaneamente le interfacce e ripristina DHCP e route predefinite. Le sessioni SSH potrebbero interrompersi. Continuare?"

@@ -1109,3 +1109,9 @@ msgstr "Only NVMe data disks were detected. The nvmesystem addon may be required
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "Could not update or save the nvmesystem selection. Check the loader configuration."
+
+msgid "NIC PCI ordering"
+msgstr "NIC PCI ordering"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"

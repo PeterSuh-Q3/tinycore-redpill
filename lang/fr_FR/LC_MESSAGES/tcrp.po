@@ -1105,3 +1105,9 @@ msgstr "Seuls des disques de données NVMe ont été détectés. Un système uni
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "Impossible de modifier ou d’enregistrer la sélection nvmesystem. Vérifiez la configuration du chargeur."
+
+msgid "NIC PCI ordering"
+msgstr "Ordre PCI des interfaces réseau"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "Les noms des interfaces réseau ne correspondent pas à l'ordre PCI. Le réordonnancement interrompt temporairement les interfaces et réinitialise DHCP et les routes par défaut. Les sessions SSH peuvent être déconnectées. Continuer ?"

@@ -1105,3 +1105,9 @@ msgstr "Обнаружены только диски данных NVMe. Для �
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "Не удалось изменить или сохранить выбор nvmesystem. Проверьте настройки загрузчика."
+
+msgid "NIC PCI ordering"
+msgstr "Порядок PCI сетевых интерфейсов"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "Имена сетевых интерфейсов не соответствуют порядку PCI. При изменении порядка соединения временно прерываются, а DHCP и маршруты по умолчанию сбрасываются. Сеансы SSH могут прерваться. Продолжить?"

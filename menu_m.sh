@@ -3529,49 +3529,89 @@ function dtsmapping() {
 }
 
 function sortnetif() {
-  ETHLIST=""
-  ETHX=$(ls /sys/class/net/ 2>/dev/null | grep eth) # real network cards list
-
-  # Set ETHX as an array separated by spaces
+  local ETHLIST ETHX ETH MAC BUSINFO IDX needs_sort count detail prompt title
+  ETHLIST=$(mktemp "${TMP_PATH:-/tmp}/ethlist.XXXXXX") || return 1
+  ETHX=$(ls /sys/class/net/ 2>/dev/null | grep -E '^eth[0-9]+$')
   set -- ${ETHX}
+  count=$#
+  if [ "$count" -lt 2 ]; then rm -f "$ETHLIST"; return 0; fi
 
-  # Check the number of arguments
-  [ $# -eq 1 ] && return
-  
   for ETH in ${ETHX}; do
-    MAC="$(cat /sys/class/net/${ETH}/address 2>/dev/null | sed 's/://g' | tr '[:upper:]' '[:lower:]')"
-    BUSINFO=$(ethtool -i ${ETH} 2>/dev/null | grep bus-info | awk '{print $2}')
-    ETHLIST="${ETHLIST}${BUSINFO} ${MAC} ${ETH}\n"
+    MAC=$(cat "/sys/class/net/${ETH}/address" 2>/dev/null | sed 's/://g' | tr '[:upper:]' '[:lower:]')
+    BUSINFO=$(ethtool -i "$ETH" 2>/dev/null | awk '$1 == "bus-info:" {print $2; exit}')
+    if ! printf '%s\n' "$BUSINFO" | grep -Eq '^[[:xdigit:]]{4}:[[:xdigit:]]{2}:[[:xdigit:]]{2}\.[0-7]$'; then
+      rm -f "$ETHLIST"
+      echo "NIC PCI ordering skipped: invalid bus-info for ${ETH}." >&2
+      return 0
+    fi
+    printf '%s %s %s\n' "$BUSINFO" "$MAC" "$ETH" >> "$ETHLIST"
   done
-  
-  ETHLIST="$(echo -e "${ETHLIST}" | sort)"
-  ETHLIST="$(echo -e "${ETHLIST}" | grep -v '^$')"
-  
-  echo -e "${ETHLIST}" >/tmp/ethlist
-  cat /tmp/ethlist
+  if [ "$(awk '{print $1}' "$ETHLIST" | sort -u | wc -l)" -ne "$count" ]; then
+    rm -f "$ETHLIST"
+    echo 'NIC PCI ordering skipped: duplicate PCI bus addresses.' >&2
+    return 0
+  fi
+  LC_ALL=C sort -o "$ETHLIST" "$ETHLIST"
+  needs_sort=0
+  IDX=0
+  while [ "$IDX" -lt "$count" ]; do
+    if [ ! -d "/sys/class/net/eth${IDX}" ]; then
+      rm -f "$ETHLIST"
+      echo 'NIC PCI ordering skipped: eth indices are not contiguous.' >&2
+      return 0
+    fi
+    ETH=$(sed -n "$((IDX + 1))p" "$ETHLIST" | awk '{print $3}')
+    [ "$ETH" = "eth${IDX}" ] || needs_sort=1
+    IDX=$((IDX + 1))
+  done
+  if [ "$needs_sort" -eq 0 ]; then rm -f "$ETHLIST"; return 0; fi
+
+  if [ -e /sys/class/net/tmp ]; then
+    rm -f "$ETHLIST"
+    echo 'NIC PCI ordering skipped: temporary interface name is already in use.' >&2
+    return 0
+  fi
+
+  detail=$(awk '{printf "eth%d <- %s (%s)\n", NR-1, $3, $1}' "$ETHLIST")
+  title=$(gettext 'tcrp' 'NIC PCI ordering')
+  prompt=$(gettext 'tcrp' 'Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?')
+  if [ ! -t 0 ] || [ ! -t 1 ] || ! dialog --defaultno --backtitle "$(backtitle)" --title "$title" --yesno "${detail}\n${prompt}" 20 78; then
+    rm -f "$ETHLIST"
+    return 0
+  fi
   
   # sort
   IDX=0
   while true; do
-    cat /tmp/ethlist
-    [ ${IDX} -ge $(wc -l </tmp/ethlist) ] && break
-    ETH=$(cat /tmp/ethlist | sed -n "$((${IDX} + 1))p" | awk '{print $3}')
+    cat "$ETHLIST"
+    [ ${IDX} -ge $(wc -l <"$ETHLIST") ] && break
+    ETH=$(sed -n "$((${IDX} + 1))p" "$ETHLIST" | awk '{print $3}')
     echo "ETH: ${ETH}"
     if [ -n "${ETH}" ] && [ ! "${ETH}" = "eth${IDX}" ]; then
       echo "change ${ETH} <=> eth${IDX}"
-        sudo ip link set dev eth${IDX} down
-        sudo ip link set dev ${ETH} down
+        if ! sudo ip link set dev "eth${IDX}" down; then rm -f "$ETHLIST"; return 1; fi
+        if ! sudo ip link set dev "$ETH" down; then sudo ip link set dev "eth${IDX}" up; rm -f "$ETHLIST"; return 1; fi
         sleep 1
-        sudo ip link set dev eth${IDX} name tmp
-        sudo ip link set dev ${ETH} name eth${IDX}
-        sudo ip link set dev tmp name ${ETH}
+        if ! sudo ip link set dev "eth${IDX}" name tmp; then
+          sudo ip link set dev "eth${IDX}" up; sudo ip link set dev "$ETH" up
+          rm -f "$ETHLIST"; return 1
+        fi
+        if ! sudo ip link set dev "$ETH" name "eth${IDX}"; then
+          sudo ip link set dev tmp name "eth${IDX}"
+          sudo ip link set dev "eth${IDX}" up; sudo ip link set dev "$ETH" up
+          rm -f "$ETHLIST"; return 1
+        fi
+        if ! sudo ip link set dev tmp name "$ETH"; then
+          sudo ip link set dev "eth${IDX}" name "$ETH"
+          sudo ip link set dev tmp name "eth${IDX}"
+          sudo ip link set dev "eth${IDX}" up; sudo ip link set dev "$ETH" up
+          rm -f "$ETHLIST"; return 1
+        fi
         sleep 1
         sudo ip link set dev eth${IDX} up
         sudo ip link set dev ${ETH} up
         sleep 1
-        sed -i "s/eth${IDX}/tmp/" /tmp/ethlist
-        sed -i "s/${ETH}/eth${IDX}/" /tmp/ethlist
-        sed -i "s/tmp/${ETH}/" /tmp/ethlist
+        awk -v a="eth${IDX}" -v b="$ETH" '{if ($3 == a) $3 = b; else if ($3 == b) $3 = a; print}' "$ETHLIST" > "${ETHLIST}.new" && mv "${ETHLIST}.new" "$ETHLIST" || { rm -f "$ETHLIST" "${ETHLIST}.new"; return 1; }
         sleep 1
     fi
     IDX=$((${IDX} + 1))
@@ -3610,7 +3650,7 @@ function sortnetif() {
   done
   echo "=== resulting default routes (lower metric = preferred) ==="
   sudo ip route show default 2>/dev/null
-  rm -f /tmp/ethlist
+  rm -f "$ETHLIST"
 }
 
 function nondtMappingInventory() {
@@ -4704,10 +4744,8 @@ if [ "$FRKRNL" = "NO" ] && [ "$(which ethtool)_" == "_" ]; then
    fi
 fi
 
-# v1.4.2.5: This branch no longer ships TinyCore.  Alpine and xTCRP already
-# enumerate NICs in PCI order, so the legacy TinyCore eth* rename/DHCP-reset
-# workaround must not disrupt an active management (especially SSH) session.
-# sortnetif
+# Reorder only when PCI bus order differs and the user explicitly approves.
+sortnetif
 
 # Alpine엔 onboot.lst 자체가 없어 grep이 항상 0을 반환해 자연히 비활성화되지만
 # backuploader+restart(재부팅)를 포함하므로 명시적으로도 가드.

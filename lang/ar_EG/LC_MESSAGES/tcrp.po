@@ -1105,3 +1105,9 @@ msgstr "تم اكتشاف أقراص بيانات NVMe فقط. قد يحتاج �
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "تعذر تحديث اختيار nvmesystem أو حفظه. تحقق من إعدادات محمل الإقلاع."
+
+msgid "NIC PCI ordering"
+msgstr "ترتيب PCI لواجهات الشبكة"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "تختلف أسماء واجهات الشبكة عن ترتيب PCI. تؤدي إعادة الترتيب إلى فصل الواجهات مؤقتا وإعادة ضبط DHCP والمسارات الافتراضية. قد تنقطع جلسات SSH. هل تريد المتابعة؟"

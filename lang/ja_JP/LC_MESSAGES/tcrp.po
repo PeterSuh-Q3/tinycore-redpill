@@ -1105,3 +1105,9 @@ msgstr "データディスクとしてNVMeのみが検出されました。NVMe�
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "nvmesystemの選択を更新または保存できませんでした。ローダー設定を確認してください。"
+
+msgid "NIC PCI ordering"
+msgstr "ネットワークインターフェースのPCI順序"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "ネットワークインターフェース名がPCIバスの順序と異なります。並べ替え中は接続が一時的に切断され、DHCPとデフォルトルートが再設定されます。SSH接続が切断される場合があります。続行しますか？"

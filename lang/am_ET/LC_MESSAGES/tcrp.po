@@ -1105,3 +1105,9 @@ msgstr "የNVMe የውሂብ ዲስኮች ብቻ ተገኝተዋል። NVMe ብ�
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "የnvmesystem ምርጫን ማዘመን ወይም ማስቀመጥ አልተቻለም። የሎደር ቅንብሩን ያረጋግጡ።"
+
+msgid "NIC PCI ordering"
+msgstr "የ NIC PCI ቅደም ተከተል"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "የኔትወርክ በይነገጽ ስሞች ከ PCI ቅደም ተከተል ይለያሉ። እንደገና ማደራጀት በይነገጾችን ለጊዜው ያቋርጣል፣ DHCP እና ነባሪ መንገዶችንም ዳግም ያስጀምራል። የ SSH ግንኙነቶች ሊቋረጡ ይችላሉ። መቀጠል ይፈልጋሉ?"

@@ -1105,3 +1105,9 @@ msgstr "Hanya disk data NVMe yang terdeteksi. Sistem khusus NVMe mungkin memerlu
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "Pilihan nvmesystem tidak dapat diperbarui atau disimpan. Periksa konfigurasi loader."
+
+msgid "NIC PCI ordering"
+msgstr "Urutan PCI antarmuka jaringan"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "Nama antarmuka jaringan berbeda dari urutan bus PCI. Pengurutan ulang memutus antarmuka sementara serta mengatur ulang DHCP dan rute bawaan. Sesi SSH dapat terputus. Lanjutkan?"

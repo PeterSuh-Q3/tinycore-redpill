@@ -1105,3 +1105,9 @@ msgstr "Es wurden nur NVMe-Datenträger erkannt. Für ein reines NVMe-System kan
 
 msgid "Could not update or save the nvmesystem selection. Check the loader configuration."
 msgstr "Die nvmesystem-Auswahl konnte nicht aktualisiert oder gespeichert werden. Prüfen Sie die Loader-Konfiguration."
+
+msgid "NIC PCI ordering"
+msgstr "PCI-Reihenfolge der Netzwerkschnittstellen"
+
+msgid "Network interface names differ from PCI bus order. Reordering temporarily disconnects network interfaces and resets DHCP and default routes. SSH sessions may disconnect. Continue?"
+msgstr "Die Namen der Netzwerkschnittstellen entsprechen nicht der PCI-Reihenfolge. Die Neuordnung trennt die Schnittstellen vorübergehend und setzt DHCP und Standardrouten zurück. SSH-Sitzungen können getrennt werden. Fortfahren?"
