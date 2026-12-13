@@ -20,12 +20,17 @@ status() {
         [ -n "$driver" ] || driver=unknown
         ipaddr=$(ip -4 addr show dev "$iface" 2>/dev/null | awk '$1 == "inet" {print $2; exit}')
         [ -n "$ipaddr" ] || ipaddr=none
+        if [ "$ipaddr" = none ]; then
+            display_ip=$ipaddr
+        else
+            display_ip=$(printf '\033[1;32m%s\033[0m' "$ipaddr")
+        fi
         link=$(iw dev "$iface" link 2>/dev/null | sed -n 's/^[[:space:]]*SSID: //p' | head -1 | tr -d '\r\n\033')
         if [ -n "$link" ]; then
-            printf 'Wi-Fi   : %s (%s), AP: %s, IP: %s\n' "$iface" "$driver" "$link" "$ipaddr"
+            printf 'Wi-Fi   : %s (%s), AP: %s, IP: %s\n' "$iface" "$driver" "$link" "$display_ip"
         else
             state=$(cat "$sysnet/$iface/operstate" 2>/dev/null || true)
-            printf 'Wi-Fi   : %s (%s), %s, IP: %s\n' "$iface" "$driver" "${state:-disconnected}" "$ipaddr"
+            printf 'Wi-Fi   : %s (%s), %s, IP: %s\n' "$iface" "$driver" "${state:-disconnected}" "$display_ip"
         fi
     done
     if [ "$found" -eq 1 ] && [ "${ipaddr:-none}" = none ] && [ -r "$run.status" ]; then

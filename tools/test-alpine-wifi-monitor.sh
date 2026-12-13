@@ -21,7 +21,7 @@ output=$(sh "$root/tools/alpine-wifi-monitor.sh" status)
 [[ "$output" == *'wlan0 (brcmfmac), down, IP: none'* ]]
 export TEST_CONNECTED=1
 output=$(sh "$root/tools/alpine-wifi-monitor.sh" status)
-[[ "$output" == *'AP: Example AP, IP: 192.168.45.191/24'* ]]
+[[ "$output" == *"AP: Example AP, IP: "*$'\033[1;32m192.168.45.191/24\033[0m'* ]]
 printf '%s\n' 'Connecting' > "$task_tmp/runtime.status"
 export TEST_CONNECTED=0
 output=$(sh "$root/tools/alpine-wifi-monitor.sh" status)
