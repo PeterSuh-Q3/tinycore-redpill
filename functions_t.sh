@@ -5170,6 +5170,12 @@ function monitor() {
 
     ensure_loader_partitions_mounted
 
+    # Connect once per monitor launch; the worker owns its own lock and runs
+    # outside the refresh loop so rendering never restarts DHCP or WPA.
+    if is_alpine && [ -r "$userconfigfile" ] && [ -f /home/tc/tools/alpine-wifi-monitor.sh ] && jq -e '.wifi != null' "$userconfigfile" >/dev/null 2>&1; then
+        sudo -n /bin/sh /home/tc/tools/alpine-wifi-monitor.sh start "$userconfigfile" >/dev/null 2>&1 &
+    fi
+
     local md0_snapshot
     md0_snapshot="$(mktemp /tmp/mshell-monitor-info.XXXXXX)" || return 1
     monitor_md0_snapshot "${md0_snapshot}"
@@ -5202,6 +5208,9 @@ function monitor() {
         echo -e "Current Date Time:\t"$(date)
         #msgnormal "System Main IP:\t\t"$(/sbin/ifconfig | grep inet | grep -v 127.0.0.1 | awk '{print $2}' | awk -F \: '{print $2}' | tr '\n' ',' | sed 's#,$##')
         getip
+        if is_alpine && [ -f /home/tc/tools/alpine-wifi-monitor.sh ]; then
+            /bin/sh /home/tc/tools/alpine-wifi-monitor.sh status "$userconfigfile"
+        fi
         listpci
         # Match FRIEND boot.sh: show every VGA-class (PCI class 0300) device.
         GPU_NUM=0
