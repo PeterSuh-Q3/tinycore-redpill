@@ -7388,6 +7388,57 @@ menuentry 'Re-Install DSM of $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${
 EOF
 }
 
+function mshell_friend_wifi_entry_ready() {
+    local cfg="$1" dir="$2" expected actual
+    [ -r "$cfg" ] && [ -s "$dir/firmwarewifi.cpio.gz" ] && [ -r "$dir/firmwarewifi.cpio.gz.sha256" ] || return 1
+    jq -e '(.wifi.ssid | type == "string" and length > 0) and (.wifi.password | type == "string" and length > 0)' "$cfg" >/dev/null 2>&1 || return 1
+    expected=$(awk '$2 == "firmwarewifi.cpio.gz" && length($1) == 64 && $1 !~ /[^[:xdigit:]]/ {print tolower($1)}' "$dir/firmwarewifi.cpio.gz.sha256")
+    [ "${#expected}" -eq 64 ] || return 1
+    actual=$(sha256sum "$dir/firmwarewifi.cpio.gz" | awk '{print tolower($1)}') || return 1
+    [ "$actual" = "$expected" ] && gzip -t "$dir/firmwarewifi.cpio.gz" 2>/dev/null
+}
+
+function mshell_friend_wifi_prepare_archive() {
+    local cfg="$1" dir="$2" tmp stage_pack stage_hash result=1
+    local base="${MSHELL_FRIEND_WIFI_BASE_URL:-https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-modules/main/firmware/common}"
+    mshell_friend_wifi_entry_ready "$cfg" "$dir" && return 0
+    tmp=$(mktemp -d /tmp/mshell-friend-firmware.XXXXXX) || return 1
+    if curl -fsSL --retry 2 --connect-timeout 15 "$base/firmwarewifi.cpio.gz.sha256" -o "$tmp/firmwarewifi.cpio.gz.sha256" && \
+       curl -fsSL --retry 2 --connect-timeout 15 "$base/firmwarewifi.cpio.gz" -o "$tmp/firmwarewifi.cpio.gz" && \
+       mshell_friend_wifi_entry_ready "$cfg" "$tmp"; then
+        stage_pack=$(sudo mktemp "$dir/.firmwarewifi-pack.XXXXXX") || stage_pack=
+        stage_hash=$(sudo mktemp "$dir/.firmwarewifi-hash.XXXXXX") || stage_hash=
+        if [ -n "$stage_pack" ] && [ -n "$stage_hash" ] && \
+           sudo install -m 644 "$tmp/firmwarewifi.cpio.gz" "$stage_pack" && \
+           sudo install -m 644 "$tmp/firmwarewifi.cpio.gz.sha256" "$stage_hash" && \
+           sudo mv -f "$stage_pack" "$dir/firmwarewifi.cpio.gz" && \
+           sudo mv -f "$stage_hash" "$dir/firmwarewifi.cpio.gz.sha256" && \
+           mshell_friend_wifi_entry_ready "$cfg" "$dir"; then
+            result=0
+        fi
+        [ -z "$stage_pack" ] || sudo rm -f "$stage_pack"
+        [ -z "$stage_hash" ] || sudo rm -f "$stage_hash"
+    fi
+    rm -f "$tmp/firmwarewifi.cpio.gz" "$tmp/firmwarewifi.cpio.gz.sha256"
+    rmdir "$tmp" 2>/dev/null || true
+    return "$result"
+}
+
+function tcrpfriend_wifi_entry() {
+    cat <<EOF
+menuentry 'Tiny Core Friend Wi-Fi $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${MDLNAME}:${MLMETHOD} v${rploaderver}' {
+        savedefault
+        search --set=root --fs-uuid $usbpart3uuid --hint hd0,msdos3
+        echo Loading Linux...
+        linux /bzImage-friend loglevel=3 waitusb=5 vga=791 net.ifnames=0 biosdevname=0 console=ttyS0,115200n8 mshell.friend_wifi=1
+        echo Loading initramfs and Wi-Fi firmware...
+        initrd /initrd-friend /firmwarewifi.cpio.gz
+        echo Booting TinyCore Friend
+        set gfxpayload=1024x768x16,1024x768
+}
+EOF
+}
+
 function xtcrpconfigureentry() {
     local entry_title="${1:-xTCRP Configure Boot Loader (Loader Build)}"
     cat <<EOF
@@ -8159,6 +8210,17 @@ st "frienddownload" "Friend downloading" "TCRP friend copied to /mnt/${loaderdis
     else
         echo "Creating tinycore Jot Junior Boot entry"
         tcrpjot_junior | sudo tee --append /tmp/grub.cfg
+    fi
+
+    if [ "$WITHFRIEND" = "YES" ] && jq -e '.wifi != null' "$userconfigfile" >/dev/null 2>&1; then
+        if [ "$(grep -c '^[[:space:]]*menuentry[[:space:]]' /tmp/grub.cfg)" -ne 4 ]; then
+            msgwarning "Wi-Fi FRIEND entry skipped: existing GRUB entries are not the expected four.\n"
+        elif mshell_friend_wifi_prepare_archive "$userconfigfile" "/mnt/${loaderdisk}3"; then
+            echo "Creating Wi-Fi FRIEND entry at GRUB index 4"
+            tcrpfriend_wifi_entry | sudo tee --append /tmp/grub.cfg
+        else
+            msgwarning "Wi-Fi FRIEND entry skipped: verified firmware initramfs or Wi-Fi settings are missing.\n"
+        fi
     fi
 
     cd /home/tc/redpill-load
