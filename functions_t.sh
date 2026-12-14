@@ -7439,6 +7439,10 @@ menuentry 'Tiny Core Friend Wi-Fi $MODEL ${BUILD} Update ${smallfixnumber} ${DMP
 EOF
 }
 
+function mshell_friend_grub_default() {
+    if [ "${1:-0}" = 1 ]; then printf '4\n'; else printf '0\n'; fi
+}
+
 function xtcrpconfigureentry() {
     local entry_title="${1:-xTCRP Configure Boot Loader (Loader Build)}"
     cat <<EOF
@@ -7838,6 +7842,7 @@ function buildloader() {
 
 function mshellBuildloaderBody() {
     local resolver_selection detour_options detour_candidate detour_method detour_release
+    local friend_wifi_entry_created=0 grub_default_index
     local DETOURBMI2_ASSET_DIR="" DETOURBMI2_PROFILE=""
     local DETOURBMI2_LOADER_PREPARED=0
     local ALLMOD_PML_DETOUR_PACK=0
@@ -8217,7 +8222,8 @@ st "frienddownload" "Friend downloading" "TCRP friend copied to /mnt/${loaderdis
             msgwarning "Wi-Fi FRIEND entry skipped: existing GRUB entries are not the expected four.\n"
         elif mshell_friend_wifi_prepare_archive "$userconfigfile" "/mnt/${loaderdisk}3"; then
             echo "Creating Wi-Fi FRIEND entry at GRUB index 4"
-            tcrpfriend_wifi_entry | sudo tee --append /tmp/grub.cfg
+            tcrpfriend_wifi_entry | sudo tee --append /tmp/grub.cfg || return 99
+            friend_wifi_entry_created=1
         else
             msgwarning "Wi-Fi FRIEND entry skipped: verified firmware initramfs or Wi-Fi settings are missing.\n"
         fi
@@ -8886,12 +8892,12 @@ NCEOF
     else
         msgnormal "Setting default boot entry to JOT ${BUS}"
     fi
+    grub_default_index=$(mshell_friend_grub_default "$friend_wifi_entry_created")
     if [ -f /tmp/test_mode ]; then
         cecho g "###############################  This is Test Mode  ############################"
-        sudo sed -i "/set default=\"*\"/cset default=\"0\"" /tmp/grub.cfg    
-    else
-        sudo sed -i "/set default=\"*\"/cset default=\"0\"" /tmp/grub.cfg    
     fi
+    sudo sed -i "/set default=\"*\"/cset default=\"${grub_default_index}\"" /tmp/grub.cfg
+    msgnormal "Default GRUB boot entry: ${grub_default_index}"
 
     if [[ $BIOS_CNT -eq 1 ]] && [ "$FRKRNL" = "YES" ]; then
         sudo sed -i "s/6234-C863/1234-5678/g" /tmp/grub.cfg

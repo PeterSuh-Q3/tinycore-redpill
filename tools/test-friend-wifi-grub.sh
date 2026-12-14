@@ -14,6 +14,9 @@ MODEL=DS920p BUILD=7.4 smallfixnumber=0 DMPM=EUDEV MDLNAME=all-modules MLMETHOD=
 entry=$(tcrpfriend_wifi_entry)
 [[ "$entry" == *'initrd /initrd-friend /firmwarewifi.cpio.gz'* ]]
 [[ "$entry" == *'mshell.friend_wifi=1'* ]]
+[[ "$(mshell_friend_grub_default 1)" == 4 ]]
+[[ "$(mshell_friend_grub_default 0)" == 0 ]]
+[[ "$(mshell_friend_grub_default)" == 0 ]]
 printf 'corrupt' >> "$tmp/firmwarewifi.cpio.gz"
 if mshell_friend_wifi_entry_ready "$tmp/config.json" "$tmp"; then echo 'corrupt firmware accepted' >&2; exit 1; fi
 jq -n --arg psk "$psk" '{wifi:{ssid:"",psk:$psk}}' > "$tmp/config.json"
