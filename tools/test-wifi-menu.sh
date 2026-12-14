@@ -6,10 +6,23 @@ trap 'rm -rf "$tmp"' EXIT
 sed -n '/^function wifiScanSelect()/,/^function staticIpMenu()/p' "$root/menu_m.sh" | sed '$d' > "$tmp/functions.sh"
 source "$tmp/functions.sh"
 export userconfigfile="$tmp/config.json"
-printf '%s\n' '{"other":42,"wifi":{"ssid":"old","password":"oldpassword"}}' > "$userconfigfile"
+printf '%s\n' '{"other":42,"general":{"devmod":"EUDEV"}}' > "$userconfigfile"
+for n in 214 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280; do printf -v "MSGZZ$n" '%s' test; done
+cat > "$tmp/derive-psk.sh" <<'EOF'
+#!/bin/sh
+[ "$1" = 'WiFi test' ] || exit 1
+IFS= read -r password || [ -n "$password" ]
+[ "$password" = 'safe pass$word' ] || exit 1
+printf '%064d' 0
+EOF
+export MSHELL_WIFI_PSK_TOOL="$tmp/derive-psk.sh"
 sudo() { "$@"; }
 gettext() { printf '%s' "$2"; }
 sync_part_config() { :; }
+syncBundledExtsModule() { :; }
+mshellLoadDsmResolver() { :; }
+mshellDsmSelectionResult() { printf '%s' '{"target":{"kernel":"5","platform":"example"}}'; }
+add-addons() { :; }
 dlgmenuheight() { echo 5; }
 test_step=0
 dialog() {
@@ -23,7 +36,7 @@ dialog() {
   esac
 }
 wifiAutoConnectMenu
-jq -e '.other == 42 and .wifi.ssid == "WiFi test" and .wifi.password == "safe pass$word"' "$userconfigfile" >/dev/null
+jq -e '.other == 42 and .wifi.ssid == "WiFi test" and (.wifi.psk | length == 64) and (.wifi | has("password") | not)' "$userconfigfile" >/dev/null
 [ "$(stat -c %a "$userconfigfile" 2>/dev/null || stat -f %Lp "$userconfigfile")" = 600 ]
 echo 'Wi-Fi menu manual-save test passed'
 
@@ -41,6 +54,14 @@ dialog() {
 wifiAutoConnectMenu
 [ "$before" = "$(shasum -a 256 "$userconfigfile" | awk '{print $1}')" ]
 echo 'Wi-Fi cancellation test passed'
+
+# The manual helper must update the symlink target, not replace the P3 link.
+printf '%s\n' '{}' > "$tmp/manual.json"
+ln -s "$tmp/manual.json" "$tmp/manual-link.json"
+printf '%s\n' 'WiFi test' 'safe pass$word' | bash "$root/tools/configure-wifi.sh" "$tmp/manual-link.json" >/dev/null
+[ -L "$tmp/manual-link.json" ]
+jq -e '.wifi.ssid == "WiFi test" and (.wifi.psk | length == 64) and (.wifi | has("password") | not)' "$tmp/manual.json" >/dev/null
+echo 'Wi-Fi manual helper symlink test passed'
 
 # Scan returns exact selected SSID without evaluating shell syntax and restores
 # a radio which was originally down.

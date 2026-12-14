@@ -1349,14 +1349,20 @@ function wifiAutoConnectMenu() {
     esac
     if [ "$action" != d ]; then
       [ -n "$ssid" ] || { dialog --msgbox "${MSGZZ273}" 0 0; continue; }
-      dialog --insecure --passwordbox "${MSGZZ274}" 0 0 2>"$wifi_tmp/password" || continue
-      if ! jq --arg ssid "$ssid" --rawfile password "$wifi_tmp/password" '
-        if ($ssid | utf8bytelength) < 1 or ($ssid | utf8bytelength) > 32 or ($ssid | test("[\u0000-\u001f\u007f]")) or
-           ($password | length) < 8 or ($password | length) > 63 or ($password | test("[^ -~]"))
-        then error("invalid Wi-Fi credentials") else .wifi={ssid:$ssid,password:$password} end
-      ' "$userconfigfile" >"$wifi_tmp/config" 2>/dev/null; then
+      if ! dialog --insecure --passwordbox "${MSGZZ274}" 0 0 2>"$wifi_tmp/password"; then
+        rm -f "$wifi_tmp/password"
+        continue
+      fi
+      if ! jq -n --arg ssid "$ssid" --rawfile password "$wifi_tmp/password" '
+        if ($ssid | utf8bytelength) < 1 or ($ssid | utf8bytelength) > 32 or ($ssid | explode | any(. < 32 or . == 127)) or
+           ($password | length) < 8 or ($password | length) > 63 or ($password | explode | any(. < 32 or . > 126))
+        then error("invalid Wi-Fi credentials") else true end
+      ' >/dev/null 2>&1 || ! sh "${MSHELL_WIFI_PSK_TOOL:-/home/tc/tools/wifi-psk.sh}" "$ssid" <"$wifi_tmp/password" >"$wifi_tmp/psk" || \
+        ! jq --arg ssid "$ssid" --rawfile psk "$wifi_tmp/psk" '.wifi={ssid:$ssid,psk:$psk}' "$userconfigfile" >"$wifi_tmp/config"; then
+        rm -f "$wifi_tmp/password" "$wifi_tmp/psk"
         dialog --msgbox "${MSGZZ275}" 0 0; continue
       fi
+      rm -f "$wifi_tmp/password" "$wifi_tmp/psk"
       dialog --yesno "${MSGZZ276}" 0 0 || continue
       wifi_model=$(jq -r '.general.model // empty' "$userconfigfile")
       wifi_version=$(jq -r '.general.version // empty' "$userconfigfile")

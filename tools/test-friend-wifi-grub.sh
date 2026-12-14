@@ -5,7 +5,8 @@ tmp=$(mktemp -d /tmp/mshell-friend-grub-test.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 sed -n '/^function mshell_friend_wifi_entry_ready()/,/^function xtcrpconfigureentry()/p' "$repo/functions.sh" | sed '$d' > "$tmp/functions.sh"
 source "$tmp/functions.sh"
-printf '%s\n' '{"wifi":{"ssid":"example","password":"password"}}' > "$tmp/config.json"
+psk=$(printf '%064d' 0)
+jq -n --arg psk "$psk" '{wifi:{ssid:"example",psk:$psk}}' > "$tmp/config.json"
 printf 'firmware' | gzip -c > "$tmp/firmwarewifi.cpio.gz"
 (cd "$tmp" && sha256sum firmwarewifi.cpio.gz > firmwarewifi.cpio.gz.sha256)
 mshell_friend_wifi_entry_ready "$tmp/config.json" "$tmp"
@@ -15,9 +16,9 @@ entry=$(tcrpfriend_wifi_entry)
 [[ "$entry" == *'mshell.friend_wifi=1'* ]]
 printf 'corrupt' >> "$tmp/firmwarewifi.cpio.gz"
 if mshell_friend_wifi_entry_ready "$tmp/config.json" "$tmp"; then echo 'corrupt firmware accepted' >&2; exit 1; fi
-printf '%s\n' '{"wifi":{"ssid":"","password":"password"}}' > "$tmp/config.json"
+jq -n --arg psk "$psk" '{wifi:{ssid:"",psk:$psk}}' > "$tmp/config.json"
 if mshell_friend_wifi_entry_ready "$tmp/config.json" "$tmp"; then echo 'invalid Wi-Fi config accepted' >&2; exit 1; fi
-printf '%s\n' '{"wifi":{"ssid":"example","password":"password"}}' > "$tmp/config.json"
+jq -n --arg psk "$psk" '{wifi:{ssid:"example",psk:$psk}}' > "$tmp/config.json"
 mkdir "$tmp/source" "$tmp/target"
 test_root=$tmp
 sudo() { "$@"; }

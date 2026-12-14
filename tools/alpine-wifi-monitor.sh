@@ -1,6 +1,7 @@
 #!/bin/sh
 # Alpine monitor Wi-Fi worker. Credentials and downloaded tools stay in /run.
 set -u
+set +x
 umask 077
 mode=${1:-}
 config=${2:-/home/tc/user_config.json}
@@ -52,7 +53,7 @@ worker() {
     chmod 0700 "$run"
     mkdir "$run/lock" 2>/dev/null || exit 0
     trap 'rmdir "$run/lock" 2>/dev/null || true' EXIT HUP INT TERM
-    jq -e '(.wifi.ssid|type)=="string" and (.wifi.ssid|utf8bytelength)>0 and (.wifi.ssid|utf8bytelength)<=32 and (.wifi.password|type)=="string" and (.wifi.password|length)>=8 and (.wifi.password|length)<=63' "$config" >/dev/null 2>&1 || { write_state 'No valid Wi-Fi configuration'; exit 0; }
+    jq -e '(.wifi.ssid|type)=="string" and (.wifi.ssid|utf8bytelength)>0 and (.wifi.ssid|utf8bytelength)<=32 and (.wifi.psk|type)=="string" and (.wifi.psk|length)==64 and (.wifi.psk|explode|all((. >= 48 and . <= 57) or (. >= 65 and . <= 70) or (. >= 97 and . <= 102)))' "$config" >/dev/null 2>&1 || { write_state 'No valid Wi-Fi configuration'; exit 0; }
     iface=
     for phy in "$sysnet"/*/phy80211; do
         [ -e "$phy" ] || continue
@@ -66,8 +67,8 @@ worker() {
     if ps 2>/dev/null | grep -E "[w]pa_supplicant.*(-i[ =]*${iface}|-i${iface})" >/dev/null; then
         write_state 'Existing Wi-Fi manager; not changed'; exit 0
     fi
-    if command -v wpa_supplicant >/dev/null 2>&1 && command -v wpa_passphrase >/dev/null 2>&1; then
-        wpa=$(command -v wpa_supplicant); passphrase=$(command -v wpa_passphrase); loader=
+    if command -v wpa_supplicant >/dev/null 2>&1; then
+        wpa=$(command -v wpa_supplicant); loader=
     else
         bundle="$run/wifi-tools.tgz"
         if [ ! -s "$bundle" ] || [ "$(sha256sum "$bundle" | awk '{print $1}')" != "$archive_sha" ]; then
@@ -84,16 +85,12 @@ worker() {
         mkdir -p "$run/tools"
         tar -xzf "$bundle" -C "$run/tools" || { write_state 'Wi-Fi tools extraction failed'; exit 1; }
         loader="$run/tools/lib/ld-musl-x86_64.so.1"
-        wpa="$run/tools/bin/wpa_supplicant"; passphrase="$run/tools/bin/wpa_passphrase"
-        [ -x "$loader" ] && [ -x "$wpa" ] && [ -x "$passphrase" ] || { write_state 'Wi-Fi tools incomplete'; exit 1; }
+        wpa="$run/tools/bin/wpa_supplicant"
+        [ -x "$loader" ] && [ -x "$wpa" ] || { write_state 'Wi-Fi tools incomplete'; exit 1; }
     fi
     ssid=$(jq -r '.wifi.ssid' "$config")
     ssid_hex=$(printf '%s' "$ssid" | od -An -tx1 | tr -d ' \n')
-    if [ -n "$loader" ]; then
-        psk=$(jq -r '.wifi.password' "$config" | "$loader" --library-path "$run/tools/lib" "$passphrase" "$ssid" | sed -n 's/^[[:space:]]*psk=\([0-9a-f]\{64\}\)$/\1/p')
-    else
-        psk=$(jq -r '.wifi.password' "$config" | "$passphrase" "$ssid" | sed -n 's/^[[:space:]]*psk=\([0-9a-f]\{64\}\)$/\1/p')
-    fi
+    psk=$(jq -r '.wifi.psk' "$config")
     [ "${#psk}" -eq 64 ] || { write_state 'Wi-Fi credential preparation failed'; exit 1; }
     printf 'ctrl_interface=%s/ctrl\nupdate_config=0\nnetwork={\n ssid=%s\n scan_ssid=1\n key_mgmt=WPA-PSK\n psk=%s\n}\n' "$run" "$ssid_hex" "$psk" > "$run/wpa.conf"
     unset psk
