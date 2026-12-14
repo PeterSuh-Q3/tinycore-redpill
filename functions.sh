@@ -7366,13 +7366,14 @@ function checkfilechecksum() {
 }
 
 function tcrpfriendentry() {
-    local wifi_args= wifi_initrd=
+    local wifi_args= wifi_initrd= wifi_title=
     if [ "${1:-0}" = 1 ]; then
         wifi_args=' mshell.friend_wifi=1'
         wifi_initrd=' /firmwarewifi.cpio.gz'
+        wifi_title=' Wi-Fi'
     fi
     cat <<EOF
-menuentry 'Tiny Core Friend $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${MDLNAME}:${MLMETHOD} v${rploaderver}' {
+menuentry 'Tiny Core Friend${wifi_title} $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${MDLNAME}:${MLMETHOD} v${rploaderver}' {
         savedefault
         search --set=root --fs-uuid $usbpart3uuid --hint hd0,msdos3
         echo Loading Linux...

@@ -20,7 +20,8 @@ wired=$(tcrpfriendentry 0)
 [[ "$wired" != *'firmwarewifi.cpio.gz'* ]]
 [[ "$wired" != *'mshell.friend_wifi=1'* ]]
 [[ "$(tcrpfriendentry)" == "$wired" ]]
-[[ "$(printf '%s\n' "$wired" | head -n 1)" == "$(printf '%s\n' "$entry" | head -n 1)" ]]
+[[ "$(printf '%s\n' "$entry" | head -n 1)" == "menuentry 'Tiny Core Friend Wi-Fi "* ]]
+[[ "$(printf '%s\n' "$wired" | head -n 1)" == "menuentry 'Tiny Core Friend DS920p "* ]]
 printf 'corrupt' >> "$tmp/firmwarewifi.cpio.gz"
 if mshell_friend_wifi_entry_ready "$tmp/config.json" "$tmp"; then echo 'corrupt firmware accepted' >&2; exit 1; fi
 jq -n --arg psk "$psk" '{wifi:{ssid:"",psk:$psk}}' > "$tmp/config.json"
