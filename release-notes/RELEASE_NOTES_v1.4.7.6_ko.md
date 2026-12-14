@@ -17,7 +17,7 @@ Wi-Fi를 설정하면 필요한 `all-modules (PML)`과 EUDEV 기반 장치 감�
 
 ## Wi-Fi만 사용하는 부팅 환경
 
-유선 랜 없이 FRIEND를 사용하는 경우를 위해 별도의 Wi-Fi 부팅 항목을 추가했습니다. 유효한 Wi-Fi 설정과 검증된 펌웨어 initramfs가 준비되면 해당 항목이 기본으로 선택됩니다. 이 기능은 Wi-Fi를 지원하는 FRIEND와 별도 펌웨어 initramfs가 필요하며, FRIEND `v0.1.5o`는 현재 프리릴리즈입니다. 실기에서 연결과 라우팅을 확인한 후 사용해 주세요.
+유선 랜 없이 FRIEND를 사용하는 경우, 유효한 Wi-Fi 설정과 검증된 펌웨어 initramfs가 준비되면 기존 기본 FRIEND 부팅 항목에서 Wi-Fi를 사용합니다. 별도 부팅 항목은 만들지 않으며, Wi-Fi 설정을 삭제하고 다시 빌드하면 기존 유선 부팅 방식으로 돌아갑니다. 이 기능은 Wi-Fi를 지원하는 FRIEND와 별도 펌웨어 initramfs가 필요하며, FRIEND `v0.1.5o`는 현재 프리릴리즈입니다. 실기에서 연결과 라우팅을 확인한 후 사용해 주세요.
 
 기존 P3에 이전 Wi-Fi 펌웨어 initramfs가 이미 있으면 새 펌웨어로 자동 교체되지 않을 수 있습니다. 새 펌웨어가 필요한 경우 P3의 `firmwarewifi.cpio.gz`와 `firmwarewifi.cpio.gz.sha256`을 제거한 뒤 로더를 다시 빌드하세요.
 

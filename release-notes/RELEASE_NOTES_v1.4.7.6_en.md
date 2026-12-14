@@ -17,7 +17,7 @@ The following are major families covered by the prepared drivers and firmware, n
 
 ## Wi-Fi-only boot environments
 
-A separate Wi-Fi FRIEND boot entry is available for systems without wired networking. It becomes the default when valid Wi-Fi settings and the verified firmware initramfs are available. This path requires a Wi-Fi-capable FRIEND and the separate firmware initramfs; FRIEND `v0.1.5o` is currently a pre-release. Verify connectivity and routing on the target system before relying on it.
+For systems without wired networking, the existing default FRIEND boot entry uses Wi-Fi when valid settings and a verified firmware initramfs are available. No separate boot entry is added. Removing the Wi-Fi configuration and rebuilding restores the original wired boot behavior. This path requires a Wi-Fi-capable FRIEND and the separate firmware initramfs; FRIEND `v0.1.5o` is currently a pre-release. Verify connectivity and routing on the target system before relying on it.
 
 An existing Wi-Fi firmware initramfs on P3 may not be replaced automatically. If newer firmware is required, remove `firmwarewifi.cpio.gz` and `firmwarewifi.cpio.gz.sha256` from P3 and rebuild the loader.
 

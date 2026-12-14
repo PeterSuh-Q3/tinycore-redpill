@@ -7366,14 +7366,19 @@ function checkfilechecksum() {
 }
 
 function tcrpfriendentry() {
+    local wifi_args= wifi_initrd=
+    if [ "${1:-0}" = 1 ]; then
+        wifi_args=' mshell.friend_wifi=1'
+        wifi_initrd=' /firmwarewifi.cpio.gz'
+    fi
     cat <<EOF
 menuentry 'Tiny Core Friend $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${MDLNAME}:${MLMETHOD} v${rploaderver}' {
         savedefault
         search --set=root --fs-uuid $usbpart3uuid --hint hd0,msdos3
         echo Loading Linux...
-        linux /bzImage-friend loglevel=3 waitusb=5 vga=791 net.ifnames=0 biosdevname=0 console=ttyS0,115200n8
+        linux /bzImage-friend loglevel=3 waitusb=5 vga=791 net.ifnames=0 biosdevname=0 console=ttyS0,115200n8${wifi_args}
         echo Loading initramfs...
-        initrd /initrd-friend
+        initrd /initrd-friend${wifi_initrd}
         echo Booting TinyCore Friend
         set gfxpayload=1024x768x16,1024x768
 }
@@ -7429,25 +7434,6 @@ function mshell_friend_wifi_prepare_archive() {
     rm -f "$tmp/firmwarewifi.cpio.gz" "$tmp/firmwarewifi.cpio.gz.sha256"
     rmdir "$tmp" 2>/dev/null || true
     return "$result"
-}
-
-function tcrpfriend_wifi_entry() {
-    cat <<EOF
-menuentry 'Tiny Core Friend Wi-Fi $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${MDLNAME}:${MLMETHOD} v${rploaderver}' {
-        savedefault
-        search --set=root --fs-uuid $usbpart3uuid --hint hd0,msdos3
-        echo Loading Linux...
-        linux /bzImage-friend loglevel=3 waitusb=5 vga=791 net.ifnames=0 biosdevname=0 console=ttyS0,115200n8 mshell.friend_wifi=1
-        echo Loading initramfs and Wi-Fi firmware...
-        initrd /initrd-friend /firmwarewifi.cpio.gz
-        echo Booting TinyCore Friend
-        set gfxpayload=1024x768x16,1024x768
-}
-EOF
-}
-
-function mshell_friend_grub_default() {
-    if [ "${1:-0}" = 1 ]; then printf '4\n'; else printf '0\n'; fi
 }
 
 function xtcrpconfigureentry() {
@@ -7849,7 +7835,7 @@ function buildloader() {
 
 function mshellBuildloaderBody() {
     local resolver_selection detour_options detour_candidate detour_method detour_release
-    local friend_wifi_entry_created=0 grub_default_index
+    local friend_wifi_enabled=0
     local DETOURBMI2_ASSET_DIR="" DETOURBMI2_PROFILE=""
     local DETOURBMI2_LOADER_PREPARED=0
     local ALLMOD_PML_DETOUR_PACK=0
@@ -8196,8 +8182,16 @@ st "frienddownload" "Friend downloading" "TCRP friend copied to /mnt/${loaderdis
     #fi
 
     if [ "$WITHFRIEND" = "YES" ]; then
+        if jq -e '.wifi != null' "$userconfigfile" >/dev/null 2>&1; then
+            if ! mshell_friend_wifi_prepare_archive "$userconfigfile" "/mnt/${loaderdisk}3"; then
+                msgwarning "Wi-Fi FRIEND configuration failed: verified firmware initramfs or Wi-Fi settings are missing.\n"
+                return 99
+            fi
+            friend_wifi_enabled=1
+            echo "Enabling Wi-Fi in FRIEND entry at GRUB index 0"
+        fi
         echo "Creating tinycore friend entry"
-        tcrpfriendentry | sudo tee --append /tmp/grub.cfg
+        tcrpfriendentry "$friend_wifi_enabled" | sudo tee --append /tmp/grub.cfg || return 99
     else
         #Create Jot Information
         tinyjotfunc | sudo tee --append /tmp/grub.cfg    
@@ -8222,18 +8216,6 @@ st "frienddownload" "Friend downloading" "TCRP friend copied to /mnt/${loaderdis
     else
         echo "Creating tinycore Jot Junior Boot entry"
         tcrpjot_junior | sudo tee --append /tmp/grub.cfg
-    fi
-
-    if [ "$WITHFRIEND" = "YES" ] && jq -e '.wifi != null' "$userconfigfile" >/dev/null 2>&1; then
-        if [ "$(grep -c '^[[:space:]]*menuentry[[:space:]]' /tmp/grub.cfg)" -ne 4 ]; then
-            msgwarning "Wi-Fi FRIEND entry skipped: existing GRUB entries are not the expected four.\n"
-        elif mshell_friend_wifi_prepare_archive "$userconfigfile" "/mnt/${loaderdisk}3"; then
-            echo "Creating Wi-Fi FRIEND entry at GRUB index 4"
-            tcrpfriend_wifi_entry | sudo tee --append /tmp/grub.cfg || return 99
-            friend_wifi_entry_created=1
-        else
-            msgwarning "Wi-Fi FRIEND entry skipped: verified firmware initramfs or Wi-Fi settings are missing.\n"
-        fi
     fi
 
     cd /home/tc/redpill-load
@@ -8899,12 +8881,11 @@ NCEOF
     else
         msgnormal "Setting default boot entry to JOT ${BUS}"
     fi
-    grub_default_index=$(mshell_friend_grub_default "$friend_wifi_entry_created")
     if [ -f /tmp/test_mode ]; then
         cecho g "###############################  This is Test Mode  ############################"
     fi
-    sudo sed -i "/set default=\"*\"/cset default=\"${grub_default_index}\"" /tmp/grub.cfg
-    msgnormal "Default GRUB boot entry: ${grub_default_index}"
+    sudo sed -i '/set default="*"/cset default="0"' /tmp/grub.cfg
+    msgnormal "Default GRUB boot entry: 0"
 
     if [[ $BIOS_CNT -eq 1 ]] && [ "$FRKRNL" = "YES" ]; then
         sudo sed -i "s/6234-C863/1234-5678/g" /tmp/grub.cfg
