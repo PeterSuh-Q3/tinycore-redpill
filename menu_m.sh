@@ -4843,6 +4843,37 @@ fi
 # Get actual IP
 IP="$(/sbin/ifconfig | grep -i "inet " | grep -v "127.0.0.1" | awk '{print $2}' | cut -c 6- )"
 
+# Wi-Fi-only Alpine has no eth0 for realmac. Keep a configured DSM MAC,
+# otherwise generate one for the boot command line (not the Wi-Fi MAC).
+wifi_only=0
+if is_alpine && jq -e '(.wifi.ssid // "" | length > 0) and (.wifi.psk // "" | test("^[0-9a-fA-F]{64}$"))' "$userconfigfile" >/dev/null 2>&1; then
+    wifi_present=0
+    wired_present=0
+    for net_path in /sys/class/net/*; do
+        [ -e "$net_path" ] || continue
+        [ -e "$net_path/device" ] || continue
+        if [ -e "$net_path/phy80211" ] || [ -d "$net_path/wireless" ]; then
+            wifi_present=1
+        elif [ "$(cat "$net_path/type" 2>/dev/null)" = 1 ]; then
+            wired_present=1
+        fi
+    done
+    [ "$wifi_present" -eq 1 ] && [ "$wired_present" -eq 0 ] && wifi_only=1
+fi
+
+if [ "$wifi_only" -eq 1 ]; then
+    if ! [[ "$MACADDR1" =~ ^[[:xdigit:]]{12}$ ]] || [ "$MACADDR1" = 000000000000 ]; then
+        MACADDR1=$(./macgen.sh randommac eth0 "$MODEL") || exit 1
+        [[ "$MACADDR1" =~ ^[[:xdigit:]]{12}$ ]] || { echo 'Failed to generate DSM MAC.' >&2; exit 1; }
+        writeConfigKey extra_cmdline mac1 "$MACADDR1" || exit 1
+    fi
+    NETNUM=1
+    for i in 2 3 4 5 6 7 8; do
+        if readConfigKey extra_cmdline "mac$i" >/dev/null; then
+            DeleteConfigKey extra_cmdline "mac$i" || exit 1
+        fi
+    done
+else
 if [ -z "${MACADDR1}" ]; then
     MACADDR1=$(./macgen.sh "realmac" "eth0" "${MODEL}")
     writeConfigKey "extra_cmdline" "mac1" "${MACADDR1}"
@@ -4910,10 +4941,11 @@ if [ $(/sbin/ifconfig | grep eth7 | wc -l) -gt 0 ]; then
         writeConfigKey "extra_cmdline" "mac8" "${MACADDR8}"
     fi
 fi
+fi
 
 CURNETNUM=$(readConfigKey "extra_cmdline" "netif_num")
 
-if [ $CURNETNUM != $NETNUM ]; then
+if [ "$CURNETNUM" != "$NETNUM" ]; then
   if [ $NETNUM -ge 1 ] && [ $NETNUM -le 8 ]; then
     for i in $(seq 8 -1 $((NETNUM + 1))); do
       DeleteConfigKey "extra_cmdline" "mac$i"

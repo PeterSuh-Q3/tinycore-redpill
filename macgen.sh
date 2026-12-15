@@ -12,17 +12,17 @@ function generateMacAddress() {
 
 [ "${1}" == "realmac" ] && let keepmac=1 || let keepmac=0
 
-    mac="$(generateMacAddress ${3})"
-    realmac=$(ifconfig ${2} | head -1 | awk '{print $NF}')
+    mac="$(generateMacAddress "${3}")"
 
     #echo "Mac Address = $mac "
     #[ $keepmac -eq 1 ] && echo "Real Mac Address : $realmac"
     #[ $keepmac -eq 1 ] && echo "Notice : realmac option is requested, real mac will be used"
 
 if [ $keepmac -eq 1 ]; then
-    macaddress=$(echo $realmac | sed -s 's/://g')
+    realmac=$(ifconfig "${2}" 2>/dev/null | head -1 | awk '{print $NF}')
+    macaddress=$(printf '%s' "$realmac" | tr -d ':')
 else
-    macaddress=$(echo $mac | sed -s 's/://g')
+    macaddress=$(printf '%s' "$mac" | tr -d ':')
 fi
 
 echo "$macaddress"
