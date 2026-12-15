@@ -332,6 +332,21 @@ function check_internet() {
   return $?
 }
 
+# Wi-Fi-only systems cannot be repaired by the Ethernet DHCP/link-kick
+# loop. Leave connection management to the Wi-Fi worker instead.
+function wifi_only_network() {
+  local path dev
+  local wireless=false
+  for path in "${MSHELL_WIFI_SYS_NET:-/sys/class/net}"/*; do
+    dev="${path##*/}"
+    [ -e "${path}/phy80211" ] && { wireless=true; continue; }
+    case "${dev}" in
+      eth*|en*|em*|p[0-9]*p*) [ ! -e "${path}/wireless" ] && return 1 ;;
+    esac
+  done
+  [ "${wireless}" = true ]
+}
+
 # Alpine loader-build fallback only.  Keep the configured resolver first and
 # add Cloudflare as a secondary resolver without changing user_config.json.
 function ensure_build_dns() {
@@ -899,7 +914,28 @@ else
     # link-kick/폴링을 반복해봤자 무의미하다.
     net_ok="false"
     static_ip_applied="false"
-    if apply_saved_static_ip; then
+    wifi_only="false"
+    if wifi_only_network; then
+      echo "Wi-Fi-only network: skipping Ethernet internet retries and static-IP prompt."
+      wifi_only="true"
+      # Start the existing Wi-Fi worker before the GitHub preflight, if
+      # configured. Do not kick the interface or run the Ethernet ping loop.
+      if [ -x /home/tc/tools/alpine-wifi-monitor.sh ] &&
+         jq -e '.wifi != null' "${userconfigfile}" >/dev/null 2>&1; then
+        sudo -n /bin/sh /home/tc/tools/alpine-wifi-monitor.sh start "${userconfigfile}" >/dev/null 2>&1
+      fi
+      for wifi_wait in {1..20}; do
+        for wifi_phy in /sys/class/net/*/phy80211; do
+          [ -e "${wifi_phy}" ] || continue
+          wifi_dev="${wifi_phy%/phy80211}"; wifi_dev="${wifi_dev##*/}"
+          if ip -4 route show default dev "${wifi_dev}" | grep -q '^default '; then
+            net_ok="true"
+            break 2
+          fi
+        done
+        sleep 1
+      done
+    elif apply_saved_static_ip; then
       static_ip_applied="true"
       ensure_build_dns
       check_internet && net_ok="true"
@@ -912,7 +948,7 @@ else
     # 으로 베어메탈의 30초 대기를 줄인다.
     attempt=1
     max_attempt=3
-    while [ "${static_ip_applied}" != "true" ] && [ ${attempt} -le ${max_attempt} ]; do
+    while [ "${wifi_only}" != "true" ] && [ "${net_ok}" != "true" ] && [ "${static_ip_applied}" != "true" ] && [ ${attempt} -le ${max_attempt} ]; do
       if [ ${attempt} -eq 1 ]; then
         timeout=30
         # 이미 연결돼 있으면 link-kick 없이 즉시 통과
@@ -964,6 +1000,8 @@ else
     done
     if [ "${net_ok}" = "true" ]; then
       : # Automatic my.sh.gz update is deferred until partition recovery runs.
+    elif [ "${wifi_only}" = "true" ]; then
+      : # No Ethernet static-IP recovery for a wireless-only system.
     elif [ "${static_ip_applied}" = "true" ]; then
       # 저장된 고정 IP를 이미 적용했는데도 인터넷이 안 되는 상태 - 새로
       # 값을 입력받는 FORCE_STATIC_IP_SETUP 오프라인 설정 다이얼로그는

@@ -86,6 +86,42 @@ if [ -n "${ALP_DEV}" ]; then
 fi
 
 [ -f /etc/apk/world ] || exit 0
+# Diskless Alpine restores world after network/clock synchronization. Wi-Fi
+# may be the only network, so restore the four vendors' firmware first.
+# Keep package signature verification and do not force-load unrelated drivers.
+restore_wifi_firmware() {
+  local pkg stage vendor restored=0
+  [ -n "${SRC_MNT:-}" ] || return 0
+  # Realtek Wi-Fi is split into three Alpine packages.
+  for vendor in intel mediatek brcm rtlwifi rtw88 rtw89; do
+    pkg=
+    for candidate in "${SRC_MNT}"/repo-main/x86_64/linux-firmware-"${vendor}"-[0-9]*.apk; do
+      [ -f "$candidate" ] || continue
+      pkg=$candidate
+    done
+    if [ -z "$pkg" ]; then
+      echo "MSHELL: Wi-Fi firmware package missing: $vendor" >&2
+      continue
+    fi
+    if ! apk verify --keys-dir /etc/apk/keys "$pkg" >>/tmp/mshell-wifi-firmware.log 2>&1; then
+      echo "MSHELL: Wi-Fi firmware signature failed: $vendor" >&2
+      continue
+    fi
+    stage=$(mktemp -d /run/mshell-wifi-firmware.XXXXXX) || return 1
+    if apk extract --no-chown --destination "$stage" "$pkg" >>/tmp/mshell-wifi-firmware.log 2>&1 &&
+       [ -d "$stage/lib/firmware" ] && mkdir -p /lib/firmware &&
+       cp -a "$stage/lib/firmware/." /lib/firmware/ >>/tmp/mshell-wifi-firmware.log 2>&1; then
+      restored=$((restored + 1))
+      echo "MSHELL: Wi-Fi firmware prepared: $vendor"
+    else
+      echo "MSHELL: Wi-Fi firmware restore failed: $vendor" >&2
+    fi
+    rm -rf "$stage"
+  done
+  [ "$restored" -eq 6 ]
+}
+restore_wifi_firmware || true
+
 # Restore iw into an isolated runtime root before any network or clock check.
 # Solving the full world here can fail on unrelated packages absent from the
 # image, and installing an incomplete world could disrupt the running system.
