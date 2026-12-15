@@ -7365,6 +7365,34 @@ function checkfilechecksum() {
 
 }
 
+function mshell_wifi_variant() {
+    local target="$1" aliases="$2" dev modalias row_target variant pattern found="" matched
+    [ -r "$aliases" ] || return 1
+    for dev in /sys/bus/pci/devices/*; do
+        [ -r "$dev/class" ] && [ -r "$dev/modalias" ] || continue
+        case "$(cat "$dev/class")" in 0x0280*) ;; *) continue ;; esac
+        modalias=$(cat "$dev/modalias") || return 1
+        matched=""
+        while read -r row_target variant pattern; do
+            [ "$row_target" = "$target" ] || continue
+            case "$variant" in wifi|wifi-intel|wifi-intel-legacy) ;; *) return 1 ;; esac
+            if [[ "$modalias" == $pattern ]]; then
+                # Exact DVM device/subsystem matches take precedence over
+                # the modern driver's broad PCI aliases.
+                if [ -z "$matched" ] || [ "$variant" = wifi-intel-legacy ]; then matched=$variant; fi
+            fi
+        done < "$aliases"
+        if [ -z "$matched" ]; then
+            case "$modalias" in pci:v00008086*bc02sc80*) echo '[wifi] Unsupported Intel PCI device' >&2; return 1 ;; esac
+            continue
+        fi
+        [ -z "$found" ] || [ "$found" = "$matched" ] || { echo '[wifi] Conflicting Wi-Fi stacks' >&2; return 1; }
+        found=$matched
+    done
+    # USB Wi-Fi and non-Intel devices without a PCI match use the generic pack.
+    printf '%s\n' "${found:-wifi}"
+}
+
 function tcrpfriendentry() {
     local wifi_args= wifi_initrd= wifi_title=
     if [ "${1:-0}" = 1 ]; then
@@ -7729,16 +7757,24 @@ function _set_conf_kv() {
 }
 
 function stageWifiPmlPack() (
-    local name="${ORIGIN_PLATFORM}-${DSMVER}-${KVER}-wifi.tgz" base="https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-modules/main" tmp file hash expected
-    [[ "$name" =~ ^[a-z0-9]+-7\.[0-9]-[0-9.]+-wifi\.tgz$ ]] || return 99
+    local variant name fw base="https://raw.githubusercontent.com/PeterSuh-Q3/tcrp-modules/main" tmp file hash expected
     tmp=$(mktemp -d /dev/shm/mshell-wifi-pack.XXXXXXXX) || return 99
     trap 'rm -rf "$tmp"' EXIT
-    for file in "wifi-modules/wifi-sha256.txt" "wifi-modules/$name" firmware/common/firmwarewifi.sha256 firmware/common/firmwarewifi.tgz; do
+    if [ -f /dev/shm/tcrp-modules/wifi-modules/wifi-pci-aliases.txt ]; then
+        cp /dev/shm/tcrp-modules/wifi-modules/wifi-pci-aliases.txt "$tmp/aliases" || return 99
+    else
+        curl -kfsSL --retry 3 "$base/wifi-modules/wifi-pci-aliases.txt" -o "$tmp/aliases" || return 99
+    fi
+    variant=$(mshell_wifi_variant "${ORIGIN_PLATFORM}-${DSMVER}-${KVER}" "$tmp/aliases") || return 99
+    name="${ORIGIN_PLATFORM}-${DSMVER}-${KVER}-$variant.tgz"
+    fw="firmware$variant"
+    [[ "$name" =~ ^[a-z0-9]+-7\.[0-9]-[0-9.]+-wifi(-intel(-legacy)?)?\.tgz$ ]] || return 99
+    for file in "wifi-modules/wifi-sha256.txt" "wifi-modules/$name" "firmware/common/$fw.sha256" "firmware/common/$fw.tgz"; do
         if [ -f "/dev/shm/tcrp-modules/$file" ]; then cp "/dev/shm/tcrp-modules/$file" "$tmp/${file##*/}" || return 99
         else curl -kfsSL --retry 3 "$base/$file" -o "$tmp/${file##*/}" || return 99; fi
     done
-    for file in "$name" firmwarewifi.tgz; do
-        if [ "$file" = "$name" ]; then hash="$tmp/wifi-sha256.txt"; else hash="$tmp/firmwarewifi.sha256"; fi
+    for file in "$name" "$fw.tgz"; do
+        if [ "$file" = "$name" ]; then hash="$tmp/wifi-sha256.txt"; else hash="$tmp/$fw.sha256"; fi
         [ "$(awk -v n="$file" '$2==n {c++} END {print c+0}' "$hash")" = 1 ] || return 99
         expected=$(awk -v n="$file" '$2==n {print $1}' "$hash")
         [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || return 99
@@ -7759,10 +7795,12 @@ function stageWifiPmlPack() (
     done
     mkdir -p "$rdtemp/addons" || return 99
     sudo mkdir -p "$rdtemp/usr/lib/modules" "$rdtemp/usr/lib/firmware" || return 99
-    sudo cp "$tmp/$name" "$tmp/firmwarewifi.tgz" "$rdtemp/addons/" || return 99
-    { printf 'filename=%s\nsha256=%s\n' "$name" "$(awk -v n="$name" '$2==n {print $1}' "$tmp/wifi-sha256.txt")"; printf 'firmware_sha256=%s\n' "$(awk '$2=="firmwarewifi.tgz" {print $1}' "$tmp/firmwarewifi.sha256")"; } | sudo tee "$rdtemp/addons/wifi-modules.pack" >/dev/null || return 99
-    sudo tar -xzf "$tmp/$name" -C "$rdtemp/usr/lib/modules" && sudo tar -xzf "$tmp/firmwarewifi.tgz" -C "$rdtemp/usr/lib/firmware" || return 99
-    echo "[wifi] staged $name and firmwarewifi.tgz"
+    sudo rm -f "$rdtemp/usr/lib/modules/iwlwifi.ko" "$rdtemp/usr/lib/modules/iwlmvm.ko" \
+        "$rdtemp/usr/lib/modules/iwldvm.ko" "$rdtemp/usr/lib/modules/compat.ko" || return 99
+    sudo cp "$tmp/$name" "$rdtemp/addons/" && sudo cp "$tmp/$fw.tgz" "$rdtemp/addons/firmwarewifi.tgz" || return 99
+    { printf 'variant=%s\nfilename=%s\nsha256=%s\n' "$variant" "$name" "$(awk -v n="$name" '$2==n {print $1}' "$tmp/wifi-sha256.txt")"; printf 'firmware_sha256=%s\n' "$(awk -v n="$fw.tgz" '$2==n {print $1}' "$tmp/$fw.sha256")"; } | sudo tee "$rdtemp/addons/wifi-modules.pack" >/dev/null || return 99
+    sudo tar -xzf "$tmp/$name" -C "$rdtemp/usr/lib/modules" && sudo tar -xzf "$tmp/$fw.tgz" -C "$rdtemp/usr/lib/firmware" || return 99
+    echo "[wifi] staged $name and $fw.tgz"
 )
 
 function stageDetourBmi2PmlPack() {

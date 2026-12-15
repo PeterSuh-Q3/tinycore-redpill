@@ -1358,7 +1358,7 @@ function wifiAutoConnectMenu() {
            ($password | length) < 8 or ($password | length) > 63 or ($password | explode | any(. < 32 or . > 126))
         then error("invalid Wi-Fi credentials") else true end
       ' >/dev/null 2>&1 || ! sh "${MSHELL_WIFI_PSK_TOOL:-/home/tc/tools/wifi-psk.sh}" "$ssid" <"$wifi_tmp/password" >"$wifi_tmp/psk" || \
-        ! jq --arg ssid "$ssid" --rawfile psk "$wifi_tmp/psk" '.wifi={ssid:$ssid,psk:$psk}' "$userconfigfile" >"$wifi_tmp/config"; then
+        ! jq --arg ssid "$ssid" --rawfile psk "$wifi_tmp/psk" '.wifi = ((.wifi // {}) + {ssid:$ssid,psk:$psk})' "$userconfigfile" >"$wifi_tmp/config"; then
         rm -f "$wifi_tmp/password" "$wifi_tmp/psk"
         dialog --msgbox "${MSGZZ275}" 0 0; continue
       fi
