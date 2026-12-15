@@ -1321,6 +1321,7 @@ function wifiScanSelect() {
 
 function wifiAutoConnectMenu() {
   local wifi_tmp cfg_target temp_target ssid selected current action wifi_devmod wifi_switch wifi_selection wifi_model wifi_version wifi_kernel wifi_platform
+  WIFI_CONFIG_SAVED=false
   local -a wifi_menu
   wifi_tmp=$(mktemp -d /tmp/mshell-wifi-menu.XXXXXX) || return 1
   chmod 700 "$wifi_tmp"
@@ -1407,7 +1408,9 @@ function wifiAutoConnectMenu() {
         fi
       fi
       sync_part_config || dialog --msgbox "${MSGZZ278}" 0 0
+      WIFI_CONFIG_SAVED=true
       dialog --msgbox "${MSGZZ279}" 0 0
+      [ "${FORCE_WIFI_SETUP:-false}" = true ] && [ "$action" != d ] && break
     else
       sudo rm -f "$temp_target"
       dialog --msgbox "${MSGZZ280}" 0 0
@@ -1808,6 +1811,19 @@ function staticIpDeleteEntry() {
 # This branch is reached before the normal repository/model initialization.
 # Keep it immediately after staticIpMenu() so an offline first boot never
 # reaches gitclone(), addon checkout, or any other Internet-dependent step.
+if [ "${FORCE_WIFI_SETUP:-false}" = "true" ]; then
+  tz="${tz:-ZZ}"
+  load_zz
+  wifiAutoConnectMenu
+  if [ "${WIFI_CONFIG_SAVED:-false}" = true ] &&
+     jq -e '(.wifi.ssid // "" | length > 0) and (.wifi.psk // "" | test("^[0-9a-fA-F]{64}$"))' "$userconfigfile" >/dev/null 2>&1; then
+    unset FORCE_WIFI_SETUP
+    exec /home/tc/menu.sh
+  fi
+  # Cancelled: do not enter the online initialization path or loop the prompt.
+  exit 0
+fi
+
 if [ "${FORCE_STATIC_IP_SETUP:-false}" = "true" ]; then
   # The normal language-selection routine has not run yet.  i18n.h exposes
   # the gettext-backed fallback messages as MSGZZ*, so initialize that set

@@ -918,6 +918,10 @@ else
     if wifi_only_network; then
       echo "Wi-Fi-only network: skipping Ethernet internet retries and static-IP prompt."
       wifi_only="true"
+      # First-time wireless setup must work before any Internet/GitHub access.
+      if ! jq -e '(.wifi.ssid // "" | length > 0) and (.wifi.psk // "" | test("^[0-9a-fA-F]{64}$"))' "${userconfigfile}" >/dev/null 2>&1; then
+        export FORCE_WIFI_SETUP=true
+      fi
       # Start the existing Wi-Fi worker before the GitHub preflight, if
       # configured. Do not kick the interface or run the Ethernet ping loop.
       if [ -x /home/tc/tools/alpine-wifi-monitor.sh ] &&
@@ -925,6 +929,7 @@ else
         sudo -n /bin/sh /home/tc/tools/alpine-wifi-monitor.sh start "${userconfigfile}" >/dev/null 2>&1
       fi
       for wifi_wait in {1..20}; do
+        [ "${FORCE_WIFI_SETUP:-false}" = true ] && break
         for wifi_phy in /sys/class/net/*/phy80211; do
           [ -e "${wifi_phy}" ] || continue
           wifi_dev="${wifi_phy%/phy80211}"; wifi_dev="${wifi_dev##*/}"
@@ -935,6 +940,7 @@ else
         done
         sleep 1
       done
+      [ "${net_ok}" = "true" ] || export FORCE_WIFI_SETUP=true
     elif apply_saved_static_ip; then
       static_ip_applied="true"
       ensure_build_dns
@@ -1020,7 +1026,7 @@ else
     fi
     # A static-IP setup is intentionally offline.  Skip the GitHub probe and
     # continue into menu_m.sh so the saved settings can be applied on reboot.
-    if [ "${FORCE_STATIC_IP_SETUP:-false}" != "true" ]; then
+    if [ "${FORCE_STATIC_IP_SETUP:-false}" != "true" ] && [ "${FORCE_WIFI_SETUP:-false}" != "true" ]; then
       echo -n "Checking GitHub Access -> "
       if check_github_access; then
           echo "OK"
@@ -1044,7 +1050,7 @@ fi
 # creates a persistence backup, so first repair/validate P3 and P4. The helper
 # is bundled in new images and fetched here for existing updated installations.
 if is_alpine && [ "${MSHELL_RECOVERY_DONE}" != "true" ] &&
-   [ "${FORCE_STATIC_IP_SETUP:-false}" != "true" ]; then
+   [ "${FORCE_STATIC_IP_SETUP:-false}" != "true" ] && [ "${FORCE_WIFI_SETUP:-false}" != "true" ]; then
     run_alpine_partition_recovery || {
         echo '[RECOVERY] Startup recovery failed. Use the manual --ensure command before retrying.' >&2
         exit 1
@@ -1063,7 +1069,7 @@ fi
 
 # Static-IP recovery is deliberately independent of the repository checkout.
 # Do not enter the normal models/git clone path after the offline prompt.
-if [ "${FORCE_STATIC_IP_SETUP:-false}" = "true" ]; then
+if [ "${FORCE_STATIC_IP_SETUP:-false}" = "true" ] || [ "${FORCE_WIFI_SETUP:-false}" = "true" ]; then
     chmod +x /home/tc/menu_m.sh 2>/dev/null
     /home/tc/menu_m.sh
     exit $?
