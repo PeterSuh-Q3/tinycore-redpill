@@ -1,5 +1,70 @@
 # Active Context
 
+## Wi-Fi 3-variant handoff and scope lessons (2026-12-15)
+
+- DSM Wi-Fi variants were committed separately in mshell-modules
+  (3b46a20c6), tcrp-modules (ba5d2a75), and tinycore-redpill
+  (689b37cf). The design is in docs/wifi-three-variant-design.md.
+- Keep FRIEND's integrated kernel and single firmware initramfs. Do not
+  infer that DSM stack changes require splitting FRIEND. Ask before
+  expanding a requested scope.
+- PCI product names are not PCI IDs: 3168 uses 8086:24FB; BE200 uses
+  8086:272B. Core83 and DVM ID lists drive selection, with exact subsystem
+  matches where available. Representative static matching passed across
+  45 targets; this is not proof of runtime driver compatibility.
+- The earlier manual selector and treating iwlwifi aliases alone as proof
+  of DVM/MVM support were incomplete approaches. Event variables must not
+  be assumed to persist from modules to late. Validate actual provider ABI,
+  firmware requests and runtime binding before claiming support.
+- Separate retained investigations (Core83/Broadcom pilots and NVMe
+  design) from this task. Pilot outputs and temporary caches are not
+  production evidence; check provenance and reproducibility before reuse.
+  Preserve user work and do not delete untracked files without a clear scope.
+
+## NVMe scemd common-guard test candidate (2026-12-12)
+
+- User resumed the paused work. Do not commit, push, build a loader or trigger
+  a workflow without an explicit request. No physical device was modified.
+- The shared x86-64 static `scemd-guard` test changes were committed and pushed
+  to `tcrp-addons/main` as `45ce3a7`. Pre-existing production `nvmesystem`
+  changes remain uncommitted in that worktree and must be kept separate.
+  `nvmesystem-test/src/install.sh` integrates the common
+  tool with SA6400 and the three selected kernel-4 test models; it does not
+  use per-binary SHA-256 allowlists. `nvme_observe_original=1` remains the
+  comparison switch. Its manifest contains the current script and tool hashes.
+- The tool searches for one known production branch pattern (r13b or r14b),
+  checks executable ELF layout, looks for decoded NOP padding immediately
+  after RET, checks identified direct branches/RIP-relative and literal
+  address references, and writes a separate exclusive output. It cannot prove
+  absence of indirect references. No new guard output has been boot-tested.
+- `nvmesystem-test/tests/test-scemd-guard.py` passed all 16 collected binary
+  fixtures against the independent offline audit; malformed ELF, missing or
+  duplicate and partially patched patterns, bad segment headers, no executable
+  padding, symlink and hard-link inputs, and pre-existing output were rejected.
+  A structurally valid input with a changed hash was accepted. Emulation of
+  the generated trampoline passed eight NULL/flag/comparison cases for each of
+  16 samples, including ZF/CF/SF/OF checks. These are not real scemd calls.
+  A Nehalem QEMU test of final helper SHA-256
+  `5bdec13b25e12c509f777986cfdacd847144f9fee25cc447d2bcdc60c58f3060`
+  passed for one SA6400 fixture. All 16 collected `rd.gz` streams had xz
+  end-of-stream warnings, recorded in their manifest.
+- Networkless disposable-container integration tested the actual early handler
+  with SA6400 90080, DS3622xs+ 90080 (using the identical DS1621xs+ sample),
+  DS920+ 42218 and DS918+ 42218, plus production-comparison and rejected-input
+  paths. The Synology assembler/helper fixtures were locally available 2022
+  copies, not verified as exact model/build. This does not establish physical
+  junior runtime, full DSM boot, or safety from indirect cave references.
+- Before release: verify the exact final helper on a disposable junior and
+  repeated boots before any boot claims; the last known test addresses did not
+  respond during this continuation. Static helper is ~7 MiB uncompressed and
+  ~0.95 MiB standalone gzip; actual initrd growth must be measured. The
+  earlier 5/5 SA6400 boots used the previous hash-specific guard, not this
+  newly generated NOP-cave implementation. A loader rebuild and physical
+  test remain pending; no related workflow was triggered.
+- Evidence and test inputs are under `work/nvmesystem-evidence/`, including
+  `pat-rd-scemd-20261212.eoUmas/manifest.json` and
+  `scemd-16-structural-audit-20261212.json`; do not commit Synology binaries.
+
 ## NVIDIA KMS historical milestone (user-confirmed, 2026-10-15)
 
 - Exact 45.84 test record from 2026-10-14 (Korea time): investigation of the
