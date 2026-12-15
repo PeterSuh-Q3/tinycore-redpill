@@ -7415,14 +7415,20 @@ EOF
 }
 
 function tcrpentry_junior() {
+    local wifi_args= wifi_initrd= wifi_title=
+    if [ "${1:-0}" = 1 ]; then
+        wifi_args=' mshell.friend_wifi=1'
+        wifi_initrd=' /firmwarewifi.cpio.gz'
+        wifi_title=' Wi-Fi'
+    fi
     cat <<EOF
-menuentry 'Re-Install DSM of $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${MDLNAME}:${MLMETHOD}' {
+menuentry 'Re-Install DSM${wifi_title} of $MODEL ${BUILD} Update ${smallfixnumber} ${DMPM} ${MDLNAME}:${MLMETHOD}' {
         savedefault
         search --set=root --fs-uuid $usbpart3uuid --hint hd0,msdos3
         echo Loading Linux...
-        linux /bzImage-friend loglevel=3 waitusb=5 vga=791 net.ifnames=0 biosdevname=0 console=ttyS0,115200n8 force_junior
+        linux /bzImage-friend loglevel=3 waitusb=5 vga=791 net.ifnames=0 biosdevname=0 console=ttyS0,115200n8 force_junior${wifi_args}
         echo Loading initramfs...
-        initrd /initrd-friend
+        initrd /initrd-friend${wifi_initrd}
         echo Booting TinyCore Friend
         set gfxpayload=1024x768x16,1024x768
 }
@@ -8251,7 +8257,7 @@ st "frienddownload" "Friend downloading" "TCRP friend copied to /mnt/${loaderdis
 
     if [ "$WITHFRIEND" = "YES" ]; then
         echo "Creating tinycore friend Junior Boot entry"    
-        tcrpentry_junior | sudo tee --append /tmp/grub.cfg 
+        tcrpentry_junior "$friend_wifi_enabled" | sudo tee --append /tmp/grub.cfg
     else
         echo "Creating tinycore Jot Junior Boot entry"
         tcrpjot_junior | sudo tee --append /tmp/grub.cfg
