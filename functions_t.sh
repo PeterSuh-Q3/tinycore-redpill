@@ -2,8 +2,8 @@
 
 set -u # Unbound variable errors are not allowed
 
-rploaderver="1.4.7.6"
-builddate="2026.12.14"
+rploaderver="1.4.7.7"
+builddate="2026.12.18"
 redpillmake="prod"
 
 # raw.githubusercontent.com 은 경로 기준으로 최대 5분(max-age=300) CDN 캐싱한다.
@@ -1099,6 +1099,7 @@ function history() {
     1.4.7.4 Improve NVMe system guidance and legacy hardware compatibility
     1.4.7.5 Improve NVMe system startup recovery NIC ordering and WiFi tool availability
     1.4.7.6 Add WiFi loader and Friend network support
+    1.4.7.7 Improve WiFi compatibility and require a wired network device
     --------------------------------------------------------------------------------------
 EOF
 }
@@ -1879,6 +1880,9 @@ EOF
 # 2026.12.14 v1.4.7.6
 # Add WiFi loader and Friend network support
 
+# 2026.12.18 v1.4.7.7
+# Improve WiFi compatibility and require a wired network device
+
 function showlastupdate() {
     cat <<'EOF'
 
@@ -2337,6 +2341,9 @@ function showlastupdate() {
 
 # 2026.12.14 v1.4.7.6
 # Add WiFi loader and Friend network support
+
+# 2026.12.18 v1.4.7.7
+# Improve WiFi compatibility and require a wired network device
 EOF
 }
 
