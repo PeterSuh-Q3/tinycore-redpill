@@ -1121,3 +1121,15 @@ msgstr "Could not download the loader source. Check network and DNS connectivity
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "The loader addon list is missing or invalid. Check the loader source and file permissions."
+
+msgid "A wired network interface is required"
+msgstr "A wired network interface is required"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+
+msgid "Retry"
+msgstr "Retry"
+
+msgid "Exit"
+msgstr "Exit"

@@ -1117,3 +1117,15 @@ msgstr "የሎደር ምንጩን ማውረድ አልተቻለም። ኔትወ�
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "የሎደር ተጨማሪዎች ዝርዝር ጎድሏል ወይም ልክ አይደለም። የሎደር ምንጭን እና የፋይል ፈቃዶችን ያረጋግጡ።"
+
+msgid "A wired network interface is required"
+msgstr "የሽቦ ኔትወርክ መሣሪያ ያስፈልጋል"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi እንደ ረዳት ኔትወርክ በይነገጽ ይቀርባል። Wi-Fi ብቻ ሲጠቀሙ የDSM መነሳት እና የኔትወርክ መረጋጋት አልተረጋገጠም። ቢያንስ አንድ የሽቦ ኔትወርክ መሣሪያ ያገናኙና እንደገና ይሞክሩ።"
+
+msgid "Retry"
+msgstr "እንደገና ይሞክሩ"
+
+msgid "Exit"
+msgstr "ውጣ"

@@ -1117,3 +1117,15 @@ msgstr "Sumber loader tidak dapat diunduh. Periksa jaringan dan DNS, lalu coba l
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "Daftar addon loader tidak ada atau tidak valid. Periksa sumber loader dan izin berkas."
+
+msgid "A wired network interface is required"
+msgstr "Antarmuka jaringan kabel diperlukan"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi disediakan sebagai antarmuka sekunder. Boot DSM dan kestabilan jaringan pada konfigurasi yang hanya menggunakan Wi-Fi belum diverifikasi. Hubungkan setidaknya satu adaptor jaringan kabel dan coba lagi."
+
+msgid "Retry"
+msgstr "Coba lagi"
+
+msgid "Exit"
+msgstr "Keluar"

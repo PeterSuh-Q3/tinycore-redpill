@@ -1117,3 +1117,15 @@ msgstr "लोडर स्रोत डाउनलोड नहीं हो �
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "लोडर ऐडऑन सूची मौजूद नहीं है या अमान्य है। लोडर स्रोत और फ़ाइल अनुमतियां जांचें।"
+
+msgid "A wired network interface is required"
+msgstr "वायर्ड नेटवर्क इंटरफ़ेस आवश्यक है"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi एक सहायक इंटरफ़ेस के रूप में उपलब्ध है। केवल Wi-Fi कॉन्फ़िगरेशन में DSM बूट और नेटवर्क स्थिरता की पुष्टि नहीं हुई है। कम से कम एक वायर्ड नेटवर्क एडेप्टर जोड़ें और फिर प्रयास करें।"
+
+msgid "Retry"
+msgstr "पुनः प्रयास करें"
+
+msgid "Exit"
+msgstr "बाहर निकलें"

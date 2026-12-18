@@ -1117,3 +1117,15 @@ msgstr "无法下载引导程序源文件。请检查网络和 DNS 连接后重�
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "引导程序插件列表缺失或无效。请检查引导程序源文件和文件权限。"
+
+msgid "A wired network interface is required"
+msgstr "需要有线网络接口"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi 作为辅助接口提供。仅使用 Wi-Fi 时的 DSM 启动和网络稳定性尚未验证。请至少连接一个有线网络适配器，然后重试。"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Exit"
+msgstr "退出"

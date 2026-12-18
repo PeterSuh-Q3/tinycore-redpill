@@ -1117,3 +1117,15 @@ msgstr "ローダーのソースをダウンロードできません。ネット
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "ローダーのアドオン一覧が存在しないか無効です。ローダーのソースとファイルの権限を確認してください。"
+
+msgid "A wired network interface is required"
+msgstr "有線ネットワークインターフェースが必要です"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fiは補助インターフェースとして提供されます。Wi-Fiのみの構成におけるDSMの起動とネットワークの安定性は確認されていません。有線ネットワークアダプターを1台以上接続し、再試行してください。"
+
+msgid "Retry"
+msgstr "再試行"
+
+msgid "Exit"
+msgstr "終了"

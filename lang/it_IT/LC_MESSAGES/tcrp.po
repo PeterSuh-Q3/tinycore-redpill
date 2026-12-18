@@ -1117,3 +1117,15 @@ msgstr "Impossibile scaricare il sorgente del loader. Verificare rete e DNS e ri
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "L'elenco degli addon del loader manca o non è valido. Verificare il sorgente del loader e i permessi dei file."
+
+msgid "A wired network interface is required"
+msgstr "È necessaria un'interfaccia di rete cablata"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Il Wi-Fi è fornito come interfaccia secondaria. L'avvio di DSM e la stabilità della rete in una configurazione solo Wi-Fi non sono stati verificati. Collegare almeno un adattatore di rete cablato e riprovare."
+
+msgid "Retry"
+msgstr "Riprova"
+
+msgid "Exit"
+msgstr "Esci"

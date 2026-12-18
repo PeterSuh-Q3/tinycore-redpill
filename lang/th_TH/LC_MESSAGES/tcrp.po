@@ -1117,3 +1117,15 @@ msgstr "ไม่สามารถดาวน์โหลดซอร์สข
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "รายการส่วนเสริมของตัวโหลดหายไปหรือไม่ถูกต้อง ตรวจสอบซอร์สของตัวโหลดและสิทธิ์ไฟล์"
+
+msgid "A wired network interface is required"
+msgstr "ต้องมีอินเทอร์เฟซเครือข่ายแบบมีสาย"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi ใช้เป็นอินเทอร์เฟซเสริม ยังไม่ได้ตรวจสอบการบูต DSM และความเสถียรของเครือข่ายในระบบที่ใช้ Wi-Fi เพียงอย่างเดียว โปรดเชื่อมต่ออะแดปเตอร์เครือข่ายแบบมีสายอย่างน้อยหนึ่งตัวแล้วลองอีกครั้ง"
+
+msgid "Retry"
+msgstr "ลองอีกครั้ง"
+
+msgid "Exit"
+msgstr "ออก"

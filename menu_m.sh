@@ -6,6 +6,7 @@ set -u # Unbound variable errors are not allowed
 . /home/tc/functions.sh
 . /home/tc/i18n.h
 . /home/tc/dts_mapping.sh
+. /home/tc/tools/alpine-wired-guard.sh || exit 1
 #####################################################################################################
 export PATH='/home/tc/.local/bin:/usr/local/sbin:/usr/local/bin:/apps/bin:/usr/sbin:/usr/bin:/sbin:/bin'
 
@@ -1811,19 +1812,6 @@ function staticIpDeleteEntry() {
 # This branch is reached before the normal repository/model initialization.
 # Keep it immediately after staticIpMenu() so an offline first boot never
 # reaches gitclone(), addon checkout, or any other Internet-dependent step.
-if [ "${FORCE_WIFI_SETUP:-false}" = "true" ]; then
-  tz="${tz:-ZZ}"
-  load_zz
-  wifiAutoConnectMenu
-  if [ "${WIFI_CONFIG_SAVED:-false}" = true ] &&
-     jq -e '(.wifi.ssid // "" | length > 0) and (.wifi.psk // "" | test("^[0-9a-fA-F]{64}$"))' "$userconfigfile" >/dev/null 2>&1; then
-    unset FORCE_WIFI_SETUP
-    exec /home/tc/menu.sh
-  fi
-  # Cancelled: do not enter the online initialization path or loop the prompt.
-  exit 0
-fi
-
 if [ "${FORCE_STATIC_IP_SETUP:-false}" = "true" ]; then
   # The normal language-selection routine has not run yet.  i18n.h exposes
   # the gettext-backed fallback messages as MSGZZ*, so initialize that set
@@ -4859,36 +4847,9 @@ fi
 # Get actual IP
 IP="$(/sbin/ifconfig | grep -i "inet " | grep -v "127.0.0.1" | awk '{print $2}' | cut -c 6- )"
 
-wifi_only=0
-if is_alpine && jq -e '(.wifi.ssid // "" | length > 0) and (.wifi.psk // "" | test("^[0-9a-fA-F]{64}$"))' "$userconfigfile" >/dev/null 2>&1; then
-    wifi_present=0
-    wired_present=0
-    for net_path in /sys/class/net/*; do
-        [ -e "$net_path" ] || continue
-        net_name=${net_path##*/}
-        case "$net_name" in lo|p2p*) continue ;; esac
-        if [ -e "$net_path/phy80211" ] || [ -d "$net_path/wireless" ]; then
-            wifi_present=1
-        elif [ -e "$net_path/device" ] && [ "$(cat "$net_path/type" 2>/dev/null)" = 1 ]; then
-            wired_present=1
-        fi
-    done
-    [ "$wifi_present" -eq 1 ] && [ "$wired_present" -eq 0 ] && wifi_only=1
+if is_alpine && [ "${MSHELL_DOCKER_BUILDER:-0}" != 1 ]; then
+    mshell_wired_guard || exit 1
 fi
-
-if [ "$wifi_only" -eq 1 ]; then
-    # Fixed fallback for confirmed Alpine Wi-Fi-only builds. Always replace
-    # any previous mac1 and keep one DSM MAC/netif slot in sync.
-    MACADDR1=001122334455
-    NETNUM=1
-    writeConfigKey extra_cmdline mac1 "$MACADDR1" || exit 1
-    for i in 2 3 4 5 6 7 8; do
-        if jq -e --arg key "mac$i" '.extra_cmdline // {} | has($key)' "$userconfigfile" >/dev/null 2>&1; then
-            DeleteConfigKey extra_cmdline "mac$i" || exit 1
-        fi
-    done
-    writeConfigKey extra_cmdline netif_num 1 || exit 1
-else
 if [ -z "${MACADDR1}" ]; then
     MACADDR1=$(./macgen.sh "realmac" "eth0" "${MODEL}" 2>/dev/null)
     if [[ "${MACADDR1}" =~ ^[[:xdigit:]]{12}$ ]] && [ "$MACADDR1" != 000000000000 ]; then
@@ -4961,10 +4922,9 @@ if [ $(/sbin/ifconfig | grep eth7 | wc -l) -gt 0 ]; then
         writeConfigKey "extra_cmdline" "mac8" "${MACADDR8}"
     fi
 fi
-fi
 CURNETNUM=$(readConfigKey "extra_cmdline" "netif_num")
 
-if [ "$wifi_only" -ne 1 ] && [ "$CURNETNUM" != "$NETNUM" ]; then
+if [ "$CURNETNUM" != "$NETNUM" ]; then
   if [ $NETNUM -ge 1 ] && [ $NETNUM -le 8 ]; then
     for i in $(seq 8 -1 $((NETNUM + 1))); do
       DeleteConfigKey "extra_cmdline" "mac$i"
@@ -5309,6 +5269,10 @@ while true; do
     h) nondtMappingMenu; NEXT="h" ;;
     g) [ "${nv_locked}" = "yes" ] || nvidiaMenu "${kver}"; NEXT="g" ;;
     p) # epyc7003ntb (PAS7700): 단일(single) standalone 방식으로 통일 —
+       if is_alpine && [ "${MSHELL_DOCKER_BUILDER:-0}" != 1 ] && ! mshell_wired_guard; then
+         NEXT="p"
+         continue
+       fi
        # 이중 컨트롤러 역할 선택 다이얼로그(ntbfsdn)는 제거했다. 피어가 없으므로
        # 두 번째 박스도 불필요하며, 설치는 misc addon 의 단일 노드 우회로 진행된다.
        if ! prepareNvmeSystemSources; then

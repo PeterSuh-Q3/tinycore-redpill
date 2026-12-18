@@ -1117,3 +1117,15 @@ msgstr "Impossible de télécharger les sources du chargeur. Vérifiez le résea
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "La liste des extensions du chargeur est absente ou invalide. Vérifiez les sources du chargeur et les autorisations des fichiers."
+
+msgid "A wired network interface is required"
+msgstr "Une interface réseau filaire est requise"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Le Wi-Fi est fourni comme interface secondaire. Le démarrage de DSM et la stabilité du réseau dans une configuration uniquement Wi-Fi n'ont pas été vérifiés. Connectez au moins un adaptateur réseau filaire et réessayez."
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Exit"
+msgstr "Quitter"

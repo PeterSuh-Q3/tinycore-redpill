@@ -1117,3 +1117,15 @@ msgstr "A betöltő forrása nem tölthető le. Ellenőrizze a hálózatot és a
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "A betöltő kiegészítőinek listája hiányzik vagy érvénytelen. Ellenőrizze a forrást és a fájljogosultságokat."
+
+msgid "A wired network interface is required"
+msgstr "Vezetékes hálózati csatoló szükséges"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "A Wi-Fi másodlagos hálózati csatolóként használható. A DSM indulásának és a hálózatnak a stabilitása csak Wi-Fi-t használó konfigurációban nincs ellenőrizve. Csatlakoztasson legalább egy vezetékes hálózati adaptert, majd próbálja újra."
+
+msgid "Retry"
+msgstr "Újra"
+
+msgid "Exit"
+msgstr "Kilépés"

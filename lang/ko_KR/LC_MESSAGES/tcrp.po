@@ -1121,3 +1121,14 @@ msgstr "로더 소스를 다운로드하지 못했습니다. 네트워크와 DNS
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "로더 애드온 목록이 없거나 올바르지 않습니다. 로더 소스와 파일 권한을 확인하십시오."
+msgid "A wired network interface is required"
+msgstr "유선 네트워크 장치가 필요합니다"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi는 보조 인터페이스로 제공됩니다. Wi-Fi 단독 구성에서는 DSM 부팅과 네트워크 연결의 안정성이 확인되지 않았습니다. 유선 네트워크 장치를 하나 이상 연결한 후 다시 시도해 주세요."
+
+msgid "Retry"
+msgstr "다시 시도"
+
+msgid "Exit"
+msgstr "종료"

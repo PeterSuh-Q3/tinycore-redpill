@@ -1117,3 +1117,15 @@ msgstr "Não foi possível baixar o código do carregador. Verifique a rede e o 
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "A lista de addons do carregador está ausente ou é inválida. Verifique o código do carregador e as permissões dos arquivos."
+
+msgid "A wired network interface is required"
+msgstr "É necessária uma interface de rede cabeada"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "O Wi-Fi é fornecido como interface secundária. A inicialização do DSM e a estabilidade da rede em uma configuração somente Wi-Fi não foram verificadas. Conecte pelo menos um adaptador de rede cabeado e tente novamente."
+
+msgid "Retry"
+msgstr "Tentar novamente"
+
+msgid "Exit"
+msgstr "Sair"

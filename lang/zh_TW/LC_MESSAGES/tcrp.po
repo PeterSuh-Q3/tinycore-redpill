@@ -1117,3 +1117,15 @@ msgstr "無法下載引導程式來源檔案。請檢查網路與 DNS 連線後�
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "引導程式附加元件清單遺失或無效。請檢查引導程式來源檔案和檔案權限。"
+
+msgid "A wired network interface is required"
+msgstr "需要有線網路介面"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi 作為輔助介面提供。僅使用 Wi-Fi 時的 DSM 開機與網路穩定性尚未驗證。請至少連接一個有線網路介面卡，然後重試。"
+
+msgid "Retry"
+msgstr "重試"
+
+msgid "Exit"
+msgstr "離開"

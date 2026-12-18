@@ -1117,3 +1117,15 @@ msgstr "Yükleyici kaynağı indirilemedi. Ağ ve DNS bağlantısını kontrol e
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "Yükleyici eklenti listesi eksik veya geçersiz. Yükleyici kaynağını ve dosya izinlerini kontrol edin."
+
+msgid "A wired network interface is required"
+msgstr "Kablolu ağ arayüzü gereklidir"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi ikincil bir arayüz olarak sunulur. Yalnızca Wi-Fi kullanılan yapılandırmada DSM başlatma ve ağ kararlılığı doğrulanmamıştır. En az bir kablolu ağ bağdaştırıcısı bağlayıp tekrar deneyin."
+
+msgid "Retry"
+msgstr "Yeniden dene"
+
+msgid "Exit"
+msgstr "Çıkış"

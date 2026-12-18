@@ -1117,3 +1117,15 @@ msgstr "Die Loader-Quelldaten konnten nicht heruntergeladen werden. Netzwerk und
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "Die Add-on-Liste des Loaders fehlt oder ist ungültig. Loader-Quelle und Dateiberechtigungen prüfen."
+
+msgid "A wired network interface is required"
+msgstr "Eine kabelgebundene Netzwerkschnittstelle ist erforderlich"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "WLAN wird als zusätzliche Schnittstelle bereitgestellt. Der DSM-Start und die Netzwerkstabilität in einer reinen WLAN-Konfiguration wurden nicht überprüft. Schließen Sie mindestens einen kabelgebundenen Netzwerkadapter an und versuchen Sie es erneut."
+
+msgid "Retry"
+msgstr "Erneut versuchen"
+
+msgid "Exit"
+msgstr "Beenden"

@@ -1117,3 +1117,15 @@ msgstr "تعذر تنزيل مصدر المحمل. تحقق من الشبكة و
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "قائمة إضافات المحمل مفقودة أو غير صالحة. تحقق من مصدر المحمل وأذونات الملفات."
+
+msgid "A wired network interface is required"
+msgstr "يلزم وجود واجهة شبكة سلكية"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "تُستخدم شبكة Wi-Fi كواجهة ثانوية. لم يتم التحقق من استقرار إقلاع DSM والشبكة في تكوين يعتمد على Wi-Fi فقط. صِل محول شبكة سلكياً واحداً على الأقل وأعد المحاولة."
+
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgid "Exit"
+msgstr "خروج"

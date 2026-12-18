@@ -1117,3 +1117,15 @@ msgstr "No se pudo descargar el código del cargador. Compruebe la red y DNS e i
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "La lista de complementos del cargador falta o no es válida. Compruebe el código del cargador y los permisos de archivo."
+
+msgid "A wired network interface is required"
+msgstr "Se requiere una interfaz de red cableada"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi se proporciona como interfaz secundaria. No se ha verificado la estabilidad del arranque de DSM ni de la red en una configuración solo Wi-Fi. Conecte al menos un adaptador de red cableado y vuelva a intentarlo."
+
+msgid "Retry"
+msgstr "Reintentar"
+
+msgid "Exit"
+msgstr "Salir"

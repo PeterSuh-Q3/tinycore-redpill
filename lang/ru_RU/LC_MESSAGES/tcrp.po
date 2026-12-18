@@ -1117,3 +1117,15 @@ msgstr "Не удалось загрузить исходные файлы за�
 
 msgid "The loader addon list is missing or invalid. Check the loader source and file permissions."
 msgstr "Список дополнений загрузчика отсутствует или поврежден. Проверьте файлы загрузчика и права доступа."
+
+msgid "A wired network interface is required"
+msgstr "Требуется проводной сетевой интерфейс"
+
+msgid "Wi-Fi is provided as a secondary interface. DSM boot and network stability in a Wi-Fi-only configuration have not been verified. Connect at least one wired network adapter and retry."
+msgstr "Wi-Fi предоставляется как дополнительный интерфейс. Загрузка DSM и стабильность сети в конфигурации только с Wi-Fi не проверены. Подключите хотя бы один проводной сетевой адаптер и повторите попытку."
+
+msgid "Retry"
+msgstr "Повторить"
+
+msgid "Exit"
+msgstr "Выход"

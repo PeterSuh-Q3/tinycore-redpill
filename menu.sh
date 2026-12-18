@@ -335,17 +335,15 @@ function check_internet() {
 # Wi-Fi-only systems cannot be repaired by the Ethernet DHCP/link-kick
 # loop. Leave connection management to the Wi-Fi worker instead.
 function wifi_only_network() {
-  local path dev
-  local wireless=false
-  for path in "${MSHELL_WIFI_SYS_NET:-/sys/class/net}"/*; do
-    dev="${path##*/}"
-    [ -e "${path}/phy80211" ] && { wireless=true; continue; }
-    case "${dev}" in
-      eth*|en*|em*|p[0-9]*p*) [ ! -e "${path}/wireless" ] && return 1 ;;
-    esac
-  done
-  [ "${wireless}" = true ]
+  mshell_wifi_only
 }
+
+if [ -r /home/tc/tools/alpine-wired-guard.sh ]; then
+  . /home/tc/tools/alpine-wired-guard.sh
+else
+  echo 'Required wired network guard is missing. Update the loader scripts.' >&2
+  exit 1
+fi
 
 # Alpine loader-build fallback only.  Keep the configured resolver first and
 # add Cloudflare as a secondary resolver without changing user_config.json.
@@ -916,32 +914,9 @@ else
     static_ip_applied="false"
     wifi_only="false"
     if wifi_only_network; then
-      echo "Wi-Fi-only network: skipping Ethernet internet retries and static-IP prompt."
-      wifi_only="true"
-      # First-time wireless setup must work before any Internet/GitHub access.
-      if ! jq -e '(.wifi.ssid // "" | length > 0) and (.wifi.psk // "" | test("^[0-9a-fA-F]{64}$"))' "${userconfigfile}" >/dev/null 2>&1; then
-        export FORCE_WIFI_SETUP=true
-      fi
-      # Start the existing Wi-Fi worker before the GitHub preflight, if
-      # configured. Do not kick the interface or run the Ethernet ping loop.
-      if [ -x /home/tc/tools/alpine-wifi-monitor.sh ] &&
-         jq -e '.wifi != null' "${userconfigfile}" >/dev/null 2>&1; then
-        sudo -n /bin/sh /home/tc/tools/alpine-wifi-monitor.sh start "${userconfigfile}" >/dev/null 2>&1
-      fi
-      for wifi_wait in {1..20}; do
-        [ "${FORCE_WIFI_SETUP:-false}" = true ] && break
-        for wifi_phy in /sys/class/net/*/phy80211; do
-          [ -e "${wifi_phy}" ] || continue
-          wifi_dev="${wifi_phy%/phy80211}"; wifi_dev="${wifi_dev##*/}"
-          if ip -4 route show default dev "${wifi_dev}" | grep -q '^default '; then
-            net_ok="true"
-            break 2
-          fi
-        done
-        sleep 1
-      done
-      [ "${net_ok}" = "true" ] || export FORCE_WIFI_SETUP=true
-    elif apply_saved_static_ip; then
+      mshell_wired_guard || exit 1
+    fi
+    if apply_saved_static_ip; then
       static_ip_applied="true"
       ensure_build_dns
       check_internet && net_ok="true"
