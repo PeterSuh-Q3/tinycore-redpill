@@ -7,6 +7,6 @@ Wi-Fi compatibility has been improved for systems using a wireless adapter along
 - DSM loader builds select an appropriate Wi-Fi module and firmware package for supported Intel and other wireless devices, reducing driver compatibility conflicts.
 - Alpine prepares Intel, MediaTek, Broadcom and Realtek Wi-Fi firmware earlier, helping adapters become available during startup.
 - When Wi-Fi is configured, the FRIEND Junior boot entry also loads the required Wi-Fi firmware. The updated FRIEND component is required for its Wi-Fi-only boot warning.
-- The wired-adapter warning is available in the loader menu's supported languages.
+- The wired-adapter warning now uses the saved menu language even when it appears before normal language initialization. Its translation is prepared from the local language archive without an internet connection.
 
 Wireless compatibility depends on the adapter, platform and DSM version. A detected adapter or selected package does not guarantee successful operation on every system.
