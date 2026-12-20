@@ -4976,6 +4976,29 @@ function check_r8168_once() {
     fi
 }
 
+function monitor_static_address() {
+    local iface="$1" addr="$2" cfg="${userconfigfile:-/home/tc/user_config.json}"
+    [ -n "$addr" ] && [ -r "$cfg" ] || return 1
+    jq -e --arg iface "$iface" --arg addr "$addr" '
+        (if (.ipsettings | type) == "array" then .ipsettings
+         elif (.ipsettings | type) == "object" then [.ipsettings]
+         else [] end)
+        | any(.[]; type == "object" and (.ipset // "static") == "static"
+          and (.ipiface // "") == $iface
+          and ((.ipaddr // "") | split("/")[0]) == $addr)
+    ' "$cfg" >/dev/null 2>&1
+}
+
+function monitor_ip_label() {
+    local iface="$1" addr="$2"
+    [ -n "$addr" ] || return 0
+    if monitor_static_address "$iface" "$addr"; then
+        printf '%s (Static)' "$addr"
+    else
+        printf '%s (Dynamic)' "$addr"
+    fi
+}
+
 function getip() {
     ethdevs=$(ls /sys/class/net/ | grep eth || true)
     for eth in $ethdevs; do 
@@ -5000,7 +5023,11 @@ function getip() {
             fi    
         fi    
         check_r8168_once
-        echo "IP Addr : $(msgnormal "${IP}"), ${HWADDR}, ${BUSID}, ${eth} (${DRIVER})"
+        local ip_label="${IP}"
+        if [ "${1:-}" = "monitor" ] && [ -n "$IP" ]; then
+            ip_label=$(monitor_ip_label "$eth" "$IP")
+        fi
+        echo "IP Addr : $(msgnormal "${ip_label}"), ${HWADDR}, ${BUSID}, ${eth} (${DRIVER})"
     done
 }
 
@@ -5221,7 +5248,7 @@ function monitor() {
         msgnormal "CPU Threads:\t\t"$(nproc)
         echo -e "Current Date Time:\t"$(date)
         #msgnormal "System Main IP:\t\t"$(/sbin/ifconfig | grep inet | grep -v 127.0.0.1 | awk '{print $2}' | awk -F \: '{print $2}' | tr '\n' ',' | sed 's#,$##')
-        getip
+        getip monitor
         if is_alpine && [ -f /home/tc/tools/alpine-wifi-monitor.sh ]; then
             /bin/sh /home/tc/tools/alpine-wifi-monitor.sh status "$userconfigfile"
         fi
