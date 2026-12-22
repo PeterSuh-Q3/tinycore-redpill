@@ -144,6 +144,20 @@ if ! sync_clock_before_https; then
 fi
 apk add --update $(cat /etc/apk/world) > /tmp/pkg-restore.log 2>&1
 
+# Older overlays may not yet list Python. Restore it independently so an
+# unrelated world solver failure cannot silently leave kernel builds broken.
+if grep -qx 'python3' /etc/apk/world && ! command -v python3 >/dev/null 2>&1; then
+  if [ -n "${SRC_MNT:-}" ] && [ -f "${SRC_MNT}/repo-main/x86_64/APKINDEX.tar.gz" ]; then
+    apk add --no-network --repositories-file /dev/null \
+      --repository "${SRC_MNT}/repo-main" --repository "${SRC_MNT}/repo-community" \
+      python3 >> /tmp/pkg-restore.log 2>&1 || true
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    apk add python3 >> /tmp/pkg-restore.log 2>&1 || \
+      echo "MSHELL: python3 restore failed; see /tmp/pkg-restore.log." >&2
+  fi
+fi
+
 # A disk-specific NVRAM entry avoids firmware selecting a co-installed
 # TinyCore fallback loader. It is only created after the dedicated EFI file
 # in the release image has been verified.

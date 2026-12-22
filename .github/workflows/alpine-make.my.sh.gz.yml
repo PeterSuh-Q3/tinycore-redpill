@@ -113,6 +113,9 @@ jobs:
           sudo install -d -m 0755 ./mydata/etc/apk/keys
           sudo install -m 0644 alpine/mshell-alpine-v1.rsa.pub ./mydata/etc/apk/keys/mshell-alpine-v1.rsa.pub
           grep -qx 'iw' ./mydata/etc/apk/world || echo 'iw' | sudo tee -a ./mydata/etc/apk/world >/dev/null
+          # Required by the redpill-load SATA kernel patch during loader builds.
+          grep -qx 'python3' ./mydata/etc/apk/world || echo 'python3' | sudo tee -a ./mydata/etc/apk/world >/dev/null
+          grep -qx 'python3' ./mydata/etc/apk/world
           grep -qx 'openssh-server>=10.3_p1-r2' ./mydata/etc/apk/world || echo 'openssh-server>=10.3_p1-r2' | sudo tee -a ./mydata/etc/apk/world >/dev/null
           sudo install -m 0755 alpine/rebuildnetifaces ./mydata/usr/local/sbin/rebuildnetifaces
           sudo install -m 0755 alpine/mshell-netifaces ./mydata/etc/init.d/mshell-netifaces
