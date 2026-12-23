@@ -8412,8 +8412,16 @@ st "frienddownload" "Friend downloading" "TCRP friend copied to /mnt/${loaderdis
     # 확인 - static IP는 이제 tcrpfriend의 boot.sh가 kexec cmdline 조립
     # 시점에 ipsettings를 직접 읽어 동적으로 처리한다(CMDLINE_LINE 조립부).
     # 여기서는 예전처럼 모든 NIC에 DHCP만 쓴다.
+    local junior_ipv6_dhcp=""
+    if [ -x "$rdtemp/sbin/dhcp6c" ]; then
+      junior_ipv6_dhcp="IPV6INIT=dhcp"
+    else
+      echo "[network] Junior dhcp6c unavailable; skipping IPv6 DHCP configuration (IPv6 RA setting retained)"
+    fi
     for N in $(seq 0 7); do
-      echo -e "DEVICE=eth${N}\nBOOTPROTO=dhcp\nONBOOT=yes\nIPV6INIT=dhcp\nIPV6_ACCEPT_RA=1" >"/home/tc/ifcfg-eth${N}"
+      printf 'DEVICE=eth%s\nBOOTPROTO=dhcp\nONBOOT=yes\n' "$N" >"/home/tc/ifcfg-eth${N}"
+      [ -z "$junior_ipv6_dhcp" ] || printf '%s\n' "$junior_ipv6_dhcp" >>"/home/tc/ifcfg-eth${N}"
+      printf 'IPV6_ACCEPT_RA=1\n' >>"/home/tc/ifcfg-eth${N}"
     done
     sudo cp -vf /home/tc/ifcfg-eth* $rdtemp/etc/sysconfig/network-scripts/
 
