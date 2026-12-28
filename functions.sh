@@ -5085,7 +5085,7 @@ function listpci() {
 
 function monitor_md0_snapshot() {
     local snapshot="$1" roots="" member="" assembled=0 mounted=0 mount_dir="" version_file=""
-    local detail="" product="" build="" update="" raid_level="" raid_state="" raid_total="" raid_active="" raid_failed="" raid_members="" dsm_model="Unknown" synoinfo_file=""
+    local detail="" product="" build="" update="" raid_level="" raid_state="" raid_total="" raid_active="" raid_failed="" raid_members="" dsm_model="Unknown" synoinfo_file="" fs_available=""
     local read_dev=/dev/md0 member_view=0 member_uuid="" array_uuid="" matched_members=0 candidate_uuid="" candidate_array_uuid="" candidate_type="" fs_type="" mount_options=""
 
     : > "${snapshot}" || return 1
@@ -5167,6 +5167,9 @@ function monitor_md0_snapshot() {
     fi
 
     if [ "${mounted}" -eq 1 ] || mount | awk -v d="${read_dev}" -v p="${mount_dir}" '$1 == d && $3 == p {found=1} END {exit !found}'; then
+        # df available excludes ext4 reserved blocks. Keep this separate from
+        # partition size and filesystem size; those are not free space.
+        fs_available="$(df -Pk "${mount_dir}" 2>/dev/null | awk 'NR==2 && $4 ~ /^[0-9]+$/ {print $4}')"
         # Read the model from DSM's defaults file only. The runtime
         # /etc/synoinfo.conf can contain a transient/overridden model name.
         synoinfo_file="${mount_dir}/etc.defaults/synoinfo.conf"
@@ -5189,6 +5192,9 @@ function monitor_md0_snapshot() {
         fi
     fi
     [ -s "${snapshot}" ] || printf 'Model / DSM:\t\t%s / version unavailable\n' "${dsm_model}" > "${snapshot}"
+    if [ -n "${fs_available:-}" ]; then
+        printf 'md0 available:\t\t%s MiB\n' "$((fs_available / 1024))" >> "${snapshot}"
+    fi
     if [ "${member_view}" -eq 1 ]; then
         printf 'md0 RAID:\t\tRAID1, state unverified (%s)\n' "${raid_members}" >> "${snapshot}"
     elif [ -n "${raid_level}" ]; then
@@ -5203,6 +5209,18 @@ function monitor_md0_snapshot() {
         rmdir "${mount_dir}" 2>/dev/null
     fi
     [ "${assembled}" -eq 1 ] && sudo mdadm --stop /dev/md0 >/dev/null 2>&1
+    return 0
+}
+
+function warnLowMd0Space() {
+    local snapshot available
+    snapshot="$(mktemp /tmp/mshell-md0-space.XXXXXX)" || return 0
+    monitor_md0_snapshot "${snapshot}"
+    available="$(awk '/^md0 available:/ && $3 ~ /^[0-9]+$/ {print $3; exit}' "${snapshot}")"
+    rm -f "${snapshot}"
+    if [ -n "${available}" ] && [ "${available}" -lt 750 ]; then
+        msgwarning "[md0] Only ${available} MiB available on the DSM system partition. DSM installation may fail; free at least 750 MiB before installing."
+    fi
     return 0
 }
 
@@ -7920,6 +7938,7 @@ function buildloader() {
 }
 
 function mshellBuildloaderBody() {
+    warnLowMd0Space
     local resolver_selection detour_options detour_candidate detour_method detour_release
     local friend_wifi_enabled=0
     local DETOURBMI2_ASSET_DIR="" DETOURBMI2_PROFILE=""
