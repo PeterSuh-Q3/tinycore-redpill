@@ -2,8 +2,8 @@
 
 set -u # Unbound variable errors are not allowed
 
-rploaderver="1.4.7.8"
-builddate="2026.12.22"
+rploaderver="1.4.7.9"
+builddate="2026.12.30"
 redpillmake="prod"
 
 # raw.githubusercontent.com 은 경로 기준으로 최대 5분(max-age=300) CDN 캐싱한다.
@@ -1101,6 +1101,8 @@ function history() {
     1.4.7.6 Add WiFi loader and Friend network support
     1.4.7.7 Improve WiFi compatibility and require a wired network device
     1.4.7.8 Improve network status, console startup and loader reliability
+    1.4.7.9 Add pool based disk initialization with synchronized RAID selection and guarded automatic
+             deactivation
     --------------------------------------------------------------------------------------
 EOF
 }
@@ -1887,6 +1889,10 @@ EOF
 # 2026.12.22 v1.4.7.8
 # Improve network status, console startup and loader reliability
 
+# 2026.12.30 v1.4.7.9
+# Add pool based disk initialization with synchronized RAID selection and guarded automatic
+# deactivation
+
 function showlastupdate() {
     cat <<'EOF'
 
@@ -2351,6 +2357,10 @@ function showlastupdate() {
 
 # 2026.12.22 v1.4.7.8
 # Improve network status, console startup and loader reliability
+
+# 2026.12.30 v1.4.7.9
+# Add pool based disk initialization with synchronized RAID selection and guarded automatic
+# deactivation
 EOF
 }
 
