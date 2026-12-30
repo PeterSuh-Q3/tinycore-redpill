@@ -1321,3 +1321,15 @@ msgstr "Toggle"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "Initialize (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "Storage Pool"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "Storage Pool (unknown)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "Unused Pool"

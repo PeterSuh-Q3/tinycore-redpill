@@ -1317,3 +1317,15 @@ msgstr "สลับ"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "เริ่มต้น (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "พูลจัดเก็บ"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "พูลจัดเก็บ (ไม่ทราบ)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "พูลที่ไม่ได้ใช้"

@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory() as temp:
     # Select pool, toggle group, deselect first disk, select it again, accept.
     shell = function + '''
 gettext() { printf '%s' "$2"; }
+dlgmenuheight() { printf '%s' "$1"; }
 dialog() {
   local n=0
   [ ! -f "$TEST_DIR/count" ] || read -r n <"$TEST_DIR/count"

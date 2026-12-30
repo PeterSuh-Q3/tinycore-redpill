@@ -1317,3 +1317,15 @@ msgstr "Değiştir"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "Başlat (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "Depolama havuzu"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "Depolama havuzu (bilinmiyor)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "Kullanılmayan havuz"

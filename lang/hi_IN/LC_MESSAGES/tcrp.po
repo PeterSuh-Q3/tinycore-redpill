@@ -1317,3 +1317,15 @@ msgstr "बदलें"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "प्रारंभ करें (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "स्टोरेज पूल"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "स्टोरेज पूल (अज्ञात)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "अप्रयुक्त पूल"

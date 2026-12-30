@@ -3281,7 +3281,6 @@ function synopart() {
   eval "MSG09=\"\${MSG${tz}09}\""
   eval "MSG19=\"\${MSG${tz}19}\""
   eval "MSG64=\"\${MSG${tz}64}\""
-  MSG12="$(gettext 'tcrp' 'Remove Storage Pool and Volumes in DSM (instructions)')"
   eval "MSG65=\"\${MSG${tz}65}\""
   eval "MSG66=\"\${MSG${tz}66}\""
   eval "MSG68=\"\${MSG${tz}68}\""
@@ -3294,7 +3293,6 @@ function synopart() {
     eval "echo \"b \\\"${MSG09}\\\"\""                  >> "${TMP_PATH}/menuc"
     eval "echo \"c \\\"${MSG19}\\\"\""                  >> "${TMP_PATH}/menuc"
     eval "echo \"d \\\"${MSG64}\\\"\""                  >> "${TMP_PATH}/menuc"
-    eval "echo \"e \\\"${MSG12}\\\"\""                  >> "${TMP_PATH}/menuc"
     eval "echo \"f \\\"${MSG65}\\\"\""                  >> "${TMP_PATH}/menuc"
     eval "echo \"g \\\"${MSG66}\\\"\""                  >> "${TMP_PATH}/menuc"
     # h/m were moved here from Additional Features. The existing h format
@@ -4069,10 +4067,15 @@ function diskInitializeSelectPool() {
   [ "$count" -gt 0 ] || return 1
   options=()
   for ((i=0; i<count; i++)); do
-    label="$(jq -r --argjson i "$i" '.[$i] | if .vg_name then "VG " + .vg_name elif .kind == "unknown" then "" else (.raid_uuids[0] // "") end' "$dir/pools.json")" || return 1
-    options+=("$i" "$(gettext 'tcrp' 'Storage pool unverified') $label")
+    label="$(jq -r --argjson i "$i" '.[$i] | if .kind == "unknown" then "unused" elif (.vg_name // "" | test("^vg[0-9]+$")) then .vg_name | sub("^vg"; "") else "unknown" end' "$dir/pools.json")" || return 1
+    case "$label" in
+      unused) label="$(gettext 'tcrp' 'Unused Pool')" ;;
+      unknown) label="$(gettext 'tcrp' 'Storage Pool (unknown)')" ;;
+      *) label="$(gettext 'tcrp' 'Storage Pool') $label" ;;
+    esac
+    options+=("$i" "$label")
   done
-  dialog --title "$title" --menu "$(gettext 'tcrp' 'Select a storage pool')" 0 0 0 "${options[@]}" 2>"$dir/choice" || return 1
+  dialog --title "$title" --menu "$(gettext 'tcrp' 'Select a storage pool')" 0 0 "$(dlgmenuheight "$count")" "${options[@]}" 2>"$dir/choice" || return 1
   index="$(cat "$dir/choice")"
   [[ "$index" =~ ^[0-9]+$ ]] && [ "$index" -lt "$count" ] || return 1
   mapfile -t groups < <(jq -r --argjson i "$index" '.[$i].raid_uuids[]' "$dir/pools.json")
@@ -4113,7 +4116,7 @@ function diskInitializeSelectPool() {
     done
     # The extra button accepts the selection; Enter on a row toggles it.
     dialog --title "$title" --ok-label "$(gettext 'tcrp' 'Toggle')" --extra-button --extra-label "$(gettext 'tcrp' 'Initialize (OK)')" --cancel-label "$(gettext 'tcrp' 'Cancel')" \
-      --menu "$(gettext 'tcrp' 'Select RAID groups or individual disks')\n$(gettext 'tcrp' 'Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure.')" 0 0 0 "${options[@]}" 2>"$dir/choice"
+      --menu "$(gettext 'tcrp' 'Select RAID groups or individual disks')\n$(gettext 'tcrp' 'Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure.')" 0 0 "$(dlgmenuheight "$((${#options[@]} / 2))")" "${options[@]}" 2>"$dir/choice"
     rc=$?; choice="$(cat "$dir/choice")"
     if [ "$rc" -eq 3 ]; then
       : >"$output"

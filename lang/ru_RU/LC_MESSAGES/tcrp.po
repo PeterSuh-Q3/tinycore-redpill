@@ -1317,3 +1317,15 @@ msgstr "Переключить"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "Инициализировать (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "Пул хранения"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "Пул хранения (неизвестен)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "Неиспользуемый пул"

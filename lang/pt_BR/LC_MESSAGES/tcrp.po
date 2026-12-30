@@ -1317,3 +1317,15 @@ msgstr "Alternar"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "Inicializar (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "Pool de armazenamento"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "Pool de armazenamento (desconhecido)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "Pool não utilizado"

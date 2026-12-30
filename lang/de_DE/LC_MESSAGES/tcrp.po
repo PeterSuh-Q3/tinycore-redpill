@@ -1317,3 +1317,15 @@ msgstr "Umschalten"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "Initialisieren (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "Speicherpool"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "Speicherpool (unbekannt)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "Unbenutzter Pool"

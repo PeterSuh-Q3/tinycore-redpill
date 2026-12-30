@@ -1317,3 +1317,15 @@ msgstr "Átváltás"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "Inicializálás (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "Tárolókészlet"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "Tárolókészlet (ismeretlen)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "Nem használt készlet"

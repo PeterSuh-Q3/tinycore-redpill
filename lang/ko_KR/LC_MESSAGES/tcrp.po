@@ -1320,3 +1320,15 @@ msgstr "선택 전환"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "초기화 (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "스토리지 풀"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "스토리지 풀 (알 수 없음)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "미할당 풀"

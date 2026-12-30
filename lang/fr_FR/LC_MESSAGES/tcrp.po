@@ -1317,3 +1317,15 @@ msgstr "Basculer"
 #: disk-initialization-group
 msgid "Initialize (OK)"
 msgstr "Initialiser (OK)"
+
+#: disk-initialization-group
+msgid "Storage Pool"
+msgstr "Pool de stockage"
+
+#: disk-initialization-group
+msgid "Storage Pool (unknown)"
+msgstr "Pool de stockage (inconnu)"
+
+#: disk-initialization-group
+msgid "Unused Pool"
+msgstr "Pool inutilisé"
