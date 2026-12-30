@@ -1296,3 +1296,27 @@ msgstr "RAID 멤버 누락"
 #: disk-initialization-group
 msgid "Duplicate RAID members"
 msgstr "RAID 멤버 중복"
+
+#: disk-initialization-group
+msgid "Initialize Disks (excluding loader)"
+msgstr "디스크 초기화 (부트로더 제외)"
+
+#: disk-initialization-group
+msgid "If the disks belonged to a storage pool, check DSM Storage Manager for remaining pool or volume entries. Remove obsolete entries there after checking dependencies and backups. Alpine initialization does not remove DSM pool configuration."
+msgstr "디스크가 스토리지 풀에 속해 있었다면 DSM 저장소 관리자에서 남은 풀 또는 볼륨 항목을 확인하십시오. 종속 관계와 백업을 확인한 후 불필요한 항목을 제거하십시오. 알파인 초기화는 DSM 풀 구성을 제거하지 않습니다."
+
+#: disk-initialization-group
+msgid "Storage pool unverified"
+msgstr "스토리지 풀 미확인"
+
+#: disk-initialization-group
+msgid "Select a storage pool"
+msgstr "스토리지 풀 선택"
+
+#: disk-initialization-group
+msgid "Toggle"
+msgstr "선택 전환"
+
+#: disk-initialization-group
+msgid "Initialize (OK)"
+msgstr "초기화 (OK)"

@@ -1293,3 +1293,27 @@ msgstr "Membros RAID ausentes"
 #: disk-initialization-group
 msgid "Duplicate RAID members"
 msgstr "Membros RAID duplicados"
+
+#: disk-initialization-group
+msgid "Initialize Disks (excluding loader)"
+msgstr "Inicializar discos (exceto o carregador)"
+
+#: disk-initialization-group
+msgid "If the disks belonged to a storage pool, check DSM Storage Manager for remaining pool or volume entries. Remove obsolete entries there after checking dependencies and backups. Alpine initialization does not remove DSM pool configuration."
+msgstr "Se os discos pertenciam a um pool, verifique as entradas restantes de pool ou volume no Gerenciador de Armazenamento do DSM. Remova entradas obsoletas após verificar dependências e backups. A inicialização no Alpine não remove a configuração do pool no DSM."
+
+#: disk-initialization-group
+msgid "Storage pool unverified"
+msgstr "Pool de armazenamento não verificado"
+
+#: disk-initialization-group
+msgid "Select a storage pool"
+msgstr "Selecionar pool de armazenamento"
+
+#: disk-initialization-group
+msgid "Toggle"
+msgstr "Alternar"
+
+#: disk-initialization-group
+msgid "Initialize (OK)"
+msgstr "Inicializar (OK)"

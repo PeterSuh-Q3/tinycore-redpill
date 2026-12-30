@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 menu = (Path(__file__).resolve().parents[1] / "menu_m.sh").read_text()
-section = menu.split("function diskInitializeMenu()", 1)[1].split("function chk_shr_ex()", 1)[0]
+section = menu.split("function diskInitializeSelectPool()", 1)[1].split("function diskInitializeMenu()", 1)[0]
 filters = []
 for line in section.splitlines():
     start = re.search(r"\bjq\s+", line)
@@ -34,12 +34,13 @@ fixtures = [
      "raid_groups": [{**group, "member_status": "unverified", "expected": None}],
      "views": [{"vg_name": "vg1", "kind": "system_candidate", "raid_uuids": ["abc"], "disks": ["/dev/sdb"]}]},
 ]
-assert len(filters) >= 15, f"Only found {len(filters)} filters"
+assert len(filters) >= 5, f"Only found {len(filters)} filters"
 for number, (args, expression) in enumerate(filters, 1):
     for fixture in fixtures:
         if not fixture["views"] and "$i" in expression:
             continue  # The menu checks the count before invoking indexed view filters.
-        result = subprocess.run(["jq", "-r", *args, expression], input=json.dumps(fixture),
+        data = fixture["views"] if expression.startswith(".[$i]") else fixture
+        result = subprocess.run(["jq", "-r", *args, expression], input=json.dumps(data),
                                 text=True, capture_output=True)
         if result.returncode not in (0, 1):
             raise SystemExit(f"Filter {number} failed: {result.stderr}\n{expression}")

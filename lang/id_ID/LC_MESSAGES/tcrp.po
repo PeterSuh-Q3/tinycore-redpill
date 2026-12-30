@@ -1293,3 +1293,27 @@ msgstr "Anggota RAID hilang"
 #: disk-initialization-group
 msgid "Duplicate RAID members"
 msgstr "Anggota RAID duplikat"
+
+#: disk-initialization-group
+msgid "Initialize Disks (excluding loader)"
+msgstr "Inisialisasi disk (kecuali pemuat)"
+
+#: disk-initialization-group
+msgid "If the disks belonged to a storage pool, check DSM Storage Manager for remaining pool or volume entries. Remove obsolete entries there after checking dependencies and backups. Alpine initialization does not remove DSM pool configuration."
+msgstr "Jika disk sebelumnya bagian dari pool, periksa entri pool atau volume yang tersisa di Pengelola Penyimpanan DSM. Hapus entri usang setelah memeriksa dependensi dan cadangan. Inisialisasi Alpine tidak menghapus konfigurasi pool DSM."
+
+#: disk-initialization-group
+msgid "Storage pool unverified"
+msgstr "Pool penyimpanan belum diverifikasi"
+
+#: disk-initialization-group
+msgid "Select a storage pool"
+msgstr "Pilih pool penyimpanan"
+
+#: disk-initialization-group
+msgid "Toggle"
+msgstr "Alihkan"
+
+#: disk-initialization-group
+msgid "Initialize (OK)"
+msgstr "Inisialisasi (OK)"
