@@ -216,16 +216,23 @@ def extended_containers(disk):
         raise RuntimeError("nested partition table requires further verification: " + disk["device"])
     entries = table.get("partitions", [])
     allowed = {e.get("node") for e in entries if str(e.get("type", "")).lower() in ("5", "05", "0x05", "f", "0f", "0x0f", "85", "0x85")}
-    if nested != allowed.intersection(nested) or not nested.issubset(set(disk["partitions"])):
+    if not nested.issubset(set(disk["partitions"])):
         raise RuntimeError("nested partition table is not a verified extended container: " + disk["device"])
-    for path in nested:
+    containers = nested & allowed
+    for path in nested - containers:
+        # A normal data partition can contain a stale DOS signature alongside
+        # RAID metadata. It is not an extended container; wipe it as a partition.
+        if not any(s["device"] == path and s.get("type") == "linux_raid_member"
+                   for s in disk["signatures"]):
+            raise RuntimeError("nested partition table is not a verified extended container: " + path)
+    for path in containers:
         signatures = [s for s in disk["signatures"] if s["device"] == path]
         if any(s.get("type") != "dos" for s in signatures):
             raise RuntimeError("extended container has unexpected signatures: " + path)
-    return sorted(nested)
+    return sorted(containers)
 
 
-def check_idle(disk):
+def check_idle(disk, allowed_holders=()):
     if disk["diskseq"] is None or disk_sequence(disk["device"]) != disk["diskseq"]:
         raise RuntimeError("disk sequence unavailable or changed: " + disk["device"])
     with open("/proc/self/mountinfo", encoding="utf-8") as f:
@@ -239,7 +246,7 @@ def check_idle(disk):
         holders = "/sys/class/block/" + os.path.basename(path) + "/holders"
         if not os.path.isdir(holders):
             raise RuntimeError("holders unavailable: " + path)
-        if os.listdir(holders):
+        if set(os.listdir(holders)) - set(allowed_holders):
             raise RuntimeError("device has active holders: " + path)
         info = run("findmnt", "--noheadings", "--source", path)
         if info.returncode not in (0, 1):
@@ -251,6 +258,65 @@ def check_idle(disk):
         for line in list(f)[1:]:
             if line.split() and os.stat(line.split()[0]).st_rdev in targets:
                 raise RuntimeError("device is used as swap")
+
+
+def deactivation_plan(data, chosen):
+    """Authorize only complete, selected, non-system md -> LVM stacks."""
+    selected = {d["device"] for d in chosen}
+    arrays = {}
+    for group in data["raid_groups"]:
+        if not any(m["disk"] in selected for m in group["members"]):
+            continue
+        active = group.get("active_device")
+        if not active:
+            continue
+        if (group.get("system_candidate") or group.get("member_status") != "complete"
+                or any(m["disk"] not in selected for m in group["members"])
+                or not group.get("vg_name")):
+            raise RuntimeError("active RAID is not a complete selected data pool: " + active)
+        arrays[os.path.basename(active)] = group
+    if not arrays:
+        return {"arrays": [], "vgs": []}
+    pvs = run("pvs", "--reportformat", "json", "-o", "pv_name,vg_name")
+    vgs = run("vgs", "--reportformat", "json", "-o", "vg_name,vg_uuid")
+    if pvs.returncode or vgs.returncode:
+        raise RuntimeError("cannot verify LVM dependencies")
+    pv_rows = [p for r in json.loads(pvs.stdout)["report"] for p in r.get("pv", [])]
+    vg_ids = {v["vg_name"].strip(): v["vg_uuid"].strip().replace("-", "")
+              for r in json.loads(vgs.stdout)["report"] for v in r.get("vg", [])}
+    names = sorted({g["vg_name"] for g in arrays.values()})
+    for vg in names:
+        expected = {os.path.realpath(g["active_device"]) for g in arrays.values() if g["vg_name"] == vg}
+        actual = {os.path.realpath(p["pv_name"].strip()) for p in pv_rows if p["vg_name"].strip() == vg}
+        if not expected or actual != expected or not vg_ids.get(vg):
+            raise RuntimeError("VG has unselected or unknown physical volumes: " + vg)
+    mounts = set()
+    with open("/proc/self/mountinfo", encoding="utf-8") as f:
+        mounts.update(line.split()[2] for line in f if len(line.split()) > 2)
+    with open("/proc/swaps", encoding="utf-8") as f:
+        for line in list(f)[1:]:
+            if line.split():
+                st = os.stat(line.split()[0])
+                mounts.add("%d:%d" % (os.major(st.st_rdev), os.minor(st.st_rdev)))
+    for md, group in arrays.items():
+        base = "/sys/class/block/" + md
+        with open(base + "/dev", encoding="ascii") as f:
+            if f.read().strip() in mounts:
+                raise RuntimeError("active RAID is mounted or swap: " + md)
+        slaves = set(os.listdir(base + "/slaves"))
+        if slaves != {os.path.basename(m["partition"]) for m in group["members"]}:
+            raise RuntimeError("RAID slave membership changed: " + md)
+        for holder in os.listdir(base + "/holders"):
+            hbase = "/sys/class/block/" + holder
+            with open(hbase + "/dm/uuid", encoding="ascii") as f:
+                if not f.read().strip().startswith("LVM-" + vg_ids[group["vg_name"]]):
+                    raise RuntimeError("unexpected RAID holder: " + holder)
+            if os.listdir(hbase + "/holders"):
+                raise RuntimeError("nested device holder: " + holder)
+            with open(hbase + "/dev", encoding="ascii") as f:
+                if f.read().strip() in mounts:
+                    raise RuntimeError("LVM volume is mounted or swap: " + holder)
+    return {"arrays": sorted(arrays), "vgs": names}
 
 
 def checked_plan(data, loader, requested, recovery=False, scope="group"):
@@ -283,9 +349,33 @@ def checked_plan(data, loader, requested, recovery=False, scope="group"):
         incomplete = bool(group.get("expected")) and int(group["expected"]) != len(ids)
         if (ambiguous and not (recovery and scope == "individual")) or (incomplete and not recovery):
             raise RuntimeError("RAID has missing or duplicate members: " + group["uuid"])
+    deactivate = deactivation_plan(data, chosen) if recovery else {"arrays": [], "vgs": []}
+    for disk in chosen:
+        check_idle(disk, deactivate["arrays"])
+    return chosen
+
+
+def deactivate_selected(data, chosen, expected):
+    """Stop only the previously confirmed, fully selected inactive-use stack."""
+    current = deactivation_plan(data, chosen)
+    if current != expected:
+        raise RuntimeError("deactivation targets changed; rescan")
+    for vg in current["vgs"]:
+        if not re.fullmatch(r"[a-zA-Z0-9_+.][a-zA-Z0-9_+.-]*", vg) or vg.startswith("-"):
+            raise RuntimeError("invalid VG name")
+        proc = run("vgchange", "-an", "--", vg)
+        if proc.returncode:
+            raise RuntimeError("VG deactivation failed: " + vg + ": " + proc.stderr.strip())
+        print("Deactivated VG: " + vg, flush=True)
+    for md in current["arrays"]:
+        if not re.fullmatch(r"md[0-9]+", md):
+            raise RuntimeError("invalid RAID device: " + md)
+        proc = run("mdadm", "--stop", "/dev/" + md)
+        if proc.returncode:
+            raise RuntimeError("RAID stop failed: " + md + ": " + proc.stderr.strip())
+        print("Stopped RAID: " + md, flush=True)
     for disk in chosen:
         check_idle(disk)
-    return chosen
 
 
 def initialize_disk(disk):
@@ -343,7 +433,8 @@ def main():
             related = [group for group in data["raid_groups"]
                        if any(member["disk"] in args for member in group["members"])]
             print(json.dumps({"version": 1, "recovery": recovery, "scope": scope, "loader": os.path.realpath(loader),
-                              "disks": chosen, "raid_groups": related}, ensure_ascii=False, indent=2))
+                              "disks": chosen, "raid_groups": related,
+                              "deactivation": deactivation_plan(data, chosen) if recovery else {"arrays": [], "vgs": []}}, ensure_ascii=False, indent=2))
             return
         if len(sys.argv) != 4:
             raise RuntimeError("apply accepts exactly one plan file")
@@ -359,6 +450,8 @@ def main():
                    if any(member["disk"] in requested for member in group["members"])]
         if old != fresh or plan.get("raid_groups") != related:
             raise RuntimeError("device identity or configuration changed; rescan")
+        if recovery:
+            deactivate_selected(data, fresh, plan.get("deactivation"))
         initialize_many(fresh)
 
 

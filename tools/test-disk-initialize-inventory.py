@@ -37,6 +37,18 @@ class PlanningTests(unittest.TestCase):
     def plan(self, *names):
         return disk_init.checked_plan(self.data, "/dev/loader", list(names))
 
+    def test_active_array_requires_all_selected_data_members(self):
+        self.group.update(active_device="/dev/md127", system_candidate=False,
+                          member_status="complete", vg_name="vg1")
+        with self.assertRaisesRegex(RuntimeError, "complete selected data pool"):
+            disk_init.deactivation_plan(self.data, [self.a])
+        self.group["system_candidate"] = True
+        with self.assertRaisesRegex(RuntimeError, "complete selected data pool"):
+            disk_init.deactivation_plan(self.data, [self.a, self.b])
+
+    def test_no_active_arrays_requires_no_deactivation(self):
+        self.assertEqual(disk_init.deactivation_plan(self.data, [self.a]), {"arrays": [], "vgs": []})
+
     def test_rejects_loader(self):
         with self.assertRaises(RuntimeError):
             self.plan("/dev/loader")

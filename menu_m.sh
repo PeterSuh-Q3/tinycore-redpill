@@ -4188,6 +4188,10 @@ function diskInitializeMenu() {
       dialog --title "$title" --msgbox "$(gettext 'tcrp' 'Initialization is blocked; no disk was changed.')" 0 0
       continue
     fi
+    if jq -e '(.deactivation.arrays | length > 0) or (.deactivation.vgs | length > 0)' "$temp_dir/plan.json" >/dev/null; then
+      desc="$(jq -r '"LVM: " + (.deactivation.vgs | join(", ")) + "\nRAID: " + (.deactivation.arrays | join(", ")) + "\n" + ([.disks[].device] | join(", "))' "$temp_dir/plan.json")" || continue
+      dialog --title "$title" --cr-wrap --defaultno --yesno "$(gettext 'tcrp' 'Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure.')\n$desc" 0 0 || continue
+    fi
     sudo -n python3 "$tool" recovery-apply "$loader_path" "$temp_dir/plan.json" >"$temp_dir/result" 2>&1
     plan_status=$?
     if [ "$plan_status" -eq 0 ]; then
