@@ -1129,3 +1129,167 @@ msgstr "पुनः प्रयास करें"
 
 msgid "Exit"
 msgstr "बाहर निकलें"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "DSM में स्टोरेज पूल हटाएं"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "DSM स्टोरेज मैनेजर में पूल चुनें, उसका मेनू खोलें और हटाएं चुनें। पूल, उसके वॉल्यूम और डेटा हट जाएंगे। पहले निर्भरताएं जांचें और डेटा का बैकअप लें। केवल वॉल्यूम हटाने से पूल बना रह सकता है। यह मेनू Alpine से पूल नहीं हटाता।"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "खराब डिस्क का जबरन प्रारंभीकरण"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "केवल रिकवरी के लिए: इससे डिस्क सिग्नेचर मिटते हैं, DSM पूल नहीं हटता। बाद में DSM पूल के गायब या खराब होने की चेतावनी दे सकता है। अन्य ऐरे और चुनी गई डिस्क का सारा डेटा प्रभावित हो सकता है। माउंटेड डिवाइस, सक्रिय RAID/LVM, लोडर डिस्क और अनिश्चित लक्ष्य अवरुद्ध रहते हैं। जारी रखें?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "डिस्क जांच सहायक या Python 3 उपलब्ध नहीं है। कोई डिस्क नहीं बदली गई।"
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "डिस्क जांच विफल। कोई डिस्क नहीं बदली गई।"
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "डिस्क RAID समूह के अनुसार या अलग-अलग चुनें"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "RAID समूह"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "अलग डिस्क"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "रीफ्रेश"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "मेटाडेटा सत्यापित"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "मेटाडेटा असत्यापित"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "निष्क्रिय या असत्यापित"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "कोई सत्यापित डेटा RAID समूह नहीं मिला। कुछ RAID मेटाडेटा असत्यापित हो सकता है।"
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "RAID समूह चुनें"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "जांच विफल"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "मौजूदा लेआउट या सिग्नेचर"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "कोई लेआउट या सिग्नेचर दिखाई नहीं दिया"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "डेटा RAID मिला; पूल असत्यापित"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "डेटा पूल असत्यापित"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "संभावित सिस्टम या स्वैप RAID; असत्यापित"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "डिस्क चुनें। मौजूदा सिग्नेचर सभी डेटा नहीं दिखा सकते।"
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "प्रारंभीकरण अवरुद्ध; कोई डिस्क नहीं बदली गई।"
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "यदि डिस्क किसी पूल में है तो पहले DSM में पूल और वॉल्यूम हटाएं। Alpine में RAID या LVM रोकने से पूल नहीं हटता।"
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "केवल वॉल्यूम हटाने से पूल बना रह सकता है। पूल हटाए बिना उसकी डिस्क प्रारंभ करने पर DSM में स्टोरेज चेतावनी आ सकती है।"
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "RAID मेटाडेटा मिला। इन पूरी डिस्कों को प्रारंभ करने से सिस्टम, स्वैप और अन्य ऐरे प्रभावित हो सकते हैं:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "अपरिवर्तनीय: इन पूरी डिस्कों को प्रारंभ करें? सभी विभाजन और डेटा खो सकते हैं। यह सुरक्षित विलोपन नहीं है।"
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "प्रारंभीकरण पूरा हुआ। अज्ञात अवशिष्ट मेटाडेटा रह सकता है।"
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "प्रारंभीकरण रुका या आंशिक रूप से विफल हुआ। प्रत्येक डिवाइस का परिणाम देखें; सभी डिस्क संसाधित मानकर न चलें।"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "DSM में पूल और वॉल्यूम हटाएं (निर्देश)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "खराब डिस्क का जबरन प्रारंभीकरण (रिकवरी)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "पूल असत्यापित"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "संभावित सिस्टम या स्वैप RAID"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "पूल असत्यापित; RAID समूह के सदस्य:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "समूह की सभी डिस्क प्रारंभ करें"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "समूह से अलग डिस्क चुनें"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "कुछ RAID सदस्य या मेटाडेटा गायब या असत्यापित हैं। पूरा पूल और अन्य प्रभावित डिस्क निर्धारित नहीं की जा सकतीं। केवल चुनी गई डिस्क प्रारंभ होंगी; DSM अब भी पूल के गायब या खराब होने की सूचना दे सकता है। जारी रखें?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "चुनी गई डिस्क"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "अन्य मिले सदस्य"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "RAID सदस्य गायब हैं"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "RAID सदस्य दोहराए गए हैं"

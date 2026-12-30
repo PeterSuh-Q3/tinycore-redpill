@@ -1129,3 +1129,167 @@ msgstr "إعادة المحاولة"
 
 msgid "Exit"
 msgstr "خروج"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "إزالة مجموعة التخزين في DSM"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "في مدير التخزين في DSM حدد المجموعة وافتح قائمتها واختر إزالة. ستُحذف المجموعة ووحدات التخزين وبياناتها. تحقق من التبعيات وانسخ البيانات احتياطيا أولا. قد تبقى المجموعة مهيأة عند حذف وحدة التخزين فقط. لا تزيل هذه القائمة المجموعة من Alpine."
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "فرض تهيئة الأقراص المعطلة"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "للاسترداد فقط: يمسح هذا تواقيع الأقراص لكنه لا يزيل مجموعة DSM. قد يبلغ DSM لاحقا عن مجموعة مفقودة أو معطلة. قد تتأثر المصفوفات الأخرى وجميع بيانات الأقراص المحددة. تظل الأجهزة المركبة و RAID/LVM النشطة وقرص محمل الإقلاع والأهداف غير المؤكدة محظورة. هل تريد المتابعة؟"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "أداة فحص الأقراص أو Python 3 غير متاح. لم يتغير أي قرص."
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "فشل فحص الأقراص. لم يتغير أي قرص."
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "اختر الأقراص حسب مجموعة RAID أو بشكل فردي"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "مجموعات RAID"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "أقراص فردية"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "تحديث"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "تم التحقق من البيانات الوصفية"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "البيانات الوصفية غير متحقق منها"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "غير نشط أو غير متحقق منه"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "لم يتم العثور على مجموعة RAID بيانات متحقق منها. قد تكون بعض بيانات RAID الوصفية غير متحقق منها."
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "اختر مجموعة RAID"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "فشل الفحص"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "تخطيط أو تواقيع موجودة"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "لا يظهر تخطيط أو تواقيع"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "تم العثور على RAID بيانات؛ المجموعة غير متحقق منها"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "مجموعة البيانات غير متحقق منها"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "قد يوجد RAID للنظام أو المبادلة؛ غير متحقق منه"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "اختر الأقراص. قد لا تكشف التواقيع الموجودة كل البيانات."
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "تم حظر التهيئة؛ لم يتغير أي قرص."
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "إذا كان القرص ضمن مجموعة تخزين، فأزل المجموعة ووحدات التخزين في DSM أولا. إيقاف RAID أو LVM في Alpine لا يزيل المجموعة."
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "قد تبقى المجموعة مهيأة عند إزالة وحدة التخزين فقط. قد تؤدي تهيئة أقراصها دون إزالة المجموعة إلى تحذيرات تخزين في DSM."
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "تم اكتشاف بيانات RAID وصفية. قد تؤثر تهيئة هذه الأقراص بالكامل في مصفوفات النظام والمبادلة وغيرها:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "لا يمكن التراجع: هل تريد تهيئة هذه الأقراص بالكامل؟ قد تفقد جميع الأقسام والبيانات. هذا ليس مسحا آمنا."
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "اكتملت التهيئة. قد تبقى بيانات وصفية غير معروفة."
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "توقفت التهيئة أو فشلت جزئيا. راجع نتيجة كل جهاز ولا تفترض معالجة جميع الأقراص."
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "إزالة مجموعة التخزين ووحداتها في DSM (إرشادات)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "فرض تهيئة الأقراص المعطلة (استرداد)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "المجموعة غير متحقق منها"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "قد يكون RAID للنظام أو المبادلة"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "المجموعة غير متحقق منها؛ أعضاء RAID:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "تهيئة جميع أقراص المجموعة"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "اختيار أقراص فردية من المجموعة"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "بعض أعضاء RAID أو بياناته الوصفية مفقودة أو غير متحقق منها. لا يمكن تحديد المجموعة الكاملة والأقراص الأخرى المتأثرة. ستتم تهيئة الأقراص المحددة فقط؛ وقد يستمر DSM في الإبلاغ عن مجموعة مفقودة أو معطلة. هل تريد المتابعة؟"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "الأقراص المحددة"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "الأعضاء الآخرون المكتشفون"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "أعضاء RAID مفقودون"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "أعضاء RAID مكررون"

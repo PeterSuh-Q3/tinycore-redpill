@@ -1129,3 +1129,167 @@ msgstr "እንደገና ይሞክሩ"
 
 msgid "Exit"
 msgstr "ውጣ"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "በ DSM የማከማቻ ፑልን አስወግድ"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "በ DSM የማከማቻ አስተዳዳሪ ውስጥ ፑሉን ይምረጡ፣ ምናሌውን ከፍተው አስወግድን ይምረጡ። ፑሉ፣ ቮልዩሞቹ እና ውሂባቸው ይሰረዛሉ። ጥገኛ አገልግሎቶችን ያረጋግጡ እና ውሂብ ይጠባበቁ። ቮልዩሙን ብቻ ማስወገድ ፑሉን ሊያስቀር ይችላል። ይህ ምናሌ ከ Alpine ፑል አያስወግድም።"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "የተበላሹ ዲስኮችን በግድ አስጀምር"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "ለማገገሚያ ብቻ: የዲስክ ምልክቶችን ይሰርዛል ነገር ግን የ DSM ፑልን አያስወግድም። ከዚያ በኋላ DSM የጎደለ ወይም የተበላሸ ፑል ሊያሳውቅ ይችላል። ሌሎች ድርድሮች እና በተመረጡ ዲስኮች ያለ ሁሉም ውሂብ ሊጎዳ ይችላል። የተጫኑ መሣሪያዎች፣ ንቁ RAID/LVM፣ የማስነሻ ዲስክ እና ያልተረጋገጡ ዒላማዎች ታግደው ይቆያሉ። ይቀጥሉ?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "የዲስክ መመርመሪያ ወይም Python 3 አይገኝም። ምንም ዲስክ አልተቀየረም።"
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "የዲስክ ምርመራ አልተሳካም። ምንም ዲስክ አልተቀየረም።"
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "ዲስኮችን በ RAID ቡድን ወይም በተናጠል ይምረጡ"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "የ RAID ቡድኖች"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "ነጠላ ዲስኮች"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "አድስ"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "ሜታዳታ ተረጋግጧል"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "ሜታዳታ አልተረጋገጠም"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "ንቁ ያልሆነ ወይም ያልተረጋገጠ"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "የተረጋገጠ የውሂብ RAID ቡድን አልተገኘም። አንዳንድ የ RAID ሜታዳታ ያልተረጋገጠ ሊሆን ይችላል።"
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "የ RAID ቡድን ይምረጡ"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "ምርመራ አልተሳካም"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "ነባር አቀማመጥ ወይም ምልክቶች"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "የሚታይ አቀማመጥ ወይም ምልክት የለም"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "የውሂብ RAID ተገኝቷል፤ ፑሉ አልተረጋገጠም"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "የውሂብ ፑል አልተረጋገጠም"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "የስርዓት ወይም የ swap RAID ሊሆን ይችላል፤ አልተረጋገጠም"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "ዲስኮችን ይምረጡ። ነባር ምልክቶች ሁሉንም ውሂብ ላያሳዩ ይችላሉ።"
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "ማስጀመሩ ታግዷል፤ ምንም ዲስክ አልተቀየረም።"
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "ዲስኩ የማከማቻ ፑል አባል ከሆነ መጀመሪያ በ DSM ፑሉን እና ቮልዩሞቹን ያስወግዱ። በ Alpine RAID ወይም LVM ማቆም ፑሉን አያስወግድም።"
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "ቮልዩሙን ብቻ ማስወገድ ፑሉን ሊያስቀር ይችላል። ፑሉን ሳያስወግዱ ዲስኮቹን ማስጀመር በ DSM የማከማቻ ማስጠንቀቂያ ሊያስከትል ይችላል።"
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "የ RAID ሜታዳታ ተገኝቷል። እነዚህን ዲስኮች ሙሉ በሙሉ ማስጀመር የስርዓት፣ የ swap እና ሌሎች ድርድሮችን ሊነካ ይችላል:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "መመለስ አይቻልም: እነዚህን ዲስኮች ሙሉ በሙሉ ያስጀምሩ? ሁሉም ክፍሎች እና ውሂብ ሊጠፉ ይችላሉ። ይህ ደህንነቱ የተጠበቀ ስረዛ አይደለም።"
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "ማስጀመሩ ተጠናቋል። ያልታወቀ ቀሪ ሜታዳታ ሊኖር ይችላል።"
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "ማስጀመሩ ቆሟል ወይም በከፊል አልተሳካም። የእያንዳንዱን መሣሪያ ውጤት ይመልከቱ፤ ሁሉም ዲስኮች ተሰርተዋል ብለው አይገምቱ።"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "በ DSM ፑልን እና ቮልዩሞችን ማስወገድ (መመሪያ)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "የተበላሹ ዲስኮችን በግድ አስጀምር (ማገገሚያ)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "ፑሉ አልተረጋገጠም"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "የስርዓት ወይም የ swap RAID ሊሆን ይችላል"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "ፑሉ አልተረጋገጠም፤ የ RAID ቡድን አባላት:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "የቡድኑን ሁሉንም ዲስኮች አስጀምር"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "ከቡድኑ ነጠላ ዲስኮችን ምረጥ"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "አንዳንድ የ RAID አባላት ወይም ሜታዳታ ጎድለዋል ወይም አልተረጋገጡም። ሙሉውን ፑል እና ሌሎች ሊጎዱ የሚችሉ ዲስኮችን መለየት አይቻልም። የተመረጡ ዲስኮች ብቻ ይጀምራሉ፤ DSM አሁንም የጎደለ ወይም የተበላሸ ፑል ሊያሳውቅ ይችላል። ይቀጥሉ?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "የተመረጡ ዲስኮች"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "ሌሎች የተገኙ አባላት"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "የጎደሉ የ RAID አባላት"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "የተደጋገሙ የ RAID አባላት"

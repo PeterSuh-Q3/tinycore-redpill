@@ -1129,3 +1129,167 @@ msgstr "ลองอีกครั้ง"
 
 msgid "Exit"
 msgstr "ออก"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "ลบพูลจัดเก็บข้อมูลใน DSM"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "ในตัวจัดการพื้นที่จัดเก็บ DSM ให้เลือกพูล เปิดเมนูและเลือก ลบ พูล โวลุ่ม และข้อมูลจะถูกลบ โปรดตรวจสอบการพึ่งพาและสำรองข้อมูลก่อน การลบเฉพาะโวลุ่มอาจทำให้การตั้งค่าพูลยังคงอยู่ เมนูนี้ไม่ลบพูลจาก Alpine"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "บังคับเริ่มต้นดิสก์ที่มีปัญหา"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "สำหรับการกู้คืนเท่านั้น: ลบลายเซ็นดิสก์แต่ไม่ลบพูล DSM หลังจากนั้น DSM อาจรายงานว่าพูลสูญหายหรือเสียหาย อาร์เรย์อื่นและข้อมูลทั้งหมดบนดิสก์ที่เลือกอาจได้รับผลกระทบ อุปกรณ์ที่เมานต์ RAID/LVM ที่ทำงาน ดิสก์ตัวโหลด และเป้าหมายที่ไม่แน่ชัดยังคงถูกบล็อก ดำเนินการต่อหรือไม่?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "ไม่พบเครื่องมือตรวจสอบดิสก์หรือ Python 3 ไม่มีการเปลี่ยนแปลงดิสก์"
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "ตรวจสอบดิสก์ล้มเหลว ไม่มีการเปลี่ยนแปลงดิสก์"
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "เลือกดิสก์ตามกลุ่ม RAID หรือเลือกทีละดิสก์"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "กลุ่ม RAID"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "ดิสก์แต่ละตัว"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "รีเฟรช"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "ตรวจสอบเมทาดาทาแล้ว"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "ยังไม่ตรวจสอบเมทาดาทา"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "ไม่ทำงานหรือยังไม่ตรวจสอบ"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "ไม่พบกลุ่ม RAID ข้อมูลที่ตรวจสอบแล้ว เมทาดาทา RAID บางส่วนอาจยังไม่ผ่านการตรวจสอบ"
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "เลือกกลุ่ม RAID"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "ตรวจสอบล้มเหลว"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "พบโครงสร้างหรือลายเซ็นเดิม"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "ไม่พบโครงสร้างหรือลายเซ็นที่มองเห็นได้"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "พบ RAID ข้อมูล แต่ยังไม่ตรวจสอบพูล"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "ยังไม่ตรวจสอบพูลข้อมูล"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "อาจเป็น RAID ระบบหรือ swap และยังไม่ตรวจสอบ"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "เลือกดิสก์ ลายเซ็นที่มีอยู่อาจไม่แสดงข้อมูลทั้งหมด"
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "การเริ่มต้นถูกบล็อก ไม่มีการเปลี่ยนแปลงดิสก์"
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "หากดิสก์อยู่ในพูล ให้ลบพูลและโวลุ่มใน DSM ก่อน การหยุด RAID หรือ LVM ใน Alpine ไม่ได้ลบพูล"
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "การลบเฉพาะโวลุ่มอาจทำให้พูลยังคงตั้งค่าอยู่ การเริ่มต้นดิสก์โดยไม่ลบพูลอาจทำให้ DSM แจ้งเตือนพื้นที่จัดเก็บ"
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "ตรวจพบเมทาดาทา RAID การเริ่มต้นดิสก์ทั้งหมดนี้อาจกระทบอาร์เรย์ระบบ swap และอาร์เรย์อื่น:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "ไม่สามารถย้อนกลับได้: เริ่มต้นดิสก์ทั้งหมดนี้หรือไม่? พาร์ทิชันและข้อมูลทั้งหมดอาจสูญหาย นี่ไม่ใช่การลบแบบปลอดภัย"
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "เริ่มต้นเสร็จแล้ว อาจยังมีเมทาดาทาที่ไม่รู้จักหลงเหลืออยู่"
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "การเริ่มต้นหยุดหรือบางส่วนล้มเหลว ตรวจสอบผลของแต่ละอุปกรณ์ อย่าถือว่าดิสก์ทั้งหมดได้รับการประมวลผลแล้ว"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "ลบพูลและโวลุ่มใน DSM (คำแนะนำ)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "บังคับเริ่มต้นดิสก์ที่มีปัญหา (กู้คืน)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "ยังไม่ตรวจสอบพูล"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "อาจเป็น RAID ระบบหรือ swap"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "ยังไม่ตรวจสอบพูล สมาชิกกลุ่ม RAID:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "เริ่มต้นดิสก์ทั้งหมดในกลุ่ม"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "เลือกดิสก์แต่ละตัวในกลุ่ม"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "สมาชิกหรือเมทาดาทา RAID บางส่วนสูญหายหรือยังไม่ตรวจสอบ จึงระบุพูลทั้งหมดและดิสก์อื่นที่ได้รับผลกระทบไม่ได้ จะเริ่มต้นเฉพาะดิสก์ที่เลือก และ DSM อาจยังรายงานว่าพูลสูญหายหรือเสียหาย ดำเนินการต่อหรือไม่?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "ดิสก์ที่เลือก"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "สมาชิกอื่นที่ตรวจพบ"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "สมาชิก RAID สูญหาย"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "สมาชิก RAID ซ้ำ"

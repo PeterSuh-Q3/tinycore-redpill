@@ -23,6 +23,130 @@ msgstr ""
 msgid "WLAN (Wi-Fi) Auto Connect"
 msgstr "WLAN (Wi-Fi) 자동 연결"
 
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "DSM에서 스토리지 풀 제거"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "DSM 저장소 관리자에서 스토리지 풀의 메뉴를 열고 제거를 선택하세요. 풀과 해당 볼륨 및 데이터가 삭제됩니다. 먼저 종속 항목을 확인하고 데이터를 백업하세요. 볼륨만 제거하면 스토리지 풀이 남을 수 있습니다. 이 메뉴는 알파인에서 풀을 제거하지 않습니다."
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "장애 디스크 강제 초기화"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "복구 전용: 디스크 서명을 지우지만 DSM의 풀 제거는 수행하지 않습니다. 이후 DSM에서 풀이 누락되거나 충돌했다고 경고할 수 있습니다. 다른 배열과 선택한 디스크의 모든 데이터가 영향을 받을 수 있습니다. 마운트된 장치, 활성 RAID/LVM, 로더 디스크 및 대상을 확인할 수 없는 장치는 차단됩니다. 계속하시겠습니까?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "디스크 검사 도우미 또는 Python 3을 사용할 수 없습니다. 디스크는 변경되지 않았습니다."
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "디스크 검사에 실패했습니다. 디스크는 변경되지 않았습니다."
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "RAID 그룹별 또는 개별 디스크를 선택하세요"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "RAID 그룹"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "개별 디스크"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "새로 고침"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "메타데이터 확인됨"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "메타데이터 미확인"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "비활성 또는 미확인"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "확인된 데이터 RAID 그룹이 없습니다. 일부 RAID 메타데이터는 확인되지 않았을 수 있습니다."
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "RAID 그룹을 선택하세요"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "검사 실패"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "기존 구성 또는 서명 확인됨"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "식별 가능한 구성 또는 서명 없음"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "데이터 RAID 확인됨, 풀 미확인"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "데이터 풀 미확인"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "시스템 또는 스왑 RAID 가능성 있음, 미확인"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "디스크를 선택하세요. 기존 서명만으로 모든 데이터를 확인할 수는 없습니다."
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "초기화가 차단됐습니다. 디스크는 변경되지 않았습니다."
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "디스크가 스토리지 풀에 속한다면 먼저 DSM에서 풀과 볼륨을 제거하세요. 알파인에서 RAID 또는 LVM을 중지해도 풀이 제거되지는 않습니다."
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "볼륨만 제거하면 스토리지 풀 구성이 남을 수 있습니다. 풀을 제거하지 않고 디스크를 초기화하면 DSM에 스토리지 경고가 나타날 수 있습니다."
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "RAID 메타데이터가 감지됐습니다. 이 디스크 전체를 초기화하면 시스템, 스왑 및 다른 배열에 영향을 줄 수 있습니다:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "되돌릴 수 없습니다. 이 디스크 전체를 초기화하시겠습니까? 모든 파티션과 데이터가 손실될 수 있습니다. 보안 삭제는 아닙니다."
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "초기화가 완료됐습니다. 인식하지 못한 메타데이터가 남아 있을 수 있습니다."
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "초기화가 중단됐거나 일부 실패했습니다. 장치별 결과를 확인하세요. 모든 디스크가 처리됐다고 가정하지 마세요."
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "DSM에서 스토리지 풀과 볼륨 제거 안내"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "장애 디스크 강제 초기화 (복구)"
+
 #: MSGZZ258
 msgid "Wi-Fi scanning requires iw and ip. You can enter the SSID manually."
 msgstr "Wi-Fi 검색에는 iw와 ip가 필요합니다. SSID를 직접 입력할 수 있습니다."
@@ -1132,3 +1256,43 @@ msgstr "다시 시도"
 
 msgid "Exit"
 msgstr "종료"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "풀 미확인"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "시스템 또는 스왑 RAID 가능성 있음"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "풀 미확인; RAID 그룹 멤버:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "그룹의 모든 디스크 초기화"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "그룹에서 개별 디스크 선택"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "일부 RAID 멤버 또는 메타데이터가 누락됐거나 확인되지 않았습니다. 전체 풀과 영향을 받는 다른 디스크를 확인할 수 없습니다. 선택한 디스크만 초기화되며 DSM에 누락 또는 장애 풀 경고가 남을 수 있습니다. 계속하시겠습니까?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "선택한 디스크"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "다른 감지된 멤버"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "RAID 멤버 누락"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "RAID 멤버 중복"

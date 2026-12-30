@@ -1129,3 +1129,167 @@ msgstr "Повторить"
 
 msgid "Exit"
 msgstr "Выход"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "Удалить пул хранения в DSM"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "В диспетчере хранения DSM выберите пул, откройте его меню и нажмите Удалить. Пул, его тома и данные будут удалены. Проверьте зависимости и создайте резервную копию. Удаление только тома может оставить пул настроенным. Это меню не удаляет пул из Alpine."
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "Принудительно инициализировать неисправные диски"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "Только для восстановления: сигнатуры дисков будут удалены, но пул DSM не будет удалён. После этого DSM может сообщить об отсутствующем или неисправном пуле. Могут пострадать другие массивы и все данные на выбранных дисках. Смонтированные устройства, активные RAID/LVM, диск загрузчика и неопределённые цели остаются заблокированы. Продолжить?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "Помощник проверки дисков или Python 3 недоступен. Диски не изменены."
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "Ошибка проверки дисков. Диски не изменены."
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "Выберите диски по группе RAID или отдельно"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "Группы RAID"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "Отдельные диски"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "Обновить"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "Метаданные проверены"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "Метаданные не проверены"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "Неактивно или не проверено"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "Проверенная группа RAID данных не найдена. Некоторые метаданные RAID могут быть не проверены."
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "Выберите группу RAID"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "Ошибка проверки"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "Обнаружена разметка или сигнатуры"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "Видимой разметки или сигнатур нет"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "RAID данных найден; пул не проверен"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "Пул данных не проверен"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "Возможен системный RAID или RAID подкачки; не проверено"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "Выберите диски. Имеющиеся сигнатуры могут не показывать все данные."
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "Инициализация заблокирована; диски не изменены."
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "Если диск входит в пул, сначала удалите пул и тома в DSM. Остановка RAID или LVM в Alpine не удаляет пул."
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "Удаление только тома может оставить пул настроенным. Инициализация его дисков без удаления пула может вызвать предупреждения DSM."
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "Обнаружены метаданные RAID. Инициализация этих дисков целиком может затронуть системные массивы, массивы подкачки и другие массивы:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "Необратимо: инициализировать эти диски целиком? Все разделы и данные могут быть потеряны. Это не безопасное стирание."
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "Инициализация завершена. Могут остаться нераспознанные метаданные."
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "Инициализация остановлена или частично не удалась. Проверьте вывод для каждого устройства; не считайте все диски обработанными."
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "Удаление пула и томов в DSM (инструкция)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "Принудительная инициализация неисправных дисков (восстановление)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "Пул не проверен"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "Возможен системный RAID или RAID подкачки"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "Пул не проверен; участники RAID:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "Инициализировать все диски группы"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "Выбрать отдельные диски группы"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "Некоторые участники или метаданные RAID отсутствуют либо не проверены. Полный состав пула и другие затронутые диски определить невозможно. Будут инициализированы только выбранные диски; DSM может по-прежнему сообщать об отсутствующем или неисправном пуле. Продолжить?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "Выбранные диски"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "Другие обнаруженные участники"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "Отсутствуют участники RAID"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "Дублирующиеся участники RAID"

@@ -1129,3 +1129,167 @@ msgstr "Coba lagi"
 
 msgid "Exit"
 msgstr "Keluar"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "Hapus pool penyimpanan di DSM"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "Di Manajer Penyimpanan DSM, pilih pool, buka menunya, lalu pilih Hapus. Pool, volume, dan datanya akan dihapus. Periksa dependensi dan cadangkan data terlebih dahulu. Menghapus hanya volume dapat menyisakan konfigurasi pool. Menu ini tidak menghapus pool dari Alpine."
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "Paksa inisialisasi disk bermasalah"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "Khusus pemulihan: tanda disk dihapus, tetapi pool DSM tidak dihapus. DSM dapat melaporkan pool hilang atau rusak setelahnya. Array lain dan semua data pada disk yang dipilih dapat terpengaruh. Perangkat terpasang, RAID/LVM aktif, disk loader, dan target yang tidak pasti tetap diblokir. Lanjutkan?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "Alat inventaris disk atau Python 3 tidak tersedia. Tidak ada disk yang diubah."
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "Pemeriksaan disk gagal. Tidak ada disk yang diubah."
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "Pilih disk berdasarkan grup RAID atau satu per satu"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "Grup RAID"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "Disk individual"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "Muat ulang"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "Metadata terverifikasi"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "Metadata belum diverifikasi"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "Tidak aktif atau belum diverifikasi"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "Tidak ditemukan grup RAID data terverifikasi. Sebagian metadata RAID mungkin belum diverifikasi."
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "Pilih grup RAID"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "Pemeriksaan gagal"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "Tata letak atau tanda yang ada"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "Tidak ada tata letak atau tanda yang terlihat"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "RAID data ditemukan; pool belum diverifikasi"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "Pool data belum diverifikasi"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "Kemungkinan RAID sistem atau swap; belum diverifikasi"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "Pilih disk. Tanda yang ada mungkin tidak menunjukkan semua data."
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "Inisialisasi diblokir; tidak ada disk yang diubah."
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "Jika disk termasuk dalam pool, hapus pool dan volumenya di DSM terlebih dahulu. Menghentikan RAID atau LVM di Alpine tidak menghapus pool."
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "Menghapus hanya volume dapat menyisakan konfigurasi pool. Menginisialisasi disknya tanpa menghapus pool dapat menyebabkan peringatan penyimpanan di DSM."
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "Metadata RAID terdeteksi. Menginisialisasi seluruh disk ini dapat memengaruhi array sistem, swap, dan lainnya:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "Tidak dapat dibatalkan: inisialisasi seluruh disk ini? Semua partisi dan data dapat hilang. Ini bukan penghapusan aman."
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "Inisialisasi selesai. Metadata sisa yang tidak dikenali mungkin masih ada."
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "Inisialisasi terhenti atau sebagian gagal. Periksa hasil setiap perangkat; jangan anggap semua disk telah diproses."
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "Hapus pool dan volume di DSM (petunjuk)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "Paksa inisialisasi disk bermasalah (pemulihan)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "Pool belum diverifikasi"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "Kemungkinan RAID sistem atau swap"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "Pool belum diverifikasi; anggota grup RAID:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "Inisialisasi semua disk grup"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "Pilih disk individual dalam grup"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "Sebagian anggota atau metadata RAID hilang atau belum diverifikasi. Seluruh pool dan disk lain yang terpengaruh tidak dapat dipastikan. Hanya disk yang dipilih yang akan diinisialisasi; DSM mungkin tetap melaporkan pool hilang atau rusak. Lanjutkan?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "Disk yang dipilih"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "Anggota lain yang terdeteksi"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "Anggota RAID hilang"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "Anggota RAID duplikat"

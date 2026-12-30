@@ -1129,3 +1129,167 @@ msgstr "重試"
 
 msgid "Exit"
 msgstr "離開"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "在 DSM 中移除儲存集區"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "在 DSM 儲存空間管理員中選取儲存集區，開啟選單並選擇移除。儲存集區、其儲存空間及資料將遭刪除。請先檢查相依項目並備份資料。只移除儲存空間可能會保留儲存集區設定。此選單不會在 Alpine 中移除儲存集區。"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "強制初始化故障磁碟"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "僅供復原：此操作會清除磁碟簽章，但不會移除 DSM 儲存集區。之後 DSM 可能回報儲存集區遺失或損毀。其他陣列及所選磁碟上的所有資料可能受到影響。已掛載裝置、運作中的 RAID/LVM、載入器磁碟及無法確認的目標仍會遭封鎖。是否繼續？"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "磁碟檢查工具或 Python 3 無法使用。沒有變更任何磁碟。"
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "磁碟檢查失敗。沒有變更任何磁碟。"
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "依 RAID 群組或個別選取磁碟"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "RAID 群組"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "個別磁碟"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "重新整理"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "中繼資料已驗證"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "中繼資料未驗證"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "未啟用或未驗證"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "找不到已驗證的資料 RAID 群組。部分 RAID 中繼資料可能尚未驗證。"
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "選取 RAID 群組"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "檢查失敗"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "已有配置或簽章"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "沒有可見的配置或簽章"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "找到資料 RAID；儲存集區未驗證"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "資料儲存集區未驗證"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "可能是系統或交換 RAID；未驗證"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "選取磁碟。現有簽章可能無法顯示所有資料。"
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "初始化已封鎖；沒有變更任何磁碟。"
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "若磁碟屬於儲存集區，請先在 DSM 移除集區及儲存空間。在 Alpine 停止 RAID 或 LVM 不會移除集區。"
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "只移除儲存空間可能留下儲存集區設定。未移除集區便初始化磁碟，可能導致 DSM 出現儲存警告。"
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "偵測到 RAID 中繼資料。初始化這些整顆磁碟可能影響系統、交換及其他陣列:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "無法復原：要初始化這些整顆磁碟嗎？所有分割區和資料可能遺失。這不是安全抹除。"
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "初始化完成。可能仍有無法辨識的殘留中繼資料。"
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "初始化已停止或部分失敗。請檢查各裝置結果，不要假設所有磁碟均已處理。"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "在 DSM 移除儲存集區和儲存空間（說明）"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "強制初始化故障磁碟（復原）"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "儲存集區未驗證"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "可能是系統或交換 RAID"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "儲存集區未驗證；RAID 群組成員:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "初始化群組內所有磁碟"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "選取群組內個別磁碟"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "部分 RAID 成員或中繼資料遺失或未驗證，無法確定完整儲存集區及其他受影響磁碟。僅初始化所選磁碟；DSM 仍可能回報集區遺失或損毀。是否繼續？"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "所選磁碟"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "其他偵測到的成員"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "RAID 成員遺失"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "RAID 成員重複"

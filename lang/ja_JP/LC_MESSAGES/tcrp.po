@@ -1129,3 +1129,167 @@ msgstr "再試行"
 
 msgid "Exit"
 msgstr "終了"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "DSM でストレージプールを削除"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "DSM のストレージマネージャでプールを選択し、メニューから削除を選択します。プール、ボリューム、およびデータは削除されます。依存関係を確認し、先にバックアップしてください。ボリュームだけを削除するとプールが残る場合があります。このメニューは Alpine からプールを削除しません。"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "障害ディスクを強制初期化"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "復旧専用: ディスク署名を消去しますが、DSM のプール削除は実行しません。その後、DSM がプールの欠落やクラッシュを報告する場合があります。他のアレイや選択したディスクの全データに影響する可能性があります。マウント済み機器、稼働中の RAID/LVM、ローダーディスク、不明な対象は引き続きブロックされます。続行しますか？"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "ディスク検査ツールまたは Python 3 を使用できません。ディスクは変更されていません。"
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "ディスク検査に失敗しました。ディスクは変更されていません。"
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "RAID グループ単位または個別にディスクを選択"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "RAID グループ"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "個別ディスク"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "更新"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "メタデータ確認済み"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "メタデータ未確認"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "非アクティブまたは未確認"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "確認済みのデータ RAID グループが見つかりません。一部の RAID メタデータは未確認の可能性があります。"
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "RAID グループを選択"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "検査失敗"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "既存の構成または署名あり"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "確認可能な構成または署名なし"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "データ RAID 検出、プール未確認"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "データプール未確認"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "システムまたはスワップ RAID の可能性あり、未確認"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "ディスクを選択してください。既存の署名だけですべてのデータを確認できるとは限りません。"
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "初期化をブロックしました。ディスクは変更されていません。"
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "ディスクがストレージプールに属する場合は、先に DSM でプールとボリュームを削除してください。Alpine で RAID または LVM を停止してもプールは削除されません。"
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "ボリュームだけを削除するとプールの構成が残る場合があります。プールを削除せずにディスクを初期化すると DSM にストレージ警告が表示される場合があります。"
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "RAID メタデータが検出されました。これらのディスク全体を初期化するとシステム、スワップ、その他のアレイに影響する場合があります:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "元に戻せません。これらのディスク全体を初期化しますか？すべてのパーティションとデータが失われる可能性があります。これは安全な消去ではありません。"
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "初期化が完了しました。認識できないメタデータが残っている場合があります。"
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "初期化が停止または一部失敗しました。装置ごとの結果を確認し、すべてのディスクが処理されたと判断しないでください。"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "DSM でストレージプールとボリュームを削除する方法"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "障害ディスクを強制初期化（復旧）"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "プール未確認"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "システムまたはスワップ RAID の可能性"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "プール未確認、RAID グループのメンバー:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "グループの全ディスクを初期化"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "グループのディスクを個別に選択"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "一部の RAID メンバーまたはメタデータが欠落しているか未確認です。プール全体や影響を受ける他のディスクは特定できません。選択したディスクのみ初期化され、DSM にプールの欠落や障害が引き続き表示される場合があります。続行しますか？"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "選択したディスク"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "検出された他のメンバー"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "RAID メンバー欠落"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "RAID メンバー重複"

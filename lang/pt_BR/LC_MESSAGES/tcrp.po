@@ -1129,3 +1129,167 @@ msgstr "Tentar novamente"
 
 msgid "Exit"
 msgstr "Sair"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "Remover pool de armazenamento no DSM"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "No Gerenciador de Armazenamento do DSM, selecione o pool e escolha Remover no menu. O pool, seus volumes e dados serão excluídos. Verifique as dependências e faça backup. Remover apenas um volume pode deixar o pool configurado. Este menu não remove pools no Alpine."
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "Forçar inicialização de discos com falha"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "Somente recuperação: apaga assinaturas dos discos, mas não remove o pool do DSM. O DSM pode informar um pool ausente ou com falha depois. Outros conjuntos e todos os dados dos discos selecionados podem ser afetados. Dispositivos montados, RAID/LVM ativos, disco do carregador e destinos incertos permanecem bloqueados. Continuar?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "O auxiliar de inventário ou Python 3 não está disponível. Nenhum disco foi alterado."
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "Falha na inspeção. Nenhum disco foi alterado."
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "Selecione discos por grupo RAID ou individualmente"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "Grupos RAID"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "Discos individuais"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "Atualizar"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "Metadados verificados"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "Metadados não verificados"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "Inativo ou não verificado"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "Nenhum grupo RAID de dados verificado foi encontrado. Alguns metadados RAID podem não estar verificados."
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "Selecione um grupo RAID"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "Falha na inspeção"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "Layout ou assinaturas existentes"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "Nenhum layout ou assinatura visível"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "RAID de dados encontrado; pool não verificado"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "Pool de dados não verificado"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "Possível RAID de sistema ou swap; não verificado"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "Selecione os discos. As assinaturas existentes podem não revelar todos os dados."
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "Inicialização bloqueada; nenhum disco foi alterado."
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "Se o disco pertencer a um pool, remova primeiro o pool e os volumes no DSM. Parar RAID ou LVM no Alpine não remove o pool."
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "Remover apenas o volume pode deixar o pool configurado. Inicializar seus discos sem remover o pool pode causar alertas de armazenamento no DSM."
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "Metadados RAID detectados. Inicializar estes discos inteiros pode afetar conjuntos de sistema, swap e outros:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "Irreversível: inicializar estes discos inteiros? Todas as partições e dados podem ser perdidos. Isto não é apagamento seguro."
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "Inicialização concluída. Metadados residuais não reconhecidos podem permanecer."
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "Inicialização interrompida ou parcialmente malsucedida. Verifique o resultado de cada dispositivo; não presuma que todos os discos foram processados."
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "Remover pool e volumes no DSM (instruções)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "Forçar inicialização de discos com falha (recuperação)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "Pool não verificado"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "Possível RAID de sistema ou swap"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "Pool não verificado; membros RAID:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "Inicializar todos os discos do grupo"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "Selecionar discos individuais do grupo"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "Alguns membros ou metadados RAID estão ausentes ou não foram verificados. Não é possível determinar o pool completo nem outros discos afetados. Apenas os discos selecionados serão inicializados; o DSM ainda pode informar um pool ausente ou com falha. Continuar?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "Discos selecionados"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "Outros membros detectados"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "Membros RAID ausentes"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "Membros RAID duplicados"

@@ -1129,3 +1129,167 @@ msgstr "Yeniden dene"
 
 msgid "Exit"
 msgstr "Çıkış"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "DSM içinde depolama havuzunu kaldır"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "DSM Depolama Yöneticisi'nde havuzu seçin, menüsünü açın ve Kaldır'ı seçin. Havuz, birimleri ve verileri silinir. Önce bağımlılıkları kontrol edin ve verileri yedekleyin. Yalnızca birimi kaldırmak havuz yapılandırmasını bırakabilir. Bu menü Alpine üzerinden havuz kaldırmaz."
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "Arızalı diskleri zorla başlat"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "Yalnızca kurtarma: disk imzaları silinir ancak DSM havuzu kaldırılmaz. DSM daha sonra havuzu eksik veya çökmüş olarak bildirebilir. Diğer diziler ve seçilen disklerdeki tüm veriler etkilenebilir. Bağlı aygıtlar, etkin RAID/LVM, yükleyici diski ve belirsiz hedefler engellenmeye devam eder. Devam edilsin mi?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "Disk envanter yardımcısı veya Python 3 kullanılamıyor. Hiçbir disk değiştirilmedi."
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "Disk incelemesi başarısız. Hiçbir disk değiştirilmedi."
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "Diskleri RAID grubuna göre veya tek tek seçin"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "RAID grupları"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "Tekil diskler"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "Yenile"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "Üst veri doğrulandı"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "Üst veri doğrulanmadı"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "Etkin değil veya doğrulanmadı"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "Doğrulanmış veri RAID grubu bulunamadı. Bazı RAID üst verileri doğrulanmamış olabilir."
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "RAID grubu seçin"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "İnceleme başarısız"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "Mevcut düzen veya imzalar"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "Görünür düzen veya imza yok"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "Veri RAID bulundu; havuz doğrulanmadı"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "Veri havuzu doğrulanmadı"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "Olası sistem veya takas RAID; doğrulanmadı"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "Diskleri seçin. Mevcut imzalar tüm verileri göstermeyebilir."
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "Başlatma engellendi; hiçbir disk değiştirilmedi."
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "Disk bir havuza aitse önce DSM içinde havuzu ve birimleri kaldırın. Alpine içinde RAID veya LVM durdurmak havuzu kaldırmaz."
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "Yalnızca birimi kaldırmak havuzu yapılandırılmış bırakabilir. Havuzu kaldırmadan diskleri başlatmak DSM depolama uyarılarına yol açabilir."
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "RAID üst verisi algılandı. Bu disklerin tümünü başlatmak sistem, takas ve diğer dizileri etkileyebilir:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "Geri alınamaz: bu disklerin tümü başlatılsın mı? Tüm bölümler ve veriler kaybolabilir. Bu güvenli silme değildir."
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "Başlatma tamamlandı. Tanınmayan artık üst veriler kalabilir."
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "Başlatma durduruldu veya kısmen başarısız oldu. Aygıt başına çıktıyı kontrol edin; tüm disklerin işlendiğini varsaymayın."
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "DSM içinde havuzu ve birimleri kaldırma (yönergeler)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "Arızalı diskleri zorla başlat (kurtarma)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "Havuz doğrulanmadı"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "Olası sistem veya takas RAID"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "Havuz doğrulanmadı; RAID grubu üyeleri:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "Gruptaki tüm diskleri başlat"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "Gruptan tek tek disk seç"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "Bazı RAID üyeleri veya üst verileri eksik ya da doğrulanmadı. Havuzun tamamı ve etkilenen diğer diskler belirlenemiyor. Yalnızca seçilen diskler başlatılır; DSM havuzu hâlâ eksik veya çökmüş olarak bildirebilir. Devam edilsin mi?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "Seçilen diskler"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "Algılanan diğer üyeler"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "Eksik RAID üyeleri"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "Yinelenen RAID üyeleri"

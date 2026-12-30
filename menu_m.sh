@@ -3281,7 +3281,7 @@ function synopart() {
   eval "MSG09=\"\${MSG${tz}09}\""
   eval "MSG19=\"\${MSG${tz}19}\""
   eval "MSG64=\"\${MSG${tz}64}\""
-  eval "MSG12=\"\${MSG${tz}12}\""  
+  MSG12="$(gettext 'tcrp' 'Remove Storage Pool and Volumes in DSM (instructions)')"
   eval "MSG65=\"\${MSG${tz}65}\""
   eval "MSG66=\"\${MSG${tz}66}\""
   eval "MSG68=\"\${MSG${tz}68}\""
@@ -3306,6 +3306,7 @@ function synopart() {
     fi
     eval "echo \"i \\\"${MSG69}\\\"\""                  >> "${TMP_PATH}/menuc"
     eval "echo \"j \\\"${MSG68}\\\"\""                  >> "${TMP_PATH}/menuc"
+    printf 'k "%s"\n' "$(gettext 'tcrp' 'Force Initialize Failed Disks (recovery)')" >> "${TMP_PATH}/menuc"
     if [ "$FRKRNL" = "NO" ] && [ "${platform}" != "epyc7002(DT)" ] && \
        [ "${platform}" != "epyc7003ntb(DT)" ] && [ "${platform}" != "epyc7003(DT)" ] && \
        [ "${platform}" != "icelaked(DT)" ]; then
@@ -3321,7 +3322,8 @@ function synopart() {
     b) addNewDSMUser; default_resp="b" ;;
     c) CleanSystemPart clean; default_resp="c" ;;
     d) fixBootEntry; default_resp="d" ;;
-    e) formatDisks; default_resp="e";;
+    e) diskPoolRemovalGuide; default_resp="e";;
+    k) diskInitializeMenu; default_resp="k";;
     f) mountvol; default_resp="f";;
     g) 
        if ! grep -qF "$entry_title" "$cfg_file"; then
@@ -4013,81 +4015,187 @@ function chk_diskcnt() {
 
 }
 
-function formatDisks() {
-  local RESTRICT_DISK=1  # 초기에는 디스크만 표시하도록 제한
-  
+function diskPoolRemovalGuide() {
+  dialog --title "$(gettext 'tcrp' 'Remove Storage Pool in DSM')" --msgbox "$(gettext 'tcrp' 'In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine.')" 0 0
+}
+
+function diskInitializeValidateJSON() {
+  local kind="$1" file="$2"
+  jq -s -e --arg kind "$kind" '
+    def str: type == "string";
+    def nullable_str: . == null or str;
+    def disk:
+      type == "object" and (.device | str and test("^/dev/[a-zA-Z0-9._-]+$")) and
+      (.size | type == "number" and . > 0 and floor == .) and
+      (.model | nullable_str) and (.serial | nullable_str) and
+      (.memberships | type == "array" and all(.[]; str)) and
+      (.unverified_raid | type == "array") and (.raid_details | type == "array") and
+      (.classification | type == "object" and (.initialization | str) and
+        (.data_raid | str) and (.system_or_swap_raid | str));
+    def group:
+      type == "object" and (.uuid | str and length > 0) and
+      (.name | nullable_str) and (.level | nullable_str) and
+      (.active_device | nullable_str) and (.vg_name | nullable_str) and
+      (.member_status | IN("complete", "incomplete", "duplicate", "unverified")) and
+      (.expected | . == null or type == "string" or type == "number") and
+      (.members | type == "array" and all(.[]; type == "object" and (.disk | str)));
+    length == 1 and (.[0] |
+      type == "object" and .version == 1 and
+      (.disks | type == "array" and all(.[]; disk)) and
+      (.raid_groups | type == "array" and all(.[]; group)) and
+      (if $kind == "inventory" then
+        (.views | type == "array" and all(.[]; type == "object" and
+          (.vg_name | nullable_str) and (.kind | str) and
+          (.raid_uuids | type == "array" and all(.[]; str)) and
+          (.disks | type == "array" and all(.[]; str))))
+       elif $kind == "plan" then
+        (.disks | length > 0) and .recovery == true and
+        (.scope | IN("individual", "group"))
+       else false end))
+  ' "$file" >/dev/null 2>&1
+}
+
+function diskInitializeMenu() {
+  local tool="${MSHELL_DISK_INITIALIZE_HELPER:-/home/tc/tools/disk-initialize-inventory.py}" loader_path temp_dir selection index count
+  local disk group title msg result idx name desc n paths_json plan_status group_mode group_details selection_scope
+  local t_missing t_duplicate t_verified t_unverified t_inactive
+  local -a options selected
+  title="$(gettext 'tcrp' 'Force Initialize Failed Disks')"
+  t_missing="$(gettext 'tcrp' 'Missing RAID members')"
+  t_duplicate="$(gettext 'tcrp' 'Duplicate RAID members')"
+  t_verified="$(gettext 'tcrp' 'Metadata verified')"
+  t_unverified="$(gettext 'tcrp' 'Metadata unverified')"
+  t_inactive="$(gettext 'tcrp' 'Inactive or unverified')"
+  dialog --title "$title" --defaultno --yesno "$(gettext 'tcrp' 'Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?')" 0 0 || return
+  if ! command -v python3 >/dev/null 2>&1 || [ ! -r "$tool" ]; then
+    dialog --title "$title" --msgbox "$(gettext 'tcrp' 'The disk inventory helper or Python 3 is unavailable. No disk was changed.')" 0 0
+    return 1
+  fi
+  loader_path="/dev/${loaderdisk_raw:-${loaderdisk}}"
+  if [ ! -b "$loader_path" ] && [ "${loader_path%p}" != "$loader_path" ]; then loader_path="${loader_path%p}"; fi
+  temp_dir="$(mktemp -d /tmp/mshell-disk-init.XXXXXX)" || return 1
+  chmod 700 "$temp_dir"
   while true; do
-    rm -f "${TMP_PATH}/opts"
-    local KNAME SIZE TYPE VENDOR MODEL SERIAL TRAN
-    
-    while read -r KNAME SIZE TYPE VENDOR MODEL SERIAL TRAN; do
-      [ "${KNAME}" = "N/A" ] || [ "${SIZE:0:1}" = "0" ] && continue
-      [ "${KNAME:0:7}" = "/dev/md" ] && continue
-      [ "${KNAME:0:9}" = "/dev/loop" ] && continue
-      [ "${KNAME:0:9}" = "/dev/zram" ] && continue
-      [[ "${KNAME}" == "/dev/${loaderdisk}"* ]] && continue
-      
-      # RESTRICT_DISK가 1이면 디스크만 표시, 0이면 모든 장치 표시
-      if [ ${RESTRICT_DISK} -eq 1 ] && [ "${TYPE}" != "disk" ]; then
-        continue
-      fi
-      
-      printf "\"%s\" \"%-6s %-4s %s %s %s %s %s\" \"off\"\n" "${KNAME}" "${SIZE}" "${TYPE}" "${SERIAL}" "${TRAN}" "${VENDOR}" "${MODEL}" >>"${TMP_PATH}/opts"
-    done <<<"$(lsblk -Jpno KNAME,SIZE,TYPE,VENDOR,MODEL,SERIAL,TRAN 2>/dev/null | sed 's|null|"N/A"|g' | jq -r '.blockdevices[] | "\(.kname) \(.size) \(.type) \(.vendor) \(.model) \(.serial) \(.tran)"' 2>/dev/null | sort)"
-    
-    # 제한 해제 옵션 추가
-    if [ ${RESTRICT_DISK} -eq 1 ]; then
-      echo "\"Release-disk-restriction\" \"Show all disks and partitions\" \"off\"" >> "${TMP_PATH}/opts"
-    fi
-    
-    if [ ! -f "${TMP_PATH}/opts" ]; then
-      dialog --title "Format Disks" --msgbox "No disk found!" 0 0
-      return
-    fi
-    
-    # 제한 상태에 따른 제목 변경
-    if [ ${RESTRICT_DISK} -eq 1 ]; then
-      TITLE="Select Disks (To release, select Release-disk-restriction and click OK)"
-    else
-      TITLE="Select Disks/Partitions"
-    fi
-    
-    dialog --title "Format Disks" \
-      --checklist "${TITLE}" 0 0 $(dlgmenuheight $(wc -l < "${TMP_PATH}/opts")) --file "${TMP_PATH}/opts" \
-      2>"${TMP_PATH}/format_resp"
-    
-    [ $? -ne 0 ] && return
-    resp="$(cat "${TMP_PATH}/format_resp" 2>/dev/null)"
-    [ -z "${resp}" ] && return
-    
-    # 제한 해제 옵션이 선택되었는지 확인
-    if echo "${resp}" | grep -q "Release-disk-restriction"; then
-      RESTRICT_DISK=0
-      # Release-disk-restriction을 응답에서 제거
-      resp=$(echo "${resp}" | sed 's/Release-disk-restriction//g' | sed 's/  / /g' | sed 's/^ *//g' | sed 's/ *$//g')
-      # 아무것도 선택되지 않았으면 다시 메뉴로
-      [ -z "${resp}" ] && continue
-    fi
-    
-    # 실제 장치가 선택되었으면 포맷 진행
-    if [ -n "${resp}" ]; then
+    if ! sudo -n python3 "$tool" >"$temp_dir/inventory.json" 2>"$temp_dir/error"; then
+      dialog --title "$title" --msgbox "$(gettext 'tcrp' 'Disk inspection failed. No disk was changed.')\n$(cat "$temp_dir/error")" 0 0
       break
     fi
-  done
-  
-  # 포맷 확인 및 실행
-  dialog --title "Format Disks" --yesno "Warning:\nThis operation is irreversible. Please backup important data. Do you want to continue?" 0 0
-  [ $? -ne 0 ] && return
-  
-  for I in ${resp}; do
-    if [ "${I:0:8}" = "/dev/mmc" ]; then
-      sudo mkfs.ext4 -F -T largefile4 -E nodiscard "${I}"
-    else
-      sudo mkfs.ext4 -F -T largefile4 "${I}"
+    if ! diskInitializeValidateJSON inventory "$temp_dir/inventory.json"; then
+      dialog --title "$title" --msgbox "$(gettext 'tcrp' 'Disk inspection failed. No disk was changed.')" 0 0
+      break
     fi
-  done 2>&1 | dialog --title "Format Disks" --progressbox "Formatting ..." 20 100
-  dialog --title "Format Disks" --msgbox "Formatting is complete." 0 0
-  return
+    dialog --title "$title" --menu "$(gettext 'tcrp' 'Select disks by RAID group or individually')" 0 0 4 \
+      a "$(gettext 'tcrp' 'RAID groups')" b "$(gettext 'tcrp' 'Individual disks')" \
+      c "$(gettext 'tcrp' 'Refresh')" x "$(gettext 'tcrp' 'Back')" 2>"$temp_dir/choice"
+    [ $? -eq 0 ] || break
+    selection="$(cat "$temp_dir/choice")"
+    selected=()
+    selection_scope="individual"
+    case "$selection" in
+      c) continue ;;
+      x) break ;;
+      a)
+        count="$(jq '.views | length' "$temp_dir/inventory.json")"
+        options=()
+        for ((idx=0; idx<count; idx++)); do
+          name="$(jq -r --argjson i "$idx" --arg pool_unknown "$(gettext 'tcrp' 'Pool unverified')" --arg system "$(gettext 'tcrp' 'Possible system or swap RAID')" --arg missing "$t_missing" --arg duplicate "$t_duplicate" --arg verified "$t_verified" --arg unverified "$t_unverified" 'def status: if .member_status == "complete" then $verified elif .member_status == "incomplete" then $missing elif .member_status == "duplicate" then $duplicate else $unverified end; . as $root | .views[$i] | (if .kind == "system_candidate" then $system else $pool_unknown end) + " / VG " + (.vg_name // "?") + " / RAID: " + ([.raid_uuids[] as $u | $root.raid_groups[] | select(.uuid == $u) | (.name // .uuid) + " [" + status + "]"] | join(", "))' "$temp_dir/inventory.json")"
+          options+=("$idx" "$name")
+        done
+        if [ "$count" -eq 0 ]; then
+          dialog --title "$title" --msgbox "$(gettext 'tcrp' 'No verified data RAID group was found. Some RAID metadata may be unverified.')" 0 0
+          continue
+        fi
+        dialog --title "$title" --menu "$(gettext 'tcrp' 'Select a RAID group')" 0 0 0 "${options[@]}" 2>"$temp_dir/choice"
+        [ $? -eq 0 ] || continue
+        index="$(cat "$temp_dir/choice")"
+        [[ "$index" =~ ^[0-9]+$ ]] || continue
+        group_details="$(jq -r --argjson i "$index" --arg missing "$t_missing" --arg duplicate "$t_duplicate" --arg verified "$t_verified" --arg unverified "$t_unverified" --arg inactive "$t_inactive" 'def status: if .member_status == "complete" then $verified elif .member_status == "incomplete" then $missing elif .member_status == "duplicate" then $duplicate else $unverified end; . as $root | .views[$i] | "VG: " + (.vg_name // "?") + "\n" + ([.raid_uuids[] as $u | $root.raid_groups[] | select(.uuid == $u) | "RAID UUID: " + .uuid + " / " + (.level // "?") + " / " + (.active_device // $inactive) + " / " + status + " / " + ((.members | length | tostring) + "/" + (.expected // "?" | tostring))] | join("\n")) + "\n" + ([.disks[] as $d | $root.disks[] | select(.device == $d) | .device + " / " + ((.size / 1073741824 | floor | tostring) + " GiB") + " / " + (.model // "?") + " / " + (.serial // "?")] | join("\n"))' "$temp_dir/inventory.json")"
+        printf '%s\n' "$(gettext 'tcrp' 'Pool unverified; RAID group members:')" "$group_details" >"$temp_dir/group-details"
+        dialog --title "$title" --textbox "$temp_dir/group-details" 0 0 || continue
+        dialog --title "$title" --menu "$(gettext 'tcrp' 'Select a RAID group')" 0 0 3 \
+          a "$(gettext 'tcrp' 'Initialize all group disks')" \
+          b "$(gettext 'tcrp' 'Select individual group disks')" \
+          x "$(gettext 'tcrp' 'Back')" 2>"$temp_dir/choice"
+        [ $? -eq 0 ] || continue
+        group_mode="$(cat "$temp_dir/choice")"
+        case "$group_mode" in
+          a) selection_scope="group"; while IFS= read -r disk; do [ -n "$disk" ] && selected+=("$disk"); done < <(jq -r --argjson i "$index" '.views[$i].disks[]' "$temp_dir/inventory.json") ;;
+          b)
+            options=()
+            while IFS= read -r disk; do
+              [ -n "$disk" ] || continue
+              [ "$disk" = "$loader_path" ] && continue
+              desc="$(jq -r --arg disk "$disk" '.disks[] | select(.device == $disk) | ((.size / 1073741824 | floor | tostring) + " GiB / " + (.model // "?") + " / " + (.serial // "?"))' "$temp_dir/inventory.json")"
+              options+=("$disk" "$desc" off)
+            done < <(jq -r --argjson i "$index" '.views[$i].disks[]' "$temp_dir/inventory.json")
+            [ "${#options[@]}" -gt 0 ] || continue
+            dialog --title "$title" --separate-output --checklist "$(gettext 'tcrp' 'Select individual group disks')" 0 0 0 "${options[@]}" 2>"$temp_dir/choice"
+            [ $? -eq 0 ] || continue
+            while IFS= read -r disk; do [ -n "$disk" ] && selected+=("$disk"); done <"$temp_dir/choice" ;;
+          *) continue ;;
+        esac
+        ;;
+      b)
+        count="$(jq '.disks | length' "$temp_dir/inventory.json")"
+        options=()
+        for ((idx=0; idx<count; idx++)); do
+          disk="$(jq -r --argjson i "$idx" '.disks[$i].device' "$temp_dir/inventory.json")"
+          [ "$disk" = "$loader_path" ] && continue
+          desc="$(jq -r --argjson i "$idx" '.disks[$i] | ((.size / 1073741824 | floor | tostring) + " GiB " + (.model // "?") + " / " + (.serial // "?"))' "$temp_dir/inventory.json")"
+          case "$(jq -r --argjson i "$idx" '.disks[$i].classification.initialization' "$temp_dir/inventory.json")" in
+            inspection_failed) desc="$desc / $(gettext 'tcrp' 'Inspection failed')" ;;
+            existing_layout_or_signatures) desc="$desc / $(gettext 'tcrp' 'Existing layout or signatures')" ;;
+            *) desc="$desc / $(gettext 'tcrp' 'No visible layout or signatures')" ;;
+          esac
+          case "$(jq -r --argjson i "$idx" '.disks[$i].classification.data_raid' "$temp_dir/inventory.json")" in
+            detected_pool_unverified) desc="$desc / $(gettext 'tcrp' 'Data RAID found; pool unverified')" ;;
+            *) desc="$desc / $(gettext 'tcrp' 'Data pool unverified')" ;;
+          esac
+          [ "$(jq -r --argjson i "$idx" '.disks[$i].classification.system_or_swap_raid' "$temp_dir/inventory.json")" != signature_unverified ] || desc="$desc / $(gettext 'tcrp' 'Possible system or swap RAID; unverified')"
+          desc="$desc / RAID: $(jq -r --argjson i "$idx" '[.disks[$i].raid_details[]? | (.name // .uuid)] | join(", ")' "$temp_dir/inventory.json")"
+          options+=("$idx" "$disk $desc" off)
+        done
+        [ "${#options[@]}" -gt 0 ] || continue
+        dialog --title "$title" --separate-output --checklist "$(gettext 'tcrp' 'Select disks. Existing signatures may not reveal all data.')" 0 0 0 "${options[@]}" 2>"$temp_dir/choice"
+        [ $? -eq 0 ] || continue
+        while IFS= read -r index; do
+          [[ "$index" =~ ^[0-9]+$ ]] || continue
+          disk="$(jq -r --argjson i "$index" '.disks[$i].device // empty' "$temp_dir/inventory.json")"
+          [ -n "$disk" ] && selected+=("$disk")
+        done <"$temp_dir/choice"
+        ;;
+      *) continue ;;
+    esac
+    [ "${#selected[@]}" -gt 0 ] || continue
+    msg="$(printf '%s\n' "${selected[@]}")"
+    if ! sudo -n python3 "$tool" recovery-plan "$loader_path" "--$selection_scope" "${selected[@]}" >"$temp_dir/plan.json" 2>"$temp_dir/error"; then
+      dialog --title "$title" --msgbox "$(gettext 'tcrp' 'Initialization is blocked; no disk was changed.')\n$(gettext 'tcrp' 'If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool.')\n$(gettext 'tcrp' 'Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM.')\n$(cat "$temp_dir/error")" 0 0
+      continue
+    fi
+    if ! diskInitializeValidateJSON plan "$temp_dir/plan.json"; then
+      dialog --title "$title" --msgbox "$(gettext 'tcrp' 'Initialization is blocked; no disk was changed.')" 0 0
+      continue
+    fi
+    desc="$(jq -r --arg selected "$(gettext 'tcrp' 'Selected disks')" --arg remaining "$(gettext 'tcrp' 'Other detected members')" --arg missing "$t_missing" --arg duplicate "$t_duplicate" --arg verified "$t_verified" --arg unverified "$t_unverified" --arg inactive "$t_inactive" 'def status: if .member_status == "complete" then $verified elif .member_status == "incomplete" then $missing elif .member_status == "duplicate" then $duplicate else $unverified end; . as $plan | .raid_groups[] | (.name // .uuid) + " / UUID: " + .uuid + " / " + (.level // "?") + " / " + (.active_device // $inactive) + " / VG " + (.vg_name // "?") + " / " + status + " / " + ((.members | length | tostring) + "/" + (.expected // "?" | tostring)) + "\n  " + $selected + ": " + ([.members[].disk] | unique | map(select(. as $d | [$plan.disks[].device] | index($d))) | join(", ")) + "\n  " + $remaining + ": " + ([.members[].disk] | unique | map(select(. as $d | [$plan.disks[].device] | index($d) | not)) | join(", "))' "$temp_dir/plan.json")"
+    msg="$(jq -r '.disks[] | .device + " / " + ((.size / 1073741824 | floor | tostring) + " GiB") + " / " + (.model // "?") + " / " + (.serial // "?")' "$temp_dir/plan.json")"
+    if jq -e 'any(.disks[]; (.unverified_raid | length) > 0) or any(.raid_groups[]; (.member_status // "unverified") != "complete")' "$temp_dir/plan.json" >/dev/null; then
+      dialog --title "$title" --cr-wrap --defaultno --yesno "$(gettext 'tcrp' 'Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?')\n$desc" 0 0 || continue
+    fi
+    if jq -e 'any(.disks[]; (.memberships | length) > 0 or (.unverified_raid | length) > 0)' "$temp_dir/plan.json" >/dev/null; then
+      dialog --title "$title" --cr-wrap --defaultno --yesno "$(gettext 'tcrp' 'RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:')\n$desc" 0 0 || continue
+    fi
+    dialog --title "$title" --defaultno --yesno "$(gettext 'tcrp' 'Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure.')\n$msg" 0 0 || continue
+    sudo -n python3 "$tool" recovery-apply "$loader_path" "$temp_dir/plan.json" >"$temp_dir/result" 2>&1
+    plan_status=$?
+    if [ "$plan_status" -eq 0 ]; then
+      result="$(gettext 'tcrp' 'Initialization completed. Unrecognized residual metadata may remain.')"
+    else
+      result="$(gettext 'tcrp' 'Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed.')"
+    fi
+    dialog --title "$title" --msgbox "$result\n$(cat "$temp_dir/result")" 0 0
+  done
+  rm -f "$temp_dir/inventory.json" "$temp_dir/error" "$temp_dir/choice" "$temp_dir/plan.json" "$temp_dir/result" "$temp_dir/group-details"
+  rmdir "$temp_dir" 2>/dev/null || true
 }
 
 function chk_shr_ex()

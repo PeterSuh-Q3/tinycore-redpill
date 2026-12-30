@@ -1129,3 +1129,167 @@ msgstr "Újra"
 
 msgid "Exit"
 msgstr "Kilépés"
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool in DSM"
+msgstr "Tárolókészlet eltávolítása a DSM-ben"
+
+#: disk-initialization-menu
+msgid "In DSM Storage Manager, select the storage pool, open its menu, and choose Remove. The pool, its volumes and their data will be deleted. Check dependencies and back up data first. Removing only a volume may leave its storage pool configured. This menu does not remove a pool from Alpine."
+msgstr "A DSM Tároláskezelőben válassza ki a készletet, nyissa meg a menüjét, és válassza az Eltávolítás lehetőséget. A készlet, kötetei és adatai törlődnek. Ellenőrizze a függőségeket és készítsen mentést. Csak a kötet eltávolítása után a készlet megmaradhat. Ez a menü Alpine alatt nem távolít el készletet."
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks"
+msgstr "Hibás lemezek kényszerített inicializálása"
+
+#: disk-initialization-menu
+msgid "Recovery only: this erases disk signatures but does not perform DSM pool removal. DSM may report a missing or crashed pool afterwards. Other arrays and all data on selected disks may be affected. Mounted devices, active RAID/LVM, the loader disk and uncertain targets remain blocked. Continue?"
+msgstr "Csak helyreállításhoz: törli a lemezaláírásokat, de nem távolítja el a DSM-készletet. A DSM később hiányzó vagy összeomlott készletet jelezhet. Más tömbök és a kijelölt lemezek minden adata érintett lehet. A csatolt eszközök, aktív RAID/LVM, a betöltőlemezek és a bizonytalan célok továbbra is tiltva maradnak. Folytatja?"
+
+#: disk-initialization-menu
+msgid "The disk inventory helper or Python 3 is unavailable. No disk was changed."
+msgstr "A lemezvizsgáló segéd vagy a Python 3 nem érhető el. Egyetlen lemez sem változott."
+
+#: disk-initialization-menu
+msgid "Disk inspection failed. No disk was changed."
+msgstr "A lemezvizsgálat sikertelen. Egyetlen lemez sem változott."
+
+#: disk-initialization-menu
+msgid "Select disks by RAID group or individually"
+msgstr "Lemezek kiválasztása RAID-csoport szerint vagy egyenként"
+
+#: disk-initialization-menu
+msgid "RAID groups"
+msgstr "RAID-csoportok"
+
+#: disk-initialization-menu
+msgid "Individual disks"
+msgstr "Egyedi lemezek"
+
+#: disk-initialization-menu
+msgid "Refresh"
+msgstr "Frissítés"
+
+#: disk-initialization-menu
+msgid "Metadata verified"
+msgstr "Metaadat ellenőrizve"
+
+#: disk-initialization-menu
+msgid "Metadata unverified"
+msgstr "Metaadat nincs ellenőrizve"
+
+#: disk-initialization-menu
+msgid "Inactive or unverified"
+msgstr "Inaktív vagy nem ellenőrzött"
+
+#: disk-initialization-menu
+msgid "No verified data RAID group was found. Some RAID metadata may be unverified."
+msgstr "Nem található ellenőrzött adat-RAID-csoport. Egyes RAID-metaadatok ellenőrizetlenek lehetnek."
+
+#: disk-initialization-menu
+msgid "Select a RAID group"
+msgstr "Válasszon RAID-csoportot"
+
+#: disk-initialization-menu
+msgid "Inspection failed"
+msgstr "Vizsgálat sikertelen"
+
+#: disk-initialization-menu
+msgid "Existing layout or signatures"
+msgstr "Létező elrendezés vagy aláírások"
+
+#: disk-initialization-menu
+msgid "No visible layout or signatures"
+msgstr "Nincs látható elrendezés vagy aláírás"
+
+#: disk-initialization-menu
+msgid "Data RAID found; pool unverified"
+msgstr "Adat-RAID található; készlet nem ellenőrzött"
+
+#: disk-initialization-menu
+msgid "Data pool unverified"
+msgstr "Adatkészlet nem ellenőrzött"
+
+#: disk-initialization-menu
+msgid "Possible system or swap RAID; unverified"
+msgstr "Lehetséges rendszer- vagy swap-RAID; nem ellenőrzött"
+
+#: disk-initialization-menu
+msgid "Select disks. Existing signatures may not reveal all data."
+msgstr "Válasszon lemezeket. A meglévő aláírások nem feltétlenül mutatnak minden adatot."
+
+#: disk-initialization-menu
+msgid "Initialization is blocked; no disk was changed."
+msgstr "Inicializálás blokkolva; egyetlen lemez sem változott."
+
+#: disk-initialization-menu
+msgid "If the disk belongs to a storage pool, remove the pool and volumes in DSM first. Stopping RAID or LVM in Alpine does not remove the pool."
+msgstr "Ha a lemez készlethez tartozik, először a DSM-ben távolítsa el a készletet és a köteteket. A RAID vagy LVM leállítása Alpine alatt nem távolítja el a készletet."
+
+#: disk-initialization-menu
+msgid "Removing only the volume may leave the storage pool configured. Initializing its disks without removing the pool may cause storage warnings in DSM."
+msgstr "Csak a kötet eltávolításakor a készlet megmaradhat. Lemezeinek inicializálása a készlet eltávolítása nélkül DSM-tárolási figyelmeztetést okozhat."
+
+#: disk-initialization-menu
+msgid "RAID metadata was detected. Initializing these whole disks may affect system, swap and other arrays:"
+msgstr "RAID-metaadat észlelve. A teljes lemezek inicializálása érintheti a rendszer-, swap- és más tömböket:"
+
+#: disk-initialization-menu
+msgid "Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure."
+msgstr "Visszavonhatatlan: inicializálja ezeket a teljes lemezeket? Minden partíció és adat elveszhet. Ez nem biztonságos adattörlés."
+
+#: disk-initialization-menu
+msgid "Initialization completed. Unrecognized residual metadata may remain."
+msgstr "Inicializálás kész. Ismeretlen maradvány-metaadatok maradhatnak."
+
+#: disk-initialization-menu
+msgid "Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed."
+msgstr "Az inicializálás leállt vagy részben sikertelen. Ellenőrizze az eszközönkénti kimenetet; nem biztos, hogy minden lemez feldolgozása megtörtént."
+
+#: disk-initialization-menu
+msgid "Remove Storage Pool and Volumes in DSM (instructions)"
+msgstr "Készlet és kötetek eltávolítása DSM-ben (útmutató)"
+
+#: disk-initialization-menu
+msgid "Force Initialize Failed Disks (recovery)"
+msgstr "Hibás lemezek kényszerített inicializálása (helyreállítás)"
+
+#: disk-initialization-group
+msgid "Pool unverified"
+msgstr "Készlet nem ellenőrzött"
+
+#: disk-initialization-group
+msgid "Possible system or swap RAID"
+msgstr "Lehetséges rendszer- vagy swap-RAID"
+
+#: disk-initialization-group
+msgid "Pool unverified; RAID group members:"
+msgstr "Készlet nem ellenőrzött; RAID-csoport tagjai:"
+
+#: disk-initialization-group
+msgid "Initialize all group disks"
+msgstr "A csoport összes lemezének inicializálása"
+
+#: disk-initialization-group
+msgid "Select individual group disks"
+msgstr "Egyedi lemezek kiválasztása a csoportból"
+
+#: disk-initialization-group
+msgid "Some RAID members or metadata are missing or unverified. The full pool and other affected disks cannot be determined. Only selected disks will be initialized; DSM may still report a missing or crashed pool. Continue?"
+msgstr "Egyes RAID-tagok vagy metaadatok hiányoznak vagy nem ellenőrzöttek. A teljes készlet és más érintett lemezek nem határozhatók meg. Csak a kijelölt lemezek inicializálódnak; a DSM továbbra is hiányzó vagy hibás készletet jelezhet. Folytatja?"
+
+#: disk-initialization-group
+msgid "Selected disks"
+msgstr "Kijelölt lemezek"
+
+#: disk-initialization-group
+msgid "Other detected members"
+msgstr "Egyéb észlelt tagok"
+
+#: disk-initialization-group
+msgid "Missing RAID members"
+msgstr "Hiányzó RAID-tagok"
+
+#: disk-initialization-group
+msgid "Duplicate RAID members"
+msgstr "Ismétlődő RAID-tagok"
