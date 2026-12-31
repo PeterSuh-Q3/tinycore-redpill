@@ -1329,3 +1329,11 @@ msgstr "Пул хранения (неизвестен)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "Неиспользуемый пул"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "Проверка DSM Btrfs только для чтения"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "Выберите том"

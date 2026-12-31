@@ -1329,3 +1329,11 @@ msgstr "ストレージプール (不明)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "未使用プール"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "DSM Btrfs 読み取り専用検査"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "ボリュームを選択"

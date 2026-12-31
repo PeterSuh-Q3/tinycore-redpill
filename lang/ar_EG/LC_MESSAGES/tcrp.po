@@ -1329,3 +1329,11 @@ msgstr "مجموعة التخزين (غير معروفة)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "مجموعة غير مستخدمة"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "فحص DSM Btrfs للقراءة فقط"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "اختر وحدة تخزين"

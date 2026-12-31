@@ -1329,3 +1329,11 @@ msgstr "儲存集區（未知）"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "未使用集區"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "DSM Btrfs 唯讀檢查"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "選取磁碟區"

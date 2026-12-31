@@ -1329,3 +1329,11 @@ msgstr "የማከማቻ ስብስብ (ያልታወቀ)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "ጥቅም ላይ ያልዋለ ስብስብ"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "DSM Btrfs የንባብ ብቻ ምርመራ"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "ቮልዩም ይምረጡ"

@@ -1329,3 +1329,11 @@ msgstr "Depolama havuzu (bilinmiyor)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "Kullanılmayan havuz"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "DSM Btrfs salt okunur kontrol"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "Birim seç"

@@ -3305,6 +3305,7 @@ function synopart() {
     eval "echo \"i \\\"${MSG69}\\\"\""                  >> "${TMP_PATH}/menuc"
     eval "echo \"j \\\"${MSG68}\\\"\""                  >> "${TMP_PATH}/menuc"
     printf 'k "%s"\n' "$(gettext 'tcrp' 'Initialize Disks (excluding loader)')" >> "${TMP_PATH}/menuc"
+    printf 'n "%s"\n' "$(gettext 'tcrp' 'DSM Btrfs read-only check')" >> "${TMP_PATH}/menuc"
     if [ "$FRKRNL" = "NO" ] && [ "${platform}" != "epyc7002(DT)" ] && \
        [ "${platform}" != "epyc7003ntb(DT)" ] && [ "${platform}" != "epyc7003(DT)" ] && \
        [ "${platform}" != "icelaked(DT)" ]; then
@@ -3321,6 +3322,7 @@ function synopart() {
     c) CleanSystemPart clean; default_resp="c" ;;
     d) fixBootEntry; default_resp="d" ;;
     k) diskInitializeMenu; default_resp="k";;
+    n) dsmBtrfsCheckMenu; default_resp="n";;
     f) mountvol; default_resp="f";;
     g) 
        if ! grep -qF "$entry_title" "$cfg_file"; then
@@ -4010,6 +4012,59 @@ function chk_diskcnt() {
 
   echo "Disk count: $DISKCNT"
 
+}
+
+function dsmBtrfsCheckMenu() {
+  local helper="${MSHELL_BTRFS_HELPER:-/home/tc/tools/dsm-btrfs-readonly.py}"
+  local cache="${MSHELL_BTRFS_CACHE:-/mnt/${tcrppart}/auxfiles}" tmp root="" candidate vol loop="" result rc=1
+  local -a options=()
+  [ -r "$helper" ] && command -v python3 >/dev/null && [ -d "$cache" ] || {
+    dialog --msgbox "$(gettext 'tcrp' 'The disk inventory helper or Python 3 is unavailable. No disk was changed.')" 0 0
+    return 1
+  }
+  tmp="$(mktemp -d /tmp/mshell-btrfs-check.XXXXXX)" || return 1
+  mkdir "$tmp/dsm" || { rmdir "$tmp"; return 1; }
+  # Existing detection is read-only; never assemble, repair or write md0.
+  while IFS= read -r candidate; do
+    [ -b "$candidate" ] || continue
+    if sudo -n mount -t ext4 -o ro,noload "$candidate" "$tmp/dsm" 2>/dev/null; then
+      if [ -f "$tmp/dsm/etc.defaults/VERSION" ] && [ -f "$tmp/dsm/etc.defaults/synoinfo.conf" ]; then
+        root="$candidate"
+        break
+      fi
+      sudo -n umount "$tmp/dsm" || break
+    fi
+  done < <(findDSMRoot | tr ' ' '\n')
+  if [ -n "$root" ]; then
+    while IFS= read -r vol; do
+      [ -b "$vol" ] || continue
+      [ "$(sudo -n blkid -p -s TYPE -o value "$vol" 2>/dev/null)" = btrfs ] || continue
+      sudo -n findmnt -rn -S "$vol" >/dev/null 2>&1 && continue
+      options+=("$vol" "$(sudo -n lsblk -dn -o SIZE "$vol" 2>/dev/null)")
+    done < <(sudo -n lvs --noheadings -o lv_path 2>/dev/null | awk '{print $1}')
+    if [ "${#options[@]}" -gt 0 ] && dialog --title "$(gettext 'tcrp' 'DSM Btrfs read-only check')" \
+      --menu "$(gettext 'tcrp' 'Select a volume')" 0 0 "$(dlgmenuheight "$((${#options[@]}/2))")" "${options[@]}" 2>"$tmp/choice"; then
+      vol="$(cat "$tmp/choice")"
+      if [[ " ${options[*]} " == *" $vol "* ]] && ! sudo -n findmnt -rn -S "$vol" >/dev/null 2>&1; then
+        loop="$(sudo -n losetup --find --show --read-only "$vol")" || loop=""
+        if [ -n "$loop" ]; then
+          sudo -n python3 "$helper" --installed-root "$tmp/dsm" --cache-dir "$cache" --device "$loop" >"$tmp/result" 2>&1
+          rc=$?
+          sudo -n losetup -d "$loop" || rc=1
+          loop=""
+          dialog --title "$(gettext 'tcrp' 'DSM Btrfs read-only check')" --textbox "$tmp/result" 0 0
+        fi
+      fi
+    fi
+    sudo -n umount "$tmp/dsm" || rc=1
+  fi
+  if [ "$rc" -ne 0 ]; then
+    dialog --msgbox "$(gettext 'tcrp' 'Disk inspection failed. No disk was changed.')" 0 0
+  fi
+  [ -z "$loop" ] || sudo -n losetup -d "$loop"
+  rm -f "$tmp/choice" "$tmp/result"
+  rmdir "$tmp/dsm" "$tmp" 2>/dev/null || true
+  return "$rc"
 }
 
 function diskInitializeValidateJSON() {

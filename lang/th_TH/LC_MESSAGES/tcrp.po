@@ -1329,3 +1329,11 @@ msgstr "พูลจัดเก็บ (ไม่ทราบ)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "พูลที่ไม่ได้ใช้"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "ตรวจสอบ DSM Btrfs แบบอ่านอย่างเดียว"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "เลือกโวลุ่ม"

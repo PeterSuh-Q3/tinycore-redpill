@@ -1329,3 +1329,11 @@ msgstr "स्टोरेज पूल (अज्ञात)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "अप्रयुक्त पूल"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "DSM Btrfs केवल पढ़ने की जाँच"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "वॉल्यूम चुनें"

@@ -1329,3 +1329,11 @@ msgstr "Pool penyimpanan (tidak diketahui)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "Pool tidak digunakan"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "Pemeriksaan DSM Btrfs hanya baca"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "Pilih volume"

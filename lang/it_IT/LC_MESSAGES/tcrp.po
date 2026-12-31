@@ -1329,3 +1329,11 @@ msgstr "Pool di archiviazione (sconosciuto)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "Pool inutilizzato"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "Controllo DSM Btrfs in sola lettura"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "Seleziona un volume"

@@ -1332,3 +1332,11 @@ msgstr "스토리지 풀 (알 수 없음)"
 #: disk-initialization-group
 msgid "Unused Pool"
 msgstr "미할당 풀"
+
+#: disk-initialization-group
+msgid "DSM Btrfs read-only check"
+msgstr "DSM Btrfs 읽기 전용 검사"
+
+#: disk-initialization-group
+msgid "Select a volume"
+msgstr "볼륨 선택"
