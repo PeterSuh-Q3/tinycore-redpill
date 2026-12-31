@@ -1338,6 +1338,38 @@ msgstr "DSM Btrfs केवल पढ़ने की जाँच"
 msgid "Select a volume"
 msgstr "वॉल्यूम चुनें"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "सत्यापित Mini PAT कैश खोजा जा रहा है..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] DSM PAT डाउनलोड और सत्यापित किया जा रहा है..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] DSM फ़ाइलें निकाली जा रही हैं और Btrfs उपकरण तैयार हो रहे हैं..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Mini PAT कैश सत्यापित और सहेजा जा रहा है..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Btrfs वॉल्यूम की केवल-पढ़ने वाली जाँच हो रही है..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "कार्य जारी है। बीते सेकंड:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "चयनित सत्यापित कैश:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "DSM PAT डाउनलोड और केवल-पढ़ने वाली जाँच में कई मिनट लग सकते हैं।"
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "चुनी गई डिस्क Btrfs वॉल्यूम का हिस्सा है। प्रारंभ करने से पहले केवल पढ़ने की जाँच करें?"

@@ -1338,6 +1338,38 @@ msgstr "DSM Btrfs schreibgeschützt prüfen"
 msgid "Select a volume"
 msgstr "Volume auswählen"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "Geprüften Mini-PAT-Cache suchen..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] DSM-PAT herunterladen und prüfen..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] DSM-Dateien entpacken und Btrfs-Werkzeuge vorbereiten..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Mini-PAT-Cache prüfen und speichern..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Btrfs-Volume schreibgeschützt prüfen..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "Verarbeitung läuft. Vergangene Sekunden:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "Gewählter geprüfter Cache:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "DSM-PAT-Download und schreibgeschützte Prüfung können mehrere Minuten dauern."
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "Ein ausgewählter Datenträger gehört zu einem Btrfs-Volume. Vor der Initialisierung schreibgeschützt prüfen?"

@@ -1338,6 +1338,38 @@ msgstr "DSM Btrfs የንባብ ብቻ ምርመራ"
 msgid "Select a volume"
 msgstr "ቮልዩም ይምረጡ"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "የተረጋገጠ Mini PAT መሸጎጫ በመፈለግ ላይ..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] DSM PAT በማውረድና በማረጋገጥ ላይ..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] የ DSM ፋይሎችን በማውጣት እና የ Btrfs መሣሪያዎችን በማዘጋጀት ላይ..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] የ Mini PAT መሸጎጫን በማረጋገጥና በማስቀመጥ ላይ..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] የ Btrfs ቮልዩምን ለንባብ ብቻ በመመርመር ላይ..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "ሂደቱ ቀጥሏል። ያለፉ ሰከንዶች:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "የተመረጠው የተረጋገጠ መሸጎጫ:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "የ DSM PAT ማውረድ እና ለንባብ ብቻ ምርመራ ብዙ ደቂቃዎች ሊወስድ ይችላል።"
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "የተመረጠው ዲስክ የBtrfs ቮልዩም አባል ነው። ከማስጀመር በፊት የንባብ ብቻ ምርመራ ይደረግ?"

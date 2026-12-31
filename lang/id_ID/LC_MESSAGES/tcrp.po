@@ -1338,6 +1338,38 @@ msgstr "Pemeriksaan DSM Btrfs hanya baca"
 msgid "Select a volume"
 msgstr "Pilih volume"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "Mencari cache Mini PAT yang terverifikasi..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] Mengunduh dan memverifikasi PAT DSM..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] Mengekstrak berkas DSM dan menyiapkan alat Btrfs..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Memverifikasi dan menyimpan cache Mini PAT..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Memeriksa volume Btrfs secara hanya-baca..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "Masih bekerja. Detik berlalu:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "Cache terverifikasi yang dipilih:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "Pengunduhan PAT DSM dan pemeriksaan hanya-baca dapat memerlukan beberapa menit."
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "Disk yang dipilih termasuk volume Btrfs. Jalankan pemeriksaan hanya baca sebelum inisialisasi?"

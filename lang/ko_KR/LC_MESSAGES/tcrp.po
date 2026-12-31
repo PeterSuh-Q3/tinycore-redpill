@@ -1341,6 +1341,38 @@ msgstr "DSM Btrfs 읽기 전용 검사"
 msgid "Select a volume"
 msgstr "볼륨 선택"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "검증된 Mini PAT 캐시를 찾고 있습니다..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] DSM PAT을 다운로드하고 검증하고 있습니다..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] DSM 파일을 추출하고 Btrfs 도구를 준비하고 있습니다..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Mini PAT 캐시를 검증하고 저장하고 있습니다..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Btrfs 볼륨을 읽기 전용으로 검사하고 있습니다..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "처리 중입니다. 경과 시간(초):"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "선택된 검증 캐시:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "DSM PAT 다운로드와 읽기 전용 검사에는 몇 분이 걸릴 수 있습니다."
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "선택한 디스크가 Btrfs 볼륨에 속합니다. 초기화 전에 읽기 전용 검사를 실행하시겠습니까?"

@@ -1338,6 +1338,38 @@ msgstr "Verificação somente leitura do DSM Btrfs"
 msgid "Select a volume"
 msgstr "Selecionar um volume"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "Procurando cache Mini PAT verificado..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] Baixando e verificando o PAT do DSM..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] Extraindo arquivos do DSM e preparando ferramentas Btrfs..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Verificando e salvando o cache Mini PAT..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Verificando o volume Btrfs somente para leitura..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "Processando. Segundos decorridos:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "Cache verificado selecionado:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "O download do PAT do DSM e a verificação podem levar vários minutos."
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "Um disco selecionado pertence a um volume Btrfs. Executar uma verificação somente leitura antes da inicialização?"

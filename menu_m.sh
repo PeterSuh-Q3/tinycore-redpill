@@ -4015,6 +4015,7 @@ function chk_diskcnt() {
 function dsmBtrfsCheckMenu() {
   local helper="${MSHELL_BTRFS_HELPER:-/home/tc/tools/dsm-btrfs-readonly.py}"
   local cache="${MSHELL_BTRFS_CACHE:-/mnt/${tcrppart}/auxfiles}" tmp root="" candidate vol loop="" result rc=1
+  local -a progress_status
   local -a options=()
   [ -r "$helper" ] && command -v python3 >/dev/null && [ -d "$cache" ] || {
     dialog --msgbox "$(gettext 'tcrp' 'The disk inventory helper or Python 3 is unavailable. No disk was changed.')" 0 0
@@ -4046,8 +4047,20 @@ function dsmBtrfsCheckMenu() {
       if [[ " ${options[*]} " == *" $vol "* ]] && ! sudo -n findmnt -rn -S "$vol" >/dev/null 2>&1; then
         loop="$(sudo -n losetup --find --show --read-only "$vol")" || loop=""
         if [ -n "$loop" ]; then
-          sudo -n python3 "$helper" --installed-root "$tmp/dsm" --cache-dir "$cache" --device "$loop" >"$tmp/result" 2>&1
-          rc=$?
+          sudo -n env \
+            MSHELL_BTRFS_SEARCH="$(gettext 'tcrp' 'Searching for a verified Mini PAT cache...')" \
+            MSHELL_BTRFS_DOWNLOAD="$(gettext 'tcrp' '[1/4] Downloading and verifying the DSM PAT...')" \
+            MSHELL_BTRFS_EXTRACT="$(gettext 'tcrp' '[2/4] Extracting DSM files and preparing Btrfs tools...')" \
+            MSHELL_BTRFS_SAVE="$(gettext 'tcrp' '[3/4] Validating and saving the Mini PAT cache...')" \
+            MSHELL_BTRFS_CHECK="$(gettext 'tcrp' '[4/4] Checking the Btrfs volume read-only...')" \
+            MSHELL_BTRFS_ELAPSED="$(gettext 'tcrp' 'Still working. Elapsed seconds:')" \
+            MSHELL_BTRFS_SELECTED="$(gettext 'tcrp' 'Selected verified cache:')" \
+            python3 -u "$helper" --installed-root "$tmp/dsm" --cache-dir "$cache" --device "$loop" 2>&1 |
+            tee "$tmp/result" | dialog --title "$(gettext 'tcrp' 'DSM Btrfs read-only check')" \
+              --progressbox "$(gettext 'tcrp' 'DSM PAT download and read-only inspection may take several minutes.')" 20 78
+          progress_status=("${PIPESTATUS[@]}")
+          rc="${progress_status[0]}"
+          [ "${progress_status[1]}" -eq 0 ] && [ "${progress_status[2]}" -eq 0 ] || rc=1
           sudo -n losetup -d "$loop" || rc=1
           loop=""
           dialog --title "$(gettext 'tcrp' 'DSM Btrfs read-only check')" --textbox "$tmp/result" 0 0

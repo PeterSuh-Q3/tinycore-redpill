@@ -1338,6 +1338,38 @@ msgstr "DSM Btrfs salt okunur kontrol"
 msgid "Select a volume"
 msgstr "Birim seç"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "Doğrulanmış Mini PAT önbelleği aranıyor..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] DSM PAT indiriliyor ve doğrulanıyor..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] DSM dosyaları çıkarılıyor ve Btrfs araçları hazırlanıyor..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Mini PAT önbelleği doğrulanıp kaydediliyor..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Btrfs birimi salt okunur olarak denetleniyor..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "İşlem sürüyor. Geçen saniye:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "Seçilen doğrulanmış önbellek:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "DSM PAT indirmesi ve salt okunur denetim birkaç dakika sürebilir."
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "Seçilen disk bir Btrfs birimine ait. Başlatmadan önce salt okunur kontrol yapılsın mı?"

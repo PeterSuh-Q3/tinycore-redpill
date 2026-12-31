@@ -5663,6 +5663,26 @@ function verify_synology_hda1_archive() {
     esac
 }
 
+function mshellVerifyOriginalPat() {
+    local file="$1" entry actual digest
+    entry=$(jq -ce --arg m "$MODEL" --arg b "$BUILD" '.[$m] | to_entries | map(select(.key == $b or (.key | startswith($b+"-")))) | .[0].value' "$configfile_loader") || return 1
+    actual=$(md5sum "$file") || return 1
+    actual=${actual%% *}
+    [ "$actual" = "$(jq -r .sum <<<"$entry")" ] || { echo "Original PAT MD5 mismatch" >&2; return 1; }
+    digest=$(sha256sum "$file") || return 1
+    MSHELL_PAT_RECEIPT=$(jq -c --arg sha "${digest%% *}" --arg name "$SYNOMODEL.pat" '{filename:$name,source_url:.url,metadata_md5:.sum,pat_sha256:$sha}' <<<"$entry")
+}
+
+function mshellBindPatExtraction() {
+    local digest
+    digest=$(sha256sum "$1/hda1.tgz") || return 1
+    MSHELL_PAT_RECEIPT=$(jq -c --arg sha "${digest%% *}" '.hda_sha256=$sha' <<<"$MSHELL_PAT_RECEIPT")
+}
+
+function mshellCacheMiniPat() {
+    python3 /home/tc/tools/dsm-btrfs-readonly.py loader-cache "$1" "$2" "${MSHELL_PAT_RECEIPT:-null}"
+}
+
 function processpat() {
 
 #    loaderdisk="$(mount | grep -i optional | grep cde | awk -F / '{print $3}' | uniq | cut -c 1-3)"
@@ -5762,12 +5782,16 @@ st "iscached" "Caching pat file" "Patfile ${SYNOMODEL}.pat is cached"
             if [ -f /home/tc/redpill-load/cache/${SYNOMODEL}.pat ] && [ ${isencrypted} = "no" ]; then
                 echo "Decrypted file is already cached in :  /home/tc/redpill-load/cache/${SYNOMODEL}.pat"
             else
+                mshellVerifyOriginalPat "$patfile" || return 99
                 echo "Extracting encrypted PAT with SynoXtract: ${patfile}"
                 if [ "${BUS}" = "block" ]; then
                     run_synoxtract "${patfile}" "${temp_pat_folder}" || return 99
                 else
                     mv -f "${patfile}" "${temp_dsmpat_folder}/${SYNOMODEL}.pat" || return 99
                     run_synoxtract "${temp_dsmpat_folder}/${SYNOMODEL}.pat" "${temp_pat_folder}" || return 99
+                fi
+                if [ -f "$temp_pat_folder/hda1.tgz" ]; then
+                    mshellBindPatExtraction "$temp_pat_folder" || return 99
                 fi
                 echo "Decrypted pat file tar compression in progress ${SYNOMODEL}.pat to /home/tc/redpill-load/cache folder (multithreaded comporession)"
                 mkdir -p /home/tc/redpill-load/cache/
@@ -5808,19 +5832,9 @@ st "patextraction" "Pat file extracted" "VERSION:${BUILD}"
             exit 99
         fi
 
-        msgnormal "Editing config file !!!!!"
-       
-        echo -n "Verifying config file -> "
-        verifyid=$(jq -e -r ".\"${MODEL}\" | to_entries | map(select(.key | startswith(\"${BUILD}\"))) | map(.value.sum) | .[0]" "${configfile}")
-        sed -i "s/${verifyid}/$os_md5/" ${configfile}
-        verifyid="$os_md5"
-
-        if [ "$os_md5" == "$verifyid" ]; then
-            echo "OK ! "
-        else
-            echo "config file, os md5 verify FAILED, check ${configfile} "
-            exit 99
-        fi
+        # This is the extracted/repacked PAT, not the original download.
+        # Never replace the official source checksum with this cache hash.
+        msgnormal "Extracted PAT cache MD5 (informational only): $os_md5"
 
         if [ "$(readConfigKey general synology_module_restore)" = "true" ]; then
             local hda1_entry hda1_temp="/dev/shm/hda1.tgz.extracting"
@@ -7950,7 +7964,7 @@ function buildloader() {
 function mshellBuildloaderBody() {
     warnLowMd0Space
     local resolver_selection detour_options detour_candidate detour_method detour_release
-    local friend_wifi_enabled=0
+    local friend_wifi_enabled=0 MSHELL_PAT_RECEIPT=""
     local DETOURBMI2_ASSET_DIR="" DETOURBMI2_PROFILE=""
     local DETOURBMI2_LOADER_PREPARED=0
     local ALLMOD_PML_DETOUR_PACK=0
@@ -9072,86 +9086,10 @@ st "gen grub     " "Gen GRUB entries" "Finished Gen GRUB entries : ${MODEL}"
         
             if [ -f ${patfile} ]; then
                 echo "Found ${patfile}, moving to cache directory : ${local_cache} "
-                # 2026-07-22: .pat 전체(보통 300~400MB, 대부분 DSM 자체 설치용 페이로드로
-                # 로더 빌드엔 불필요)를 그대로 영구 캐시하던 것을, 실제 참조되는 5개 파일
-                # (zImage/rd.gz: redpill-load 커널·램디스크, GRUB_VER/grub_cksum.syno:
-                # bootp1_copy/bootp2_copy, VERSION: 이 스크립트 자신이 3417번째 줄 근방에서
-                # 직접 추출) 만 뽑아 재압축한 "미니 pat"으로 대체해 캐시 용량을 절감한다
-                # (실측 398MB -> 약 9MB, 97%+ 절감). 파일명은 원본과 동일하게 유지해
-                # redpill-load의 "파일이 이미 있으면 다운로드 스킵" 로직과 완전히 호환된다.
-                # 5개 중 하나라도 못 찾으면 안전하게 원본 그대로 보존한다(폴백).
-                #
-                # 2026-07-22 실기 검증: testarchive()(암호화 여부 판별)가 파일의 2번째
-                # 바이트만으로 tar/암호화 형식을 판별하는데(od -bcN2), 원본 .pat은
-                # "tar -cf x.pat ./"처럼 디렉토리 자체를 아카이빙해 첫 엔트리가 "./"
-                # (바이트 './' )로 시작하는 반면, 개별 파일명을 나열해 만든 첫 버전은
-                # 첫 엔트리가 "zImage"(바이트 'zI')로 시작해 판별식 어디에도 안 걸려
-                # "maybe corrupted"로 오판, 빌드가 깨지는 사고가 실측 확인됨
-                # (sa6400_90075.pat, 12.9MB 미니 pat). 추출을 별도 하위 디렉토리에
-                # 하고 그 디렉토리(".")를 통째로 아카이빙해 원본과 동일하게 "./" 로
-                # 시작하는 tar를 만들도록 수정.
-                MINIPAT_FILES="zImage rd.gz GRUB_VER grub_cksum.syno VERSION"
-                MINIPAT_TMPDIR="$(mktemp -d)"
-                MINIPAT_INNER="${MINIPAT_TMPDIR}/extracted"
-                mkdir -p "${MINIPAT_INNER}"
-                MINIPAT_OK=1
-                MINIPAT_RESOLVED=""
-                MINIPAT_LISTING="$(tar -tf "${patfile}" 2>/dev/null)"
-
-                for _mp_f in ${MINIPAT_FILES}; do
-                    _mp_resolved="$(echo "${MINIPAT_LISTING}" | grep -E "(^|/)${_mp_f}\$" | head -1)"
-                    if [ -z "${_mp_resolved}" ]; then
-                        echo "[minipat] ${_mp_f} not found in ${patfile} - keeping original pat as-is"
-                        MINIPAT_OK=0
-                        break
-                    fi
-                    MINIPAT_RESOLVED="${MINIPAT_RESOLVED}${MINIPAT_RESOLVED:+ }${_mp_resolved}"
-                done
-
-                # [netconsole] hda1.tgz 는 미니팻 대상 목록(MINIPAT_FILES)에 없어서
-                # 그대로 두면 버려진다. 그 안의 netconsole.ko(부트타임 ramdisk 계열엔
-                # 없고 DSM 자체 설치본에만 있는 모듈)를, 원본 .pat 이 아직 손 안에 있는
-                # 지금 미리 뽑아 미니팻 본문(MINIPAT_INNER)에 usr/lib/modules/netconsole.ko
-                # 로 같이 담아둔다 - 이렇게 미니팻 자체에 내장해야 다음 빌드가 이 미니팻
-                # 캐시만 재사용해도(hda1.tgz 는 이미 사라진 뒤라도) 계속 꺼내 쓸 수 있다.
-                # 주의: 이 함수가 "이미 netconsole.ko 를 내장한 미니팻"을 다시 patfile
-                # 로 받아 재압축하는 경우(재실행/재캐싱)도 있는데, 그런 입력엔 애초에
-                # hda1.tgz 가 없어 매번 hda1.tgz 로만 시도하면 재압축할 때마다
-                # netconsole.ko 가 조용히 빠지는 회귀가 생긴다(실기 확인). patfile 에서
-                # usr/lib/modules/netconsole.ko 를 직접 추출 시도부터 하고, 없을 때만
-                # hda1.tgz 를 거친다. BusyBox tar 는 이 .pat 이 tar -cf x.pat ./ 로
-                # 만들어져 내부 경로가 "./usr/lib/modules/netconsole.ko" 인 것을 "./"
-                # 없이 요청하면 못 찾는 것을 실기로 확인 - 재압축 시마다 netconsole.ko
-                # 가 빠지던 회귀의 진짜 원인이었다.
-                if [ "${MINIPAT_OK}" -eq 1 ]; then
-                    if tar -xf "${patfile}" -C "${MINIPAT_INNER}" ./usr/lib/modules/netconsole.ko 2>/dev/null \
-                       && [ -f "${MINIPAT_INNER}/usr/lib/modules/netconsole.ko" ]; then
-                        echo "[netconsole] embedded netconsole.ko into minipat cache (already present in patfile)"
-                    else
-                        _nc_hda1="$(echo "${MINIPAT_LISTING}" | grep -E "(^|/)hda1\.tgz\$" | head -1)"
-                        if [ -n "${_nc_hda1}" ] \
-                           && tar -xf "${patfile}" -C "${MINIPAT_TMPDIR}" "${_nc_hda1}" 2>/dev/null \
-                           && tar -xf "${MINIPAT_TMPDIR}/${_nc_hda1}" -C "${MINIPAT_INNER}" usr/lib/modules/netconsole.ko 2>/dev/null \
-                           && [ -f "${MINIPAT_INNER}/usr/lib/modules/netconsole.ko" ]; then
-                            echo "[netconsole] embedded netconsole.ko into minipat cache (extracted from hda1.tgz)"
-                        else
-                            echo "[netconsole] netconsole.ko not embedded into minipat cache (not found in patfile or hda1.tgz)"
-                        fi
-                    fi
+                if ! mshellCacheMiniPat "$patfile" "$local_cache/$(basename "$patfile")"; then
+                    echo "[minipat] Keeping original archive; no verified reduction available" >&2
+                    sudo cp -f "$patfile" "$local_cache/" || return 99
                 fi
-
-                if [ "${MINIPAT_OK}" -eq 1 ]; then
-                    if tar -xf "${patfile}" -C "${MINIPAT_INNER}" ${MINIPAT_RESOLVED} 2>/dev/null \
-                       && tar -cf "${MINIPAT_TMPDIR}/$(basename ${patfile})" -C "${MINIPAT_INNER}" . 2>/dev/null; then
-                        echo "[minipat] Reduced $(basename ${patfile}) to 5 essential files (zImage/rd.gz/GRUB_VER/grub_cksum.syno/VERSION)"
-                        sudo cp -vf "${MINIPAT_TMPDIR}/$(basename ${patfile})" "${local_cache}"
-                    else
-                        echo "[minipat] selective repack failed - keeping original pat as-is"
-                        MINIPAT_OK=0
-                    fi
-                fi
-                [ "${MINIPAT_OK}" -eq 0 ] && sudo cp -vf "${patfile}" "${local_cache}"
-                rm -rf "${MINIPAT_TMPDIR}"
                 $( [ "$FRKRNL" != "NO" ] && echo sudo ) rm -vf /home/tc/redpill-load/cache/*.pat
             fi
 st "cachingpat" "Caching pat file" "Cached file to: ${local_cache}"

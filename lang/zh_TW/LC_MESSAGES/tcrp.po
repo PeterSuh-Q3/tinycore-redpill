@@ -1338,6 +1338,38 @@ msgstr "DSM Btrfs 唯讀檢查"
 msgid "Select a volume"
 msgstr "選取磁碟區"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "正在尋找已驗證的 Mini PAT 快取..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] 正在下載並驗證 DSM PAT..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] 正在擷取 DSM 檔案並準備 Btrfs 工具..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] 正在驗證並儲存 Mini PAT 快取..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] 正在以唯讀方式檢查 Btrfs 磁碟區..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "處理中，經過秒數："
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "已選取的驗證快取："
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "下載 DSM PAT 和唯讀檢查可能需要數分鐘。"
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "選取的磁碟屬於 Btrfs 磁碟區。是否在初始化前執行唯讀檢查？"

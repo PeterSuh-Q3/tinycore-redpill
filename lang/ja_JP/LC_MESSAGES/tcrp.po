@@ -1338,6 +1338,38 @@ msgstr "DSM Btrfs 読み取り専用検査"
 msgid "Select a volume"
 msgstr "ボリュームを選択"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "検証済み Mini PAT キャッシュを検索しています..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] DSM PAT をダウンロードして検証しています..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] DSM ファイルを展開し Btrfs ツールを準備しています..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Mini PAT キャッシュを検証して保存しています..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Btrfs ボリュームを読み取り専用で検査しています..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "処理中です。経過秒数:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "選択した検証済みキャッシュ:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "DSM PAT のダウンロードと読み取り専用検査には数分かかる場合があります。"
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "選択したディスクは Btrfs ボリュームに属します。初期化前に読み取り専用検査を実行しますか？"

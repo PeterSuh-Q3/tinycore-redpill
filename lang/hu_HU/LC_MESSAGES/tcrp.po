@@ -1338,6 +1338,38 @@ msgstr "DSM Btrfs írásvédett ellenőrzés"
 msgid "Select a volume"
 msgstr "Kötet kiválasztása"
 
+#: disk-initialization-progress
+msgid "Searching for a verified Mini PAT cache..."
+msgstr "Ellenőrzött Mini PAT gyorsítótár keresése..."
+
+#: disk-initialization-progress
+msgid "[1/4] Downloading and verifying the DSM PAT..."
+msgstr "[1/4] DSM PAT letöltése és ellenőrzése..."
+
+#: disk-initialization-progress
+msgid "[2/4] Extracting DSM files and preparing Btrfs tools..."
+msgstr "[2/4] DSM-fájlok kibontása és Btrfs-eszközök előkészítése..."
+
+#: disk-initialization-progress
+msgid "[3/4] Validating and saving the Mini PAT cache..."
+msgstr "[3/4] Mini PAT gyorsítótár ellenőrzése és mentése..."
+
+#: disk-initialization-progress
+msgid "[4/4] Checking the Btrfs volume read-only..."
+msgstr "[4/4] Btrfs-kötet ellenőrzése csak olvasható módban..."
+
+#: disk-initialization-progress
+msgid "Still working. Elapsed seconds:"
+msgstr "Feldolgozás folyamatban. Eltelt másodperc:"
+
+#: disk-initialization-progress
+msgid "Selected verified cache:"
+msgstr "Kiválasztott ellenőrzött gyorsítótár:"
+
+#: disk-initialization-progress
+msgid "DSM PAT download and read-only inspection may take several minutes."
+msgstr "A DSM PAT letöltése és az ellenőrzés több percig is eltarthat."
+
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "A kiválasztott lemez Btrfs-kötethez tartozik. Futtat írásvédett ellenőrzést az inicializálás előtt?"

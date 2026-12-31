@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
+import time
 from urllib.parse import urlsplit
 
 FILES = ("btrfs", "ld-linux-x86-64.so.2", "libuuid.so.1", "libblkid.so.1",
@@ -235,14 +237,19 @@ def prepare_runtime_bundle(hda1, expected_version, destination, metadata):
         return manifest
 
 
-def create_mini_pat(source, bundle, destination):
+ESSENTIAL = ("zImage", "rd.gz", "GRUB_VER", "grub_cksum.syno", "VERSION")
+NET = "usr/lib/modules/netconsole.ko"
+CATALOG = Path("/home/tc/redpill-load/config/pats.json")
+
+
+def create_mini_pat(source, bundle, destination, net=None):
     """Copy verified loader essentials and a verified runtime to a new tar."""
     manifest_path = bundle / "manifest.json"
     if manifest_path.is_symlink() or not manifest_path.is_file():
         raise ValueError("runtime manifest unavailable")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     validate_bundle(bundle, manifest)
-    essential = ("zImage", "rd.gz", "GRUB_VER", "grub_cksum.syno", "VERSION")
+    essential = ESSENTIAL
     with tarfile.open(source, "r:*") as archive:
         mapping = {}
         preserved = []
@@ -273,6 +280,8 @@ def create_mini_pat(source, bundle, destination):
                     for name, entry in preserved:
                         entry.name = "./" + name
                         output.addfile(entry, archive.extractfile(entry) if entry.isfile() else None)
+                    if net and NET not in mapping:
+                        output.add(net, arcname="./" + NET, recursive=False)
                     for name in (*FILES, "manifest.json"):
                         output.add(bundle / name, arcname="./mshell-btrfs/" + name, recursive=False)
             except BaseException:
@@ -335,6 +344,71 @@ def discover_installed_cache(cache_dir, installed_root, destination):
     raise ValueError("no verified cached Btrfs runtime matches installed DSM")
 
 
+def build_mini(source, target, hda, provenance, installed=None):
+    """Package a verified extraction, or validate and reuse an existing mini."""
+    before = file_hash(target) if target.exists() else None
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        bundle = work / "runtime"
+        with tarfile.open(source) as archive:
+            extract_regular(archive, "VERSION", work / "VERSION")
+            identity = version(work / "VERSION")
+            names = {m.name.removeprefix("./") for m in archive}
+            if not set(ESSENTIAL) <= names:
+                raise ValueError("missing loader files")
+        net = None
+        if hda:
+            manifest = prepare_runtime_bundle(hda, identity, bundle, provenance)
+            if installed:
+                validate_against_installed(bundle, manifest, installed)
+            with tarfile.open(hda) as archive:
+                if any(m.name.removeprefix("./") == NET for m in archive):
+                    net = work / "netconsole.ko"
+                    extract_regular(archive, NET, net)
+        else:
+            extract_cached_runtime(source, identity, bundle)
+        with tempfile.TemporaryDirectory(dir=target.parent) as stage:
+            mini = Path(stage) / "new.pat"
+            if hda:
+                create_mini_pat(source, bundle, mini, net)
+            else:
+                shutil.copyfile(source, mini)
+            restored = extract_cached_runtime(mini, identity, work / "verify")
+            if installed:
+                validate_against_installed(work / "verify", restored, installed)
+            if target.is_symlink():
+                raise ValueError("unsafe cache destination")
+            if before is not None:
+                if file_hash(target) != before:
+                    raise ValueError("Mini PAT changed during preparation")
+                os.replace(mini, target)
+            else:
+                publish_noreplace(mini, target)
+
+
+def loader_cache(source, target, receipt):
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        with tarfile.open(source) as archive:
+            members = {m.name.removeprefix("./"): m for m in archive}
+            if "hda1.tgz" not in members:
+                return build_mini(source, target, None, None)
+            hda = work / "hda1.tgz"
+            with archive.extractfile(members["hda1.tgz"]) as stream, hda.open("xb") as out:
+                shutil.copyfileobj(stream, out)
+            base = work / "loader.tar"
+            with tarfile.open(base, "w") as out:
+                for name in ESSENTIAL + ((NET,) if NET in members else ()):
+                    entry = members[name]
+                    if not entry.isfile():
+                        raise ValueError("invalid loader file")
+                    out.addfile(entry, archive.extractfile(entry))
+        if (not isinstance(receipt, dict) or receipt.get("filename") != target.name
+                or receipt.get("hda_sha256") != file_hash(hda)):
+            raise ValueError("verified extraction mismatch")
+        build_mini(base, target, hda, receipt)
+
+
 def prepare_cache_from_installed(cache_dir, installed_root, config_path, extractor):
     """Add the runtime to the existing loader-named mini PAT after validation."""
     installed = version(installed_root / "etc.defaults/VERSION")
@@ -359,16 +433,14 @@ def prepare_cache_from_installed(cache_dir, installed_root, config_path, extract
     with tempfile.TemporaryDirectory(prefix="mshell-original-pat-") as tmp:
         work = Path(tmp)
         pat = work / "original.pat"
+        print(os.environ.get("MSHELL_BTRFS_DOWNLOAD", "[1/4] Downloading and verifying the DSM PAT..."), flush=True)
         provenance = download_pat_from_config(config, model, release, pat)
         extracted = work / "extracted"
         extracted.mkdir()
         essentials = ("zImage", "rd.gz", "GRUB_VER", "grub_cksum.syno", "VERSION")
+        print(os.environ.get("MSHELL_BTRFS_EXTRACT", "[2/4] Extracting DSM files and preparing Btrfs tools..."), flush=True)
         call(extractor, "-i", str(pat), "-d", str(extracted), "-f", "hda1.tgz", *essentials)
         pat_version = version(extracted / "VERSION")
-        bundle = work / "bundle"
-        prepare_runtime_bundle(extracted / "hda1.tgz", pat_version, bundle, provenance)
-        manifest = json.loads((bundle / "manifest.json").read_text())
-        validate_against_installed(bundle, manifest, installed_root)
         original = work / "loader.tar"
         with tarfile.open(original, "w") as archive:
             for name in essentials:
@@ -377,8 +449,7 @@ def prepare_cache_from_installed(cache_dir, installed_root, config_path, extract
                     raise ValueError("original PAT loader entry missing: " + name)
                 archive.add(path, arcname=name, recursive=False)
         # Preserve the exact existing mini PAT, including optional loader files.
-        previous_hash = file_hash(target) if target.exists() else None
-        if previous_hash is not None:
+        if target.exists():
             with tarfile.open(target, "r:*") as archive:
                 cached_version_path = work / "cached-version"
                 extract_regular(archive, "VERSION", cached_version_path)
@@ -386,22 +457,15 @@ def prepare_cache_from_installed(cache_dir, installed_root, config_path, extract
             if any(cached_version[k] != pat_version[k] for k in ("majorversion", "minorversion", "micro", "buildnumber")):
                 raise ValueError("existing mini PAT DSM version mismatch")
             original = target
-        with tempfile.TemporaryDirectory(prefix=".btrfs-cache-", dir=cache_dir) as temp:
-            mini = Path(temp) / "new.pat"
-            create_mini_pat(original, bundle, mini)
-            verify = work / "verify"
-            restored = extract_cached_runtime(mini, pat_version, verify)
-            validate_against_installed(verify, restored, installed_root)
-            if previous_hash is None:
-                publish_noreplace(mini, target)
-            else:
-                if target.is_symlink() or not target.is_file() or file_hash(target) != previous_hash:
-                    raise ValueError("existing mini PAT changed during preparation")
-                os.replace(mini, target)
+        print(os.environ.get("MSHELL_BTRFS_SAVE", "[3/4] Validating and saving the Mini PAT cache..."), flush=True)
+        build_mini(original, target, extracted / "hda1.tgz", provenance, installed_root)
     return target
 
 
 def main():
+    if sys.argv[1:2] == ["loader-cache"]:
+        loader_cache(Path(sys.argv[2]), Path(sys.argv[3]), json.loads(sys.argv[4]))
+        return 0
     p = argparse.ArgumentParser()
     p.add_argument("--pat", type=Path)
     p.add_argument("--installed-version", type=Path,
@@ -410,7 +474,7 @@ def main():
     p.add_argument("--cache-dir", type=Path)
     p.add_argument("--device", required=True, help="already-read-only block device or loop view")
     p.add_argument("--extractor", default="/home/tc/synoxtract")
-    p.add_argument("--pat-config", type=Path, default=Path("/home/tc/pats.json"))
+    p.add_argument("--pat-config", type=Path, default=CATALOG if CATALOG.is_file() else Path("/home/tc/pats.json"))
     a = p.parse_args()
     if os.geteuid() != 0 or not Path("/etc/alpine-release").is_file():
         raise ValueError("Alpine root required")
@@ -433,15 +497,15 @@ def main():
         root = Path(tmp)
         dest = root / "runtime"
         if a.cache_dir:
+            print(os.environ.get("MSHELL_BTRFS_SEARCH", "Searching for a verified Mini PAT cache..."), flush=True)
             try:
                 chosen, manifest = discover_installed_cache(a.cache_dir, a.installed_root, dest)
             except ValueError as exc:
                 if str(exc) != "no verified cached Btrfs runtime matches installed DSM":
                     raise
-                print("No matching cache; obtaining the official base PAT.", flush=True)
                 prepare_cache_from_installed(a.cache_dir, a.installed_root, a.pat_config, a.extractor)
                 chosen, manifest = discover_installed_cache(a.cache_dir, a.installed_root, dest)
-            print("Selected verified runtime cache:", chosen, flush=True)
+            print(os.environ.get("MSHELL_BTRFS_SELECTED", "Selected verified cache:"), chosen, flush=True)
         elif tarfile.is_tarfile(a.pat):
             manifest = extract_cached_runtime(a.pat, version(a.installed_version), dest)
         else:
@@ -456,13 +520,23 @@ def main():
                         "sha256": {n: file_hash(dest / n) for n in FILES}}
             validate_bundle(dest, manifest)
         print(json.dumps({"manifest": manifest, "device": a.device}), flush=True)
+        print(os.environ.get("MSHELL_BTRFS_CHECK", "[4/4] Checking the Btrfs volume read-only..."), flush=True)
         cmd = [str(dest / FILES[1]), "--library-path", str(dest), str(dest / "btrfs"),
                "check", "--readonly", "--check-data-csum", a.device]
         return subprocess.run(cmd, check=False).returncode
 
 
 if __name__ == "__main__":
+    done = threading.Event()
+    def report_elapsed():
+        started = time.monotonic()
+        while not done.wait(10):
+            print(os.environ.get("MSHELL_BTRFS_ELAPSED", "Still working. Elapsed seconds:"),
+                  int(time.monotonic() - started), flush=True)
+    threading.Thread(target=report_elapsed, daemon=True).start()
     try:
         sys.exit(main())
     except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError) as exc:
         sys.exit("DSM Btrfs inspection failed: " + str(exc))
+    finally:
+        done.set()
