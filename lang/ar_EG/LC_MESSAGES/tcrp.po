@@ -1337,3 +1337,7 @@ msgstr "فحص DSM Btrfs للقراءة فقط"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "اختر وحدة تخزين"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "ينتمي القرص المحدد إلى وحدة Btrfs. هل تريد إجراء فحص للقراءة فقط قبل التهيئة؟"

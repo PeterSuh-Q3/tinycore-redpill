@@ -1337,3 +1337,7 @@ msgstr "DSM Btrfs salt okunur kontrol"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "Birim seç"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "Seçilen disk bir Btrfs birimine ait. Başlatmadan önce salt okunur kontrol yapılsın mı?"

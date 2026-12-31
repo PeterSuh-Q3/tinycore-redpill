@@ -1337,3 +1337,7 @@ msgstr "Pemeriksaan DSM Btrfs hanya baca"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "Pilih volume"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "Disk yang dipilih termasuk volume Btrfs. Jalankan pemeriksaan hanya baca sebelum inisialisasi?"

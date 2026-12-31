@@ -3305,7 +3305,6 @@ function synopart() {
     eval "echo \"i \\\"${MSG69}\\\"\""                  >> "${TMP_PATH}/menuc"
     eval "echo \"j \\\"${MSG68}\\\"\""                  >> "${TMP_PATH}/menuc"
     printf 'k "%s"\n' "$(gettext 'tcrp' 'Initialize Disks (excluding loader)')" >> "${TMP_PATH}/menuc"
-    printf 'n "%s"\n' "$(gettext 'tcrp' 'DSM Btrfs read-only check')" >> "${TMP_PATH}/menuc"
     if [ "$FRKRNL" = "NO" ] && [ "${platform}" != "epyc7002(DT)" ] && \
        [ "${platform}" != "epyc7003ntb(DT)" ] && [ "${platform}" != "epyc7003(DT)" ] && \
        [ "${platform}" != "icelaked(DT)" ]; then
@@ -3322,7 +3321,6 @@ function synopart() {
     c) CleanSystemPart clean; default_resp="c" ;;
     d) fixBootEntry; default_resp="d" ;;
     k) diskInitializeMenu; default_resp="k";;
-    n) dsmBtrfsCheckMenu; default_resp="n";;
     f) mountvol; default_resp="f";;
     g) 
        if ! grep -qF "$entry_title" "$cfg_file"; then
@@ -4041,7 +4039,7 @@ function dsmBtrfsCheckMenu() {
       [ "$(sudo -n blkid -p -s TYPE -o value "$vol" 2>/dev/null)" = btrfs ] || continue
       sudo -n findmnt -rn -S "$vol" >/dev/null 2>&1 && continue
       options+=("$vol" "$(sudo -n lsblk -dn -o SIZE "$vol" 2>/dev/null)")
-    done < <(sudo -n lvs --noheadings -o lv_path 2>/dev/null | awk '{print $1}')
+    done < <(sudo -n lvs --noheadings -o lv_path "$@" 2>/dev/null | awk '{print $1}')
     if [ "${#options[@]}" -gt 0 ] && dialog --title "$(gettext 'tcrp' 'DSM Btrfs read-only check')" \
       --menu "$(gettext 'tcrp' 'Select a volume')" 0 0 "$(dlgmenuheight "$((${#options[@]}/2))")" "${options[@]}" 2>"$tmp/choice"; then
       vol="$(cat "$tmp/choice")"
@@ -4055,10 +4053,12 @@ function dsmBtrfsCheckMenu() {
           dialog --title "$(gettext 'tcrp' 'DSM Btrfs read-only check')" --textbox "$tmp/result" 0 0
         fi
       fi
+    else
+      [ "${#options[@]}" -eq 0 ] || rc=2
     fi
     sudo -n umount "$tmp/dsm" || rc=1
   fi
-  if [ "$rc" -ne 0 ]; then
+  if [ "$rc" -eq 1 ]; then
     dialog --msgbox "$(gettext 'tcrp' 'Disk inspection failed. No disk was changed.')" 0 0
   fi
   [ -z "$loop" ] || sudo -n losetup -d "$loop"
@@ -4242,6 +4242,24 @@ function diskInitializeMenu() {
     if ! diskInitializeValidateJSON plan "$temp_dir/plan.json"; then
       dialog --title "$title" --msgbox "$(gettext 'tcrp' 'Initialization is blocked; no disk was changed.')" 0 0
       continue
+    fi
+    # Only offer a check for Btrfs LVs in VGs touched by this exact plan.
+    local -a check_vgs=()
+    while IFS= read -r name; do
+      [[ "$name" =~ ^[A-Za-z0-9_+][A-Za-z0-9_.+-]*$ ]] && check_vgs+=("$name")
+    done < <(jq -r '[.raid_groups[] | .vg_name // empty] | unique[]' "$temp_dir/plan.json")
+    if [ "${#check_vgs[@]}" -gt 0 ]; then
+      local check_vol="" check_type
+      while IFS= read -r check_vol; do
+        [ -b "$check_vol" ] || continue
+        check_type="$(sudo -n blkid -p -s TYPE -o value "$check_vol" 2>/dev/null)"
+        [ "$check_type" != btrfs ] || break
+        check_vol=""
+      done < <(sudo -n lvs --noheadings -o lv_path "${check_vgs[@]}" 2>/dev/null | awk '{print $1}')
+      if [ -n "$check_vol" ] && dialog --title "$(gettext 'tcrp' 'DSM Btrfs read-only check')" --defaultno --yesno \
+        "$(gettext 'tcrp' 'A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?')" 0 0; then
+        dsmBtrfsCheckMenu "${check_vgs[@]}" || continue
+      fi
     fi
     if jq -e '(.deactivation.arrays | length > 0) or (.deactivation.vgs | length > 0)' "$temp_dir/plan.json" >/dev/null; then
       desc="$(jq -r '"LVM: " + (.deactivation.vgs | join(", ")) + "\nRAID: " + (.deactivation.arrays | join(", ")) + "\n" + ([.disks[].device] | join(", "))' "$temp_dir/plan.json")" || continue

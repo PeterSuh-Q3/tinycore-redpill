@@ -1340,3 +1340,7 @@ msgstr "DSM Btrfs 읽기 전용 검사"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "볼륨 선택"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "선택한 디스크가 Btrfs 볼륨에 속합니다. 초기화 전에 읽기 전용 검사를 실행하시겠습니까?"

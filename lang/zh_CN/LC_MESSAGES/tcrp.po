@@ -1337,3 +1337,7 @@ msgstr "DSM Btrfs 只读检查"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "选择卷"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "所选磁盘属于 Btrfs 卷。是否在初始化前运行只读检查？"

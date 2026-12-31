@@ -1337,3 +1337,7 @@ msgstr "Verificação somente leitura do DSM Btrfs"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "Selecionar um volume"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "Um disco selecionado pertence a um volume Btrfs. Executar uma verificação somente leitura antes da inicialização?"

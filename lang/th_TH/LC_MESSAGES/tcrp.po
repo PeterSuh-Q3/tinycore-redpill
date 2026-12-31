@@ -1337,3 +1337,7 @@ msgstr "ตรวจสอบ DSM Btrfs แบบอ่านอย่างเ�
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "เลือกโวลุ่ม"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "ดิสก์ที่เลือกเป็นส่วนหนึ่งของโวลุ่ม Btrfs ต้องการตรวจสอบแบบอ่านอย่างเดียวก่อนเริ่มต้นหรือไม่?"

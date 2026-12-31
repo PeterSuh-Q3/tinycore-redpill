@@ -1337,3 +1337,7 @@ msgstr "DSM Btrfs 唯讀檢查"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "選取磁碟區"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "選取的磁碟屬於 Btrfs 磁碟區。是否在初始化前執行唯讀檢查？"

@@ -1337,3 +1337,7 @@ msgstr "DSM Btrfs schreibgeschützt prüfen"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "Volume auswählen"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "Ein ausgewählter Datenträger gehört zu einem Btrfs-Volume. Vor der Initialisierung schreibgeschützt prüfen?"

@@ -1337,3 +1337,7 @@ msgstr "DSM Btrfs የንባብ ብቻ ምርመራ"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "ቮልዩም ይምረጡ"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "የተመረጠው ዲስክ የBtrfs ቮልዩም አባል ነው። ከማስጀመር በፊት የንባብ ብቻ ምርመራ ይደረግ?"

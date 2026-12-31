@@ -1337,3 +1337,7 @@ msgstr "DSM Btrfs írásvédett ellenőrzés"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "Kötet kiválasztása"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "A kiválasztott lemez Btrfs-kötethez tartozik. Futtat írásvédett ellenőrzést az inicializálás előtt?"

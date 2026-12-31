@@ -46,7 +46,7 @@ class ArchiveTests(unittest.TestCase):
             source = root / "source.tar"
             with tarfile.open(source, "w") as archive:
                 for name in ("zImage", "rd.gz", "GRUB_VER", "grub_cksum.syno", "VERSION",
-                             "usr/lib/modules/netconsole.ko"):
+                             "usr/lib/modules/netconsole.ko", "extra-loader-data"):
                     item = tarfile.TarInfo("./" + name)
                     item.size = 1
                     archive.addfile(item, io.BytesIO(b"x"))
@@ -55,6 +55,7 @@ class ArchiveTests(unittest.TestCase):
             with tarfile.open(mini) as archive:
                 names = archive.getnames()
                 self.assertIn("./usr/lib/modules/netconsole.ko", names)
+                self.assertEqual(archive.extractfile("./extra-loader-data").read(), b"x")
                 self.assertIn("./mshell-btrfs/btrfs", names)
                 self.assertIn("./mshell-btrfs/manifest.json", names)
             manifest["version"] = {"buildnumber": "90080"}
@@ -104,7 +105,10 @@ class ArchiveTests(unittest.TestCase):
             "sum": "900150983cd24fb0d6963f7d28e17f72"}}}
         def fake_curl(*args):
             Path(args[args.index("--output") + 1]).write_bytes(b"abc")
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(tool, "call", side_effect=fake_curl):
+        def publish(source, destination):
+            __import__("os").link(source, destination)
+            source.unlink()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(tool, "call", side_effect=fake_curl), mock.patch.object(tool, "publish_noreplace", side_effect=publish):
             dst = Path(tmp) / "result.pat"
             result = tool.download_pat_from_config(config, "SA6400", "7.4.1-90080-0", dst)
             self.assertEqual(dst.read_bytes(), b"abc")

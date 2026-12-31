@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare a DSM btrfs runtime from a user-supplied PAT and inspect a read-only device."""
 import argparse
+import ctypes
 import hashlib
 import json
 import os
@@ -30,6 +31,20 @@ def file_hash(path):
         for block in iter(lambda: stream.read(1048576), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def publish_noreplace(source, destination):
+    """Atomically publish on the same filesystem without hard links or overwrite."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    try:
+        rename = libc.renameat2
+    except AttributeError:
+        raise OSError("renameat2 unavailable; refusing unsafe cache publication") from None
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(destination))
 
 
 def pat_source_metadata(config, model, release):
@@ -73,8 +88,7 @@ def download_pat_from_config(config, model, release, destination):
         call("curl", "--fail", "--silent", "--show-error", "--proto", "=https",
              "--max-redirs", "0", "--output", str(partial), "--", url)
         digest = verify_pat_md5(partial, expected_md5)
-        # link() fails rather than overwriting if another process wins the race.
-        os.link(partial, destination)
+        publish_noreplace(partial, destination)
         return {"source_url": url, "metadata_md5": expected_md5, "pat_sha256": digest}
 
 
@@ -231,8 +245,18 @@ def create_mini_pat(source, bundle, destination):
     essential = ("zImage", "rd.gz", "GRUB_VER", "grub_cksum.syno", "VERSION")
     with tarfile.open(source, "r:*") as archive:
         mapping = {}
+        preserved = []
         for entry in archive.getmembers():
             name = entry.name[2:] if entry.name.startswith("./") else entry.name
+            if name in ("", "."):
+                continue
+            if name.startswith("/") or ".." in Path(name).parts or name == "mshell-btrfs" or name.startswith("mshell-btrfs/"):
+                raise ValueError("unsafe or existing Btrfs entry in mini PAT: " + name)
+            if name in {item[0] for item in preserved}:
+                raise ValueError("duplicate mini PAT entry: " + name)
+            if not (entry.isfile() or entry.isdir() or entry.issym() or entry.islnk()):
+                raise ValueError("unsupported mini PAT entry: " + name)
+            preserved.append((name, entry))
             if name in essential or name == "usr/lib/modules/netconsole.ko":
                 if name in mapping or not entry.isfile():
                     raise ValueError("ambiguous or non-regular mini PAT entry: " + name)
@@ -246,9 +270,9 @@ def create_mini_pat(source, bundle, destination):
                     root.type = tarfile.DIRTYPE
                     root.mode = 0o755
                     output.addfile(root)
-                    for name, entry in mapping.items():
+                    for name, entry in preserved:
                         entry.name = "./" + name
-                        output.addfile(entry, archive.extractfile(entry))
+                        output.addfile(entry, archive.extractfile(entry) if entry.isfile() else None)
                     for name in (*FILES, "manifest.json"):
                         output.add(bundle / name, arcname="./mshell-btrfs/" + name, recursive=False)
             except BaseException:
@@ -312,7 +336,7 @@ def discover_installed_cache(cache_dir, installed_root, destination):
 
 
 def prepare_cache_from_installed(cache_dir, installed_root, config_path, extractor):
-    """Fetch a matching base PAT and add a new verified cache without replacing others."""
+    """Add the runtime to the existing loader-named mini PAT after validation."""
     installed = version(installed_root / "etc.defaults/VERSION")
     info = (installed_root / "etc.defaults/synoinfo.conf").read_text()
     fields = dict(re.findall(r'^([A-Za-z0-9_]+)="([^"\n]*)"\s*$', info, re.M))
@@ -326,10 +350,12 @@ def prepare_cache_from_installed(cache_dir, installed_root, config_path, extract
     release += "-" + installed["buildnumber"] + "-0"
     config = json.loads(config_path.read_text())
     url, md5 = pat_source_metadata(config, model, release)
-    filename = "mshell-btrfs-" + platform + "-" + release + ".pat"
+    # Match getvarsmshell's TARGET_PLATFORM transformation exactly.
+    loader_model = model.replace("DS", "ds", 1).replace("RS", "rs", 1).replace("+", "p", 1).replace("DVA", "dva", 1).replace("FS", "fs", 1).replace("SA", "sa", 1)
+    filename = loader_model + "_" + installed["buildnumber"] + ".pat"
     target = cache_dir / filename
-    if target.exists() or target.is_symlink():
-        raise ValueError("existing runtime cache failed verification; refusing overwrite: " + str(target))
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise ValueError("unsafe mini PAT target: " + str(target))
     with tempfile.TemporaryDirectory(prefix="mshell-original-pat-") as tmp:
         work = Path(tmp)
         pat = work / "original.pat"
@@ -350,14 +376,28 @@ def prepare_cache_from_installed(cache_dir, installed_root, config_path, extract
                 if path.is_symlink() or not path.is_file():
                     raise ValueError("original PAT loader entry missing: " + name)
                 archive.add(path, arcname=name, recursive=False)
-        # The new cache is separate: existing loader PATs are never replaced.
+        # Preserve the exact existing mini PAT, including optional loader files.
+        previous_hash = file_hash(target) if target.exists() else None
+        if previous_hash is not None:
+            with tarfile.open(target, "r:*") as archive:
+                cached_version_path = work / "cached-version"
+                extract_regular(archive, "VERSION", cached_version_path)
+                cached_version = version(cached_version_path)
+            if any(cached_version[k] != pat_version[k] for k in ("majorversion", "minorversion", "micro", "buildnumber")):
+                raise ValueError("existing mini PAT DSM version mismatch")
+            original = target
         with tempfile.TemporaryDirectory(prefix=".btrfs-cache-", dir=cache_dir) as temp:
             mini = Path(temp) / "new.pat"
             create_mini_pat(original, bundle, mini)
             verify = work / "verify"
             restored = extract_cached_runtime(mini, pat_version, verify)
             validate_against_installed(verify, restored, installed_root)
-            os.link(mini, target)
+            if previous_hash is None:
+                publish_noreplace(mini, target)
+            else:
+                if target.is_symlink() or not target.is_file() or file_hash(target) != previous_hash:
+                    raise ValueError("existing mini PAT changed during preparation")
+                os.replace(mini, target)
     return target
 
 

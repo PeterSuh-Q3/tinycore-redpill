@@ -1337,3 +1337,7 @@ msgstr "DSM Btrfs केवल पढ़ने की जाँच"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "वॉल्यूम चुनें"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "चुनी गई डिस्क Btrfs वॉल्यूम का हिस्सा है। प्रारंभ करने से पहले केवल पढ़ने की जाँच करें?"

@@ -1341,3 +1341,7 @@ msgstr "DSM Btrfs read-only check"
 #: disk-initialization-group
 msgid "Select a volume"
 msgstr "Select a volume"
+
+#: disk-initialization-group
+msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
+msgstr "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
