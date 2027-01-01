@@ -1373,3 +1373,11 @@ msgstr "การดาวน์โหลด DSM PAT และการตรว
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "ดิสก์ที่เลือกเป็นส่วนหนึ่งของโวลุ่ม Btrfs ต้องการตรวจสอบแบบอ่านอย่างเดียวก่อนเริ่มต้นหรือไม่?"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "ข้อมูลระบบ DSM บนมิเรอร์ที่เหลือจะถูกเปลี่ยนแปลง ข้อผิดพลาดหรือไฟดับอาจทำให้ DSM บูตไม่ได้หรือข้อมูลสูญหาย ไม่มีการสำรองหรือย้อนกลับอัตโนมัติ"
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "หลังการเริ่มต้น ให้ตรวจสอบพูลจัดเก็บข้อมูลและสถานะระบบใน DSM"

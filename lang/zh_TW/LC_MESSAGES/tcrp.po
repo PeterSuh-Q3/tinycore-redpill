@@ -1373,3 +1373,11 @@ msgstr "下載 DSM PAT 和唯讀檢查可能需要數分鐘。"
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "選取的磁碟屬於 Btrfs 磁碟區。是否在初始化前執行唯讀檢查？"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "將修改剩餘鏡像上的 DSM 系統中繼資料。故障或斷電可能導致 DSM 無法啟動或資料遺失。不提供自動備份或回復。"
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "初始化後，請在 DSM 中檢查儲存集區與系統狀態。"

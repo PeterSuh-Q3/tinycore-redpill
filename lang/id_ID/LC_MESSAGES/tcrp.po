@@ -1373,3 +1373,11 @@ msgstr "Pengunduhan PAT DSM dan pemeriksaan hanya-baca dapat memerlukan beberapa
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "Disk yang dipilih termasuk volume Btrfs. Jalankan pemeriksaan hanya baca sebelum inisialisasi?"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "Metadata sistem DSM pada cermin yang tersisa akan diubah. Kegagalan atau listrik padam dapat menghalangi boot DSM atau menyebabkan kehilangan data. Pencadangan dan pemulihan otomatis tidak tersedia."
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "Setelah inisialisasi, periksa pool penyimpanan dan status sistem di DSM."

@@ -1373,3 +1373,11 @@ msgstr "የ DSM PAT ማውረድ እና ለንባብ ብቻ ምርመራ ብዙ 
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "የተመረጠው ዲስክ የBtrfs ቮልዩም አባል ነው። ከማስጀመር በፊት የንባብ ብቻ ምርመራ ይደረግ?"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "በቀሩት መስታወቶች ላይ ያለው የ DSM ስርዓት መረጃ ይቀየራል። ስህተት ወይም የኃይል መቋረጥ DSM እንዳይነሳ ወይም የውሂብ መጥፋት ሊያስከትል ይችላል። ራስ-ሰር ምትኬ ወይም መመለስ የለም።"
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "ካስጀመሩ በኋላ በ DSM ውስጥ የማከማቻ ገንዳውን እና የስርዓት ሁኔታን ያረጋግጡ።"

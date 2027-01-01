@@ -1373,3 +1373,11 @@ msgstr "DSM PAT indirmesi ve salt okunur denetim birkaç dakika sürebilir."
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "Seçilen disk bir Btrfs birimine ait. Başlatmadan önce salt okunur kontrol yapılsın mı?"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "Kalan aynalardaki DSM sistem üst verileri değiştirilecektir. Hata veya elektrik kesintisi DSM açılışını engelleyebilir ya da veri kaybına yol açabilir. Otomatik yedekleme veya geri alma sağlanmaz."
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "Başlatma sonrasında DSM'de depolama havuzunu ve sistem durumunu kontrol edin."

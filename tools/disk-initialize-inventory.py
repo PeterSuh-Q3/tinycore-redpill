@@ -5,15 +5,386 @@ Inventory is read-only; recovery-apply modifies explicitly selected disks.
 Pool membership is reported only from available evidence.
 """
 import json
+import importlib.util
 import os
 import fcntl
 import subprocess
 import sys
 import re
+import stat
+import tempfile
+from pathlib import Path
 
 
 def run(*args):
     return subprocess.run(args, text=True, capture_output=True, check=False)
+
+
+def plan_space_resource_removal(contents, expected):
+    """Plan an exact, section-scoped DSM resource edit without writing it.
+
+    expected maps each resource section to its exact (key, value). All four
+    entries must be unique and match before any modified content is returned.
+    """
+    required = {"volume_id", "pool_id", "md_id", "pool_vg_id"}
+    if set(expected) != required or not isinstance(contents, str):
+        raise ValueError("incomplete DSM resource identity")
+    section, found, out = None, set(), []
+    seen_sections = set()
+    for line in contents.splitlines(keepends=True):
+        plain = line.rstrip("\r\n")
+        if re.fullmatch(r"\[[A-Za-z0-9_]+\]", plain):
+            section = plain[1:-1]
+            if section in seen_sections:
+                raise ValueError("duplicate DSM resource section: " + section)
+            seen_sections.add(section)
+        key, separator, value = plain.partition("=")
+        if section in required and separator and key == expected[section][0]:
+            if section in found or value != expected[section][1]:
+                raise ValueError("ambiguous or changed DSM resource identity: " + section)
+            found.add(section)
+            continue
+        out.append(line)
+    if found != required:
+        raise ValueError("DSM resource identity incomplete")
+    return "".join(out)
+
+
+def match_dsm_pool_identity(space_table, block, lvm):
+    """Resolve one single-RAID DSM pool by UUID; no devices are modified."""
+    if not isinstance(space_table, list) or not isinstance(block, dict) or not isinstance(lvm, dict):
+        raise ValueError("invalid DSM pool identity data")
+    vg, pv, lvs = lvm.get("vg"), lvm.get("pv"), lvm.get("lvs")
+    if not isinstance(vg, dict) or not isinstance(pv, dict) or not isinstance(lvs, list):
+        raise ValueError("incomplete LVM identity")
+    vg_name, vg_uuid = vg.get("vg_name"), vg.get("vg_uuid")
+    if not re.fullmatch(r"vg[0-9]+", vg_name or "") or not vg_uuid:
+        raise ValueError("invalid VG identity")
+    if block.get("vg_name") != vg_name or pv.get("vg_uuid") != vg_uuid:
+        raise ValueError("block and LVM identity differ")
+    matches = [entry for entry in space_table if isinstance(entry, dict) and entry.get("uuid") == vg_uuid]
+    if len(matches) != 1:
+        raise ValueError("DSM pool UUID missing or ambiguous")
+    pool = matches[0]
+    if pool.get("space_path") != "/dev/" + vg_name or pool.get("missing") is not False:
+        raise ValueError("DSM pool path or state is unsupported")
+    raids, volumes = pool.get("raids"), pool.get("volumes")
+    if not isinstance(raids, list) or len(raids) != 1 or not isinstance(volumes, list) or len(volumes) != 1:
+        raise ValueError("only one RAID and one volume are supported")
+    raid, volume = raids[0], volumes[0]
+    norm = lambda value: re.sub(r"[:-]", "", value or "").lower()
+    if not norm(raid.get("uuid")) or norm(raid.get("uuid")) != norm(block.get("raid_uuid")):
+        raise ValueError("DSM and RAID UUID differ")
+    volume_lvs = [lv for lv in lvs if lv.get("lv_uuid") == volume.get("uuid")]
+    if len(volume_lvs) != 1 or volume.get("dev_path") != "/dev/" + vg_name + "/" + volume_lvs[0].get("lv_name", ""):
+        raise ValueError("DSM and LV identity differ")
+    pool_id, fs_uuid = pool.get("id"), volume.get("fs_uuid")
+    md = raid.get("md_path", "")
+    if not re.fullmatch(r"reuse_[0-9]+", pool_id or "") or not re.fullmatch(r"/dev/md[0-9]+", md) or not fs_uuid:
+        raise ValueError("DSM resource identifier missing")
+    pool_number, md_number = pool_id.removeprefix("reuse_"), md.removeprefix("/dev/md")
+    volume_id = volume.get("id", "")
+    if not re.fullmatch(r"volume_[0-9]+", volume_id):
+        raise ValueError("DSM volume identifier missing")
+    return {"volume_id": (volume_id.removeprefix("volume_"), fs_uuid), "pool_id": (pool_number, "/dev/" + vg_name),
+            "md_id": (md_number, raid["uuid"]), "pool_vg_id": (pool_number, vg_uuid)}
+
+
+def plan_dsm_metadata_cleanup(contents, block, lvm):
+    """Build a verified in-memory edit for one DSM pool; never writes files."""
+    required = {"space_resource", "space_table", "pool_compatibility", "vspace_layer", "vg_backup"}
+    if set(contents) != required or any(not isinstance(value, str) for value in contents.values()):
+        raise ValueError("DSM management files missing")
+    try:
+        table = json.loads(contents["space_table"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("DSM space table is invalid JSON") from exc
+    expected = match_dsm_pool_identity(table, block, lvm)
+    vg_uuid = lvm["vg"]["vg_uuid"]
+    target = [item for item in table if isinstance(item, dict) and item.get("uuid") == vg_uuid]
+    if len(target) != 1:
+        raise ValueError("DSM target pool is ambiguous")
+    pool = target[0]
+    volume = pool["volumes"][0]
+    remaining = [item for item in table if item is not pool]
+    # Never delete another object's entry even if malformed JSON reuses IDs.
+    if any(isinstance(item, dict) and item.get("id") == pool["id"] for item in remaining):
+        raise ValueError("duplicate DSM pool ID")
+    compatibility_lines = contents["pool_compatibility"].splitlines(keepends=True)
+    compat_target = vg_uuid + "=yes"
+    if sum(line.rstrip("\r\n") == compat_target for line in compatibility_lines) != 1:
+        raise ValueError("DSM pool compatibility identity differs")
+    mapping_lines = contents["vspace_layer"].splitlines(keepends=True)
+    lv_uuid = volume["uuid"]
+    prefix = lv_uuid + '="SPACE:' + volume["dev_path"] + ","
+    suffix = ",REFERENCE:" + volume["mnt_path"] + '"'
+    matches = [line for line in mapping_lines if line.rstrip("\r\n").startswith(prefix)]
+    if len(matches) != 1 or not matches[0].rstrip("\r\n").endswith(suffix):
+        raise ValueError("DSM volume mapping differs")
+    backup_ids = re.findall(r'^\s*id\s*=\s*"([^"]+)"\s*$', contents["vg_backup"], re.M)
+    if not backup_ids or backup_ids[0] != vg_uuid:
+        raise ValueError("DSM VG backup identity differs")
+    return {"space_resource": plan_space_resource_removal(contents["space_resource"], expected),
+            "space_table": json.dumps(remaining, ensure_ascii=False, separators=(",", ":")),
+            "pool_compatibility": "".join(line for line in compatibility_lines if line.rstrip("\r\n") != compat_target),
+            "vspace_layer": "".join(line for line in mapping_lines if line != matches[0]),
+            "vg_backup": None}
+
+
+def plan_selected_pool_cleanup(data, loader, selected, contents):
+    """Resolve a complete, selected pool and its remaining system mirrors.
+
+    This is a read-only plan and must not be treated as permission to write.
+    A fresh inventory and management-file comparison are still required at
+    execution. Other configurations remain unsupported by this path.
+    """
+    if len(selected) != 1 or len(set(selected)) != 1:
+        raise ValueError("automatic pool cleanup requires one selected disk")
+    candidates = [candidate for candidate in data_pool_candidates(data, loader)
+                  if candidate["eligible_for_further_checks"]
+                  and {member["disk"] for member in candidate["members"]} == set(selected)]
+    if len(candidates) != 1:
+        raise ValueError("selected disk does not identify exactly one complete data pool")
+    pool_plan = data_pool_plan(data, loader, candidates[0]["vg_name"])
+    system_candidates = []
+    disk_by_name = {disk["device"]: disk for disk in data.get("disks", [])}
+    for group in data.get("raid_groups", []):
+        if not group.get("system_candidate"):
+            continue
+        members = group.get("members", [])
+        ext4_uuids = {sig.get("uuid") for member in members
+                      for sig in disk_by_name.get(member.get("disk"), {}).get("signatures", [])
+                      if sig.get("device") == member.get("partition") and sig.get("type") == "ext4"}
+        if len(ext4_uuids) == 1 and None not in ext4_uuids:
+            system_candidates.append((group.get("uuid"), next(iter(ext4_uuids))))
+    if len(system_candidates) != 1:
+        raise ValueError("DSM system RAID is missing or ambiguous")
+    system_uuid, filesystem_uuid = system_candidates[0]
+    mirrors = select_system_mirrors(data, system_uuid, filesystem_uuid, selected, loader)
+    edits = plan_dsm_metadata_cleanup(contents, pool_plan["block"], pool_plan["lvm"])
+    return {"pool": pool_plan, "system_uuid": system_uuid,
+            "filesystem_uuid": filesystem_uuid, "mirrors": mirrors, "edits": edits}
+
+
+def inspect_selected_pool_cleanup(data, loader, selected):
+    """Read DSM metadata through an explicitly read-only system mount."""
+    if len(selected) != 1:
+        raise ValueError("pool cleanup requires exactly one selected disk")
+    candidates = [candidate for candidate in data_pool_candidates(data, loader)
+                  if candidate["eligible_for_further_checks"]
+                  and {member["disk"] for member in candidate["members"]} == set(selected)]
+    if len(candidates) != 1:
+        raise ValueError("selected disk does not identify one complete data pool")
+    vg = candidates[0]["vg_name"]
+    if not re.fullmatch(r"vg[0-9]+", vg):
+        raise ValueError("invalid VG name")
+    disks = {disk["device"]: disk for disk in data["disks"]}
+    choices = []
+    for group in data["raid_groups"]:
+        if not group.get("system_candidate"):
+            continue
+        for member in group.get("members", []):
+            if member["disk"] in selected:
+                continue
+            disk = disks.get(member["disk"], {})
+            if any(sig.get("device") == member["partition"] and sig.get("type") == "ext4"
+                   for sig in disk.get("signatures", [])):
+                choices.append(member["partition"])
+    if not choices:
+        raise ValueError("surviving DSM system filesystem not found")
+    source = sorted(choices)[0]
+    holders = Path("/sys/class/block") / os.path.basename(source) / "holders"
+    if not holders.is_dir() or any(holders.iterdir()):
+        raise ValueError("system partition has active holders")
+    st = os.stat(source)
+    dev = "%d:%d" % (os.major(st.st_rdev), os.minor(st.st_rdev))
+    with open("/proc/self/mountinfo", encoding="utf-8") as stream:
+        if any(line.split()[2] == dev for line in stream if len(line.split()) > 2):
+            raise ValueError("system partition is mounted")
+    tmp = tempfile.mkdtemp(prefix="mshell-dsm-read-")
+    mounted = False
+    try:
+        mount = run("mount", "-t", "ext4", "-o", "ro,noload", source, tmp)
+        if mount.returncode:
+            raise RuntimeError("read-only DSM mount failed: " + mount.stderr.strip())
+        mounted = True
+        try:
+            root = Path(tmp)
+            paths = {"space_table": "var/lib/space/space_table",
+                     "space_resource": "var/lib/space/space_resource",
+                     "pool_compatibility": "var/lib/space/pool_compatibility",
+                     "vspace_layer": "etc/space/vspace_layer.conf",
+                     "vg_backup": "etc/lvm/backup/" + vg}
+            contents = {}
+            for key, path in paths.items():
+                target = root / path
+                resolved = target.resolve(strict=True)
+                if not resolved.is_relative_to(root) or not resolved.is_file():
+                    raise ValueError("unsafe DSM management file: " + path)
+                if resolved.stat().st_size > 4 * 1024 * 1024:
+                    raise ValueError("DSM management file too large: " + path)
+                contents[key] = resolved.read_text(encoding="utf-8")
+            plan = plan_selected_pool_cleanup(data, loader, selected, contents)
+            helper_path = Path(__file__).with_name("dsm-btrfs-readonly.py")
+            spec = importlib.util.spec_from_file_location("mshell_dsm_runtime", helper_path)
+            if spec is None or spec.loader is None:
+                raise ValueError("DSM runtime helper unavailable")
+            helper = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(helper)
+            with tempfile.TemporaryDirectory(prefix="mshell-runtime-check-") as runtime_tmp:
+                cache, manifest = helper.discover_installed_cache(
+                    Path("/home/tc/custom-module"), root, Path(runtime_tmp) / "runtime")
+                hashes = manifest.get("storage_sha256")
+                if not isinstance(hashes, dict) or set(hashes) != set(helper.STORAGE_TOOLS):
+                    raise ValueError("DSM Mini PAT lacks verified storage tools")
+                for name in helper.STORAGE_TOOLS:
+                    folder = "usr/sbin" if name in ("mdadm", "e2fsck", "debugfs") else "usr/lib"
+                    installed = (root / folder / name).resolve(strict=True)
+                    if not installed.is_relative_to(root) or helper.file_hash(installed) != hashes[name]:
+                        raise ValueError("DSM installed storage tool differs: " + name)
+                plan["runtime_cache"] = str(cache)
+                plan["runtime_cache_sha256"] = helper.file_hash(cache)
+                plan["runtime_version"] = manifest["version"]
+            plan["source"] = source
+            # Required to detect unrelated concurrent management-file changes
+            # before staging. These bytes are evidence only, not a backup.
+            plan["originals"] = contents
+            mirrors = []
+            for member in plan["mirrors"]:
+                disk = disks[member["disk"]]
+                if disk.get("diskseq") is None:
+                    raise ValueError("system mirror disk sequence unavailable")
+                st = os.stat(member["partition"])
+                mirrors.append({"partition": member["partition"], "disk": member["disk"],
+                                "diskseq": disk["diskseq"], "major_minor": "%d:%d" % (os.major(st.st_rdev), os.minor(st.st_rdev))})
+            plan["mirror_identity"] = mirrors
+            return plan
+        finally:
+            unmount = run("umount", tmp)
+            if unmount.returncode:
+                raise RuntimeError("read-only DSM unmount failed: " + unmount.stderr.strip())
+            mounted = False
+    finally:
+        if not mounted:
+            os.rmdir(tmp)
+
+
+def selected_pool_cleanup(data, loader, selected):
+    """Return an optional cleanup plan only for a complete selected pool."""
+    if len(selected) != 1:
+        return None
+    candidates = [candidate for candidate in data_pool_candidates(data, loader)
+                  if candidate["eligible_for_further_checks"]
+                  and {member["disk"] for member in candidate["members"]} == set(selected)]
+    if len(candidates) > 1:
+        raise ValueError("selected disk belongs to multiple candidate pools")
+    return inspect_selected_pool_cleanup(data, loader, selected) if candidates else None
+
+
+def execute_pool_cleanup(plan, loader, selected):
+    """Stage DSM metadata and update remaining mirrors; no automatic rollback."""
+    module_path = Path(__file__).with_name("dsm-mirror-transaction.py")
+    spec = importlib.util.spec_from_file_location("mshell_mirror_transaction", module_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("system mirror helper unavailable")
+    mirror = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mirror)
+    fresh = inspect_selected_pool_cleanup(inventory(), loader, selected)
+    if fresh != plan:
+        raise RuntimeError("pool or system identity changed before staging")
+    vg = plan["pool"]["block"]["vg_name"]
+    paths = {"space_table": "var/lib/space/space_table",
+             "space_resource": "var/lib/space/space_resource",
+             "pool_compatibility": "var/lib/space/pool_compatibility",
+             "vspace_layer": "etc/space/vspace_layer.conf",
+             "vg_backup": "etc/lvm/backup/" + vg}
+    devices = [entry["partition"] for entry in plan["mirror_identity"]]
+    selected_disk = plan["pool"]["block"]["disk"]["device"]
+    selected_seq = plan["pool"]["block"]["diskseq"]
+    def recheck():
+        if disk_sequence(selected_disk) != selected_seq:
+            raise RuntimeError("selected disk changed")
+        with open("/proc/self/mountinfo", encoding="utf-8") as stream:
+            mounted = {line.split()[2] for line in stream if len(line.split()) > 2}
+        with open("/proc/swaps", encoding="utf-8") as stream:
+            for line in list(stream)[1:]:
+                name = line.split()[0] if line.split() else ""
+                if name:
+                    swap = os.stat(name)
+                    mounted.add("%d:%d" % (os.major(swap.st_rdev), os.minor(swap.st_rdev)))
+        for entry in plan["mirror_identity"]:
+            if disk_sequence(entry["disk"]) != entry["diskseq"]:
+                raise RuntimeError("system mirror disk changed")
+            st = os.stat(entry["partition"])
+            dev = "%d:%d" % (os.major(st.st_rdev), os.minor(st.st_rdev))
+            holders = Path("/sys/class/block") / os.path.basename(entry["partition"]) / "holders"
+            if (not stat.S_ISBLK(st.st_mode) or dev != entry["major_minor"] or dev in mounted
+                    or not holders.is_dir() or any(holders.iterdir())):
+                raise RuntimeError("system mirror identity or usage changed")
+    recheck()
+    helper_path = Path(__file__).with_name("dsm-btrfs-readonly.py")
+    helper_spec = importlib.util.spec_from_file_location("mshell_dsm_runtime", helper_path)
+    if helper_spec is None or helper_spec.loader is None:
+        raise RuntimeError("DSM runtime helper unavailable")
+    helper = importlib.util.module_from_spec(helper_spec)
+    helper_spec.loader.exec_module(helper)
+    cache = Path(plan["runtime_cache"])
+    if cache.is_symlink() or helper.file_hash(cache) != plan["runtime_cache_sha256"]:
+        raise RuntimeError("DSM runtime cache changed")
+    print("Preparing DSM metadata changes on a temporary filesystem copy...", flush=True)
+    with tempfile.TemporaryDirectory(prefix="mshell-runtime-") as temp:
+        runtime = Path(temp) / "runtime"
+        manifest = helper.extract_cached_runtime(cache, plan["runtime_version"], runtime)
+        if "storage_sha256" not in manifest:
+            raise RuntimeError("DSM storage tools unavailable")
+        checker = [str(runtime / "ld-linux-x86-64.so.2"), "--library-path", str(runtime), str(runtime / "e2fsck")]
+        size, changes = mirror.stage_mirror_changes(devices, paths, plan["originals"], plan["edits"], checker)
+    if inspect_selected_pool_cleanup(inventory(), loader, selected) != plan:
+        raise RuntimeError("pool or system identity changed during staging")
+    print("Writing DSM metadata to %s system mirrors; no automatic rollback." % len(devices), flush=True)
+    written = mirror.apply_verified_changes(devices, changes, size, recheck)
+    print("Verified system mirror blocks: %s" % written, flush=True)
+
+
+def select_system_mirrors(data, system_uuid, filesystem_uuid, selected_disks, loader):
+    """Identify surviving system RAID members; produces no write authority."""
+    def normalized(value):
+        return re.sub(r"[:-]", "", value or "").lower()
+    if (not re.fullmatch(r"[0-9a-f]{32}", normalized(system_uuid)) or
+            not re.fullmatch(r"[0-9a-f]{32}", normalized(filesystem_uuid))):
+        raise ValueError("invalid system RAID or filesystem UUID")
+    groups = [g for g in data.get("raid_groups", [])
+              if normalized(g.get("uuid")) == normalized(system_uuid)]
+    if len(groups) != 1:
+        raise ValueError("system RAID missing or ambiguous")
+    group = groups[0]
+    members = group.get("members", [])
+    slots = [member.get("member_uuid") for member in members]
+    if (not group.get("system_candidate") or group.get("member_status") != "complete"
+            or group.get("inconsistent") or not group.get("expected")
+            or int(group["expected"]) != len(members) or None in slots
+            or len(set(slots)) != len(slots)):
+        raise ValueError("system RAID membership incomplete or ambiguous")
+    disks = {disk["device"]: disk for disk in data.get("disks", [])}
+    result = []
+    for member in members:
+        disk = disks.get(member.get("disk"))
+        part = member.get("partition")
+        if not disk or disk.get("errors") or disk.get("unverified_raid") or part not in disk.get("partitions", []):
+            raise ValueError("system member not independently verified")
+        signatures = [sig for sig in disk.get("signatures", []) if sig.get("device") == part]
+        ext = [sig for sig in signatures if sig.get("type") == "ext4"]
+        raids = [sig for sig in signatures if sig.get("type") == "linux_raid_member"]
+        if (len(ext) != 1 or ext[0].get("uuid") != filesystem_uuid or len(raids) != 1
+                or normalized(raids[0].get("uuid")) != normalized(system_uuid)):
+            raise ValueError("system filesystem or RAID signature differs")
+        if member["disk"] not in selected_disks:
+            if os.path.realpath(member["disk"]) == os.path.realpath(loader):
+                raise ValueError("loader disk is a system member")
+            result.append(member)
+    if len(result) < 2:
+        raise ValueError("fewer than two system mirrors remain after selection")
+    return result
 
 
 def disk_sequence(device):
@@ -193,6 +564,161 @@ def inventory():
 
 def identity(disk):
     return {key: disk.get(key) for key in ("device", "major_minor", "size", "model", "serial", "transport")}
+
+
+def data_pool_candidates(data, loader):
+    """Read-only candidates; never infer system partition safety from a number."""
+    loader = validate_loader(loader, data)
+    if data.get("lvm_inspection") != "ok":
+        raise RuntimeError("LVM inspection failed")
+    disks = {d["device"]: d for d in data["disks"]}
+    result = []
+    for view in data["views"]:
+        vg = view.get("vg_name")
+        if not vg or view.get("kind") == "system_candidate":
+            continue
+        groups = [g for g in data["raid_groups"] if g["uuid"] in view["raid_uuids"]]
+        problems = []
+        if not groups or len(groups) != len(view["raid_uuids"]):
+            problems.append("RAID relationship incomplete")
+        for group in groups:
+            if (group.get("system_candidate") or group.get("member_status") != "complete"
+                    or not group.get("members") or not group.get("active_device")
+                    or group.get("vg_name") != vg):
+                problems.append("RAID not fully verified and active")
+            for member in group["members"]:
+                disk = disks.get(member["disk"])
+                part = member["partition"]
+                if (not disk or os.path.realpath(member["disk"]) == loader
+                        or disk["errors"] or disk["unverified_raid"]
+                        or part not in disk["partitions"]):
+                    problems.append("member identity or safety not verified")
+                    continue
+                sigs = [s for s in disk["signatures"] if s["device"] == part]
+                if (len(sigs) != 1 or sigs[0].get("type") != "linux_raid_member"):
+                    problems.append("data member has unexpected signatures")
+                overlaps = [g for g in data["raid_groups"] if g["uuid"] != group["uuid"]
+                            and any(m["partition"] == part for m in g["members"])]
+                if overlaps:
+                    problems.append("data member overlaps another array")
+        result.append({"vg_name": vg, "raid_uuids": view["raid_uuids"],
+                       "members": [m for g in groups for m in g["members"]],
+                       "eligible_for_further_checks": not problems,
+                       "problems": sorted(set(problems))})
+    return result
+
+
+def run_data_pool_steps(steps, recheck, execute):
+    """Execute an independently validated plan; stop and report partial work."""
+    completed = []
+    for index, step in enumerate(steps):
+        try:
+            recheck(step, tuple(completed))
+            execute(step)
+        except Exception as exc:
+            pending = [s["name"] for s in steps[index + 1:]]
+            raise RuntimeError(
+                "data pool cleanup stopped; completed=" + ", ".join(completed)
+                + "; failed or partially processed=" + step["name"]
+                + "; not processed=" + ", ".join(pending)
+                + "; reason=" + str(exc)
+            ) from exc
+        completed.append(step["name"])
+    return completed
+
+
+def data_pool_commands(vg, md, member, lv_names):
+    """Construct the restricted single-array cleanup sequence; does not execute it."""
+    if not re.fullmatch(r"vg[0-9]+", vg):
+        raise RuntimeError("invalid VG name")
+    if not re.fullmatch(r"/dev/md[0-9]+", md):
+        raise RuntimeError("invalid RAID device")
+    if not re.fullmatch(r"/dev/(?:sd[a-z]+[0-9]+|nvme[0-9]+n[0-9]+p[0-9]+|mmcblk[0-9]+p[0-9]+)", member):
+        raise RuntimeError("invalid member partition")
+    if not lv_names or len(lv_names) != len(set(lv_names)):
+        raise RuntimeError("invalid LV list")
+    if any(not re.fullmatch(r"[A-Za-z0-9_+][A-Za-z0-9_.+-]*", name) for name in lv_names):
+        raise RuntimeError("invalid LV name")
+    steps = [{"name": "deactivate " + vg, "argv": ["vgchange", "-an", "--", vg]}]
+    steps.extend({"name": "remove LV " + name,
+                  "argv": ["lvremove", "--devices", md, "-y", "/dev/" + vg + "/" + name]}
+                 for name in lv_names)
+    steps.extend([
+        {"name": "remove VG", "argv": ["vgremove", "--devices", md, "-y", vg]},
+        {"name": "remove PV", "argv": ["pvremove", "--devices", md, "-y", md]},
+        {"name": "stop RAID", "argv": ["mdadm", "--stop", md]},
+        {"name": "remove RAID superblock", "argv": ["mdadm", "--zero-superblock", member]},
+    ])
+    return steps
+
+
+def data_pool_identity(data, loader, vg):
+    """Capture a fail-closed, read-only identity for one complete data pool."""
+    candidates = [item for item in data_pool_candidates(data, loader)
+                  if item["vg_name"] == vg]
+    if len(candidates) != 1 or not candidates[0]["eligible_for_further_checks"]:
+        raise RuntimeError("data pool is missing, ambiguous or not fully verified")
+    candidate = candidates[0]
+    groups = [group for group in data["raid_groups"]
+              if group["uuid"] in candidate["raid_uuids"]]
+    if len(groups) != 1 or len(groups[0]["members"]) != 1:
+        raise RuntimeError("only single-array single-member pools are supported")
+    group = groups[0]
+    member = group["members"][0]
+    disk = next(d for d in data["disks"] if d["device"] == member["disk"])
+    if disk.get("diskseq") is None or not member.get("member_uuid"):
+        raise RuntimeError("disk or RAID member identity unavailable")
+    return {"vg_name": vg, "raid_uuid": group["uuid"],
+            "raid_device": group["active_device"], "member": member,
+            "disk": identity(disk), "diskseq": disk["diskseq"]}
+
+
+def data_pool_lvm_identity(vg, md):
+    """Capture VG, PV and LV identities without changing the devices."""
+    def rows(command, key, columns):
+        result = run(command, "--reportformat", "json", "-o", columns)
+        if result.returncode:
+            raise RuntimeError(command + " inspection failed: " + result.stderr.strip())
+        try:
+            return [{k: v.strip() if isinstance(v, str) else v for k, v in item.items()}
+                    for report in json.loads(result.stdout)["report"]
+                    for item in report.get(key, [])]
+        except (ValueError, KeyError, TypeError) as exc:
+            raise RuntimeError(command + " returned invalid JSON") from exc
+    vg_rows = [row for row in rows("vgs", "vg", "vg_name,vg_uuid,pv_count,lv_count")
+               if row.get("vg_name") == vg]
+    pv_rows = [row for row in rows("pvs", "pv", "pv_name,pv_uuid,vg_name,vg_uuid")
+               if row.get("vg_name") == vg]
+    lv_rows = [row for row in rows("lvs", "lv", "vg_name,lv_name,lv_uuid,lv_attr")
+               if row.get("vg_name") == vg]
+    if (len(vg_rows) != 1 or len(pv_rows) != 1 or not lv_rows
+            or os.path.realpath(pv_rows[0].get("pv_name", "")) != os.path.realpath(md)
+            or not vg_rows[0].get("vg_uuid") or not pv_rows[0].get("pv_uuid")
+            or pv_rows[0].get("vg_uuid") != vg_rows[0]["vg_uuid"]
+            or any(not row.get("lv_uuid") or not row.get("lv_name") for row in lv_rows)
+            or int(vg_rows[0]["pv_count"]) != 1
+            or int(vg_rows[0]["lv_count"]) != len(lv_rows)):
+        raise RuntimeError("LVM pool identity incomplete or unsupported")
+    return {"vg": vg_rows[0], "pv": pv_rows[0],
+            "lvs": sorted(lv_rows, key=lambda row: row["lv_name"])}
+
+
+def data_pool_plan(data, loader, vg):
+    """Build a read-only single-member plan; no cleanup is performed."""
+    block = data_pool_identity(data, loader, vg)
+    lvm = data_pool_lvm_identity(vg, block["raid_device"])
+    commands = data_pool_commands(vg, block["raid_device"],
+                                  block["member"]["partition"],
+                                  [row["lv_name"] for row in lvm["lvs"]])
+    return {"version": 1, "loader": os.path.realpath(loader),
+            "block": block, "lvm": lvm, "commands": commands}
+
+
+def recheck_data_pool_plan(plan, data, loader):
+    """Reject any change before executing the first destructive operation."""
+    current = data_pool_plan(data, loader, plan["block"]["vg_name"])
+    if current != plan:
+        raise RuntimeError("data pool identity changed; rebuild plan")
 
 
 def validate_loader(loader, inventory_data):
@@ -432,8 +958,10 @@ def main():
             chosen = checked_plan(data, loader, args, recovery=recovery, scope=scope)
             related = [group for group in data["raid_groups"]
                        if any(member["disk"] in args for member in group["members"])]
+            cleanup = selected_pool_cleanup(data, loader, args) if recovery else None
             print(json.dumps({"version": 1, "recovery": recovery, "scope": scope, "loader": os.path.realpath(loader),
                               "disks": chosen, "raid_groups": related,
+                              "pool_cleanup": cleanup,
                               "deactivation": deactivation_plan(data, chosen) if recovery else {"arrays": [], "vgs": []}}, ensure_ascii=False, indent=2))
             return
         if len(sys.argv) != 4:
@@ -451,6 +979,11 @@ def main():
         if old != fresh or plan.get("raid_groups") != related:
             raise RuntimeError("device identity or configuration changed; rescan")
         if recovery:
+            cleanup = selected_pool_cleanup(data, loader, requested)
+            if cleanup != plan.get("pool_cleanup"):
+                raise RuntimeError("DSM pool cleanup plan changed; rescan")
+            if cleanup is not None:
+                execute_pool_cleanup(cleanup, loader, requested)
             deactivate_selected(data, fresh, plan.get("deactivation"))
         initialize_many(fresh)
 

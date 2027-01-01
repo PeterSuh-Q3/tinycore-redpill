@@ -4276,13 +4276,20 @@ function diskInitializeMenu() {
     fi
     if jq -e '(.deactivation.arrays | length > 0) or (.deactivation.vgs | length > 0)' "$temp_dir/plan.json" >/dev/null; then
       desc="$(jq -r '"LVM: " + (.deactivation.vgs | join(", ")) + "\nRAID: " + (.deactivation.arrays | join(", ")) + "\n" + ([.disks[].device] | join(", "))' "$temp_dir/plan.json")" || continue
+      if jq -e '.pool_cleanup != null' "$temp_dir/plan.json" >/dev/null; then
+        desc+=$'\n\n'"$(gettext 'tcrp' 'DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided.')"
+      fi
       dialog --title "$title" --cr-wrap --defaultno --yesno "$(gettext 'tcrp' 'Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure.')\n$desc" 0 0 || continue
     fi
     sudo -n python3 "$tool" recovery-apply "$loader_path" "$temp_dir/plan.json" >"$temp_dir/result" 2>&1
     plan_status=$?
     if [ "$plan_status" -eq 0 ]; then
       result="$(gettext 'tcrp' 'Initialization completed. Unrecognized residual metadata may remain.')"
-      result+=$'\n\n'"$(gettext 'tcrp' 'If the disks belonged to a storage pool, check DSM Storage Manager for remaining pool or volume entries. Remove obsolete entries there after checking dependencies and backups. Alpine initialization does not remove DSM pool configuration.')"
+      if jq -e '.pool_cleanup != null' "$temp_dir/plan.json" >/dev/null; then
+        result+=$'\n\n'"$(gettext 'tcrp' 'After initialization, verify the storage pool and system status in DSM.')"
+      else
+        result+=$'\n\n'"$(gettext 'tcrp' 'If the disks belonged to a storage pool, check DSM Storage Manager for remaining pool or volume entries. Remove obsolete entries there after checking dependencies and backups. Alpine initialization does not remove DSM pool configuration.')"
+      fi
     else
       result="$(gettext 'tcrp' 'Initialization stopped or partially failed. Review the per-device output; do not assume all disks were processed.')"
     fi

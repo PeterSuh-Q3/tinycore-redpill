@@ -5680,7 +5680,7 @@ function mshellBindPatExtraction() {
 }
 
 function mshellCacheMiniPat() {
-    python3 /home/tc/tools/dsm-btrfs-readonly.py loader-cache "$1" "$2" "${MSHELL_PAT_RECEIPT:-null}"
+    python3 /home/tc/tools/dsm-btrfs-readonly.py loader-cache "$1" "$2" "${MSHELL_PAT_RECEIPT:-null}" "$configfile_loader" "$MODEL" "${TARGET_VERSION}-${TARGET_REVISION}-0" /home/tc/synoxtract
 }
 
 function processpat() {

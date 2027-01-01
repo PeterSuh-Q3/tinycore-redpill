@@ -1373,3 +1373,11 @@ msgstr "DSM PAT のダウンロードと読み取り専用検査には数分か�
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "選択したディスクは Btrfs ボリュームに属します。初期化前に読み取り専用検査を実行しますか？"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "残るミラー上の DSM システム情報を変更します。障害や停電により DSM が起動できなくなったり、データが失われる場合があります。自動バックアップや復元は行いません。"
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "初期化後、DSM でストレージプールとシステムの状態を確認してください。"

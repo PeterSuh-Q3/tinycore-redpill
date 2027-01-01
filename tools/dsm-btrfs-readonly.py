@@ -18,6 +18,9 @@ from urllib.parse import urlsplit
 
 FILES = ("btrfs", "ld-linux-x86-64.so.2", "libuuid.so.1", "libblkid.so.1",
          "libz.so.1", "liblzo2.so.2", "libc.so.6")
+# Optional extension: legacy bundles remain usable for Btrfs inspection.
+STORAGE_TOOLS = ("mdadm", "e2fsck", "debugfs", "libext2fs.so.2",
+                 "libcom_err.so.2", "libe2p.so.2", "libss.so.2")
 VERSION_KEYS = ("majorversion", "minorversion", "micro", "buildnumber", "smallfixnumber")
 # Cross-platform permission is evidence-specific. U0 90080 samples share the
 # btrfs binary and passed readonly checks with their own libraries on x86_64.
@@ -129,6 +132,16 @@ def validate_bundle(root, manifest):
         if (not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected)
                 or path.is_symlink() or not path.is_file() or file_hash(path) != expected):
             raise ValueError("runtime file mismatch: " + name)
+    extra = manifest.get("storage_sha256")
+    if extra is not None:
+        if not isinstance(extra, dict) or set(extra) != set(STORAGE_TOOLS):
+            raise ValueError("incomplete DSM storage tool bundle")
+        for name in STORAGE_TOOLS:
+            path = root / name
+            digest = extra[name]
+            if (not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    or path.is_symlink() or not path.is_file() or file_hash(path) != digest):
+                raise ValueError("storage tool mismatch: " + name)
     return True
 
 
@@ -227,8 +240,12 @@ def prepare_runtime_bundle(hda1, expected_version, destination, metadata):
         with tarfile.open(hda1, "r:*") as archive:
             for name in FILES:
                 extract_regular(archive, ("usr/sbin/" if name == "btrfs" else "usr/lib/") + name, staging / name)
+            for name in STORAGE_TOOLS:
+                source = ("usr/sbin/" if name in ("mdadm", "e2fsck", "debugfs") else "usr/lib/") + name
+                extract_regular(archive, source, staging / name)
         manifest = {"schema": 1, "version": expected_version, "source": metadata,
-                    "sha256": {name: file_hash(staging / name) for name in FILES}}
+                    "sha256": {name: file_hash(staging / name) for name in FILES},
+                    "storage_sha256": {name: file_hash(staging / name) for name in STORAGE_TOOLS}}
         validate_bundle(staging, manifest)
         (staging / "manifest.json").write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
         if destination.exists():
@@ -242,7 +259,7 @@ NET = "usr/lib/modules/netconsole.ko"
 CATALOG = Path("/home/tc/redpill-load/config/pats.json")
 
 
-def create_mini_pat(source, bundle, destination, net=None):
+def create_mini_pat(source, bundle, destination, net=None, replace_runtime=False):
     """Copy verified loader essentials and a verified runtime to a new tar."""
     manifest_path = bundle / "manifest.json"
     if manifest_path.is_symlink() or not manifest_path.is_file():
@@ -257,8 +274,12 @@ def create_mini_pat(source, bundle, destination, net=None):
             name = entry.name[2:] if entry.name.startswith("./") else entry.name
             if name in ("", "."):
                 continue
-            if name.startswith("/") or ".." in Path(name).parts or name == "mshell-btrfs" or name.startswith("mshell-btrfs/"):
+            if name.startswith("/") or ".." in Path(name).parts:
                 raise ValueError("unsafe or existing Btrfs entry in mini PAT: " + name)
+            if name == "mshell-btrfs" or name.startswith("mshell-btrfs/"):
+                if replace_runtime:
+                    continue
+                raise ValueError("existing Btrfs entry in mini PAT: " + name)
             if name in {item[0] for item in preserved}:
                 raise ValueError("duplicate mini PAT entry: " + name)
             if not (entry.isfile() or entry.isdir() or entry.issym() or entry.islnk()):
@@ -282,7 +303,7 @@ def create_mini_pat(source, bundle, destination, net=None):
                         output.addfile(entry, archive.extractfile(entry) if entry.isfile() else None)
                     if net and NET not in mapping:
                         output.add(net, arcname="./" + NET, recursive=False)
-                    for name in (*FILES, "manifest.json"):
+                    for name in (*FILES, *(STORAGE_TOOLS if "storage_sha256" in manifest else ()), "manifest.json"):
                         output.add(bundle / name, arcname="./mshell-btrfs/" + name, recursive=False)
             except BaseException:
                 destination.unlink(missing_ok=True)
@@ -304,7 +325,13 @@ def extract_cached_runtime(mini_pat, expected_version, destination):
                 if names.count(member) != 1:
                     raise ValueError("missing or duplicate cached runtime member: " + name)
                 extract_regular(archive, member, staging / name)
-        manifest = json.loads((staging / "manifest.json").read_text(encoding="utf-8"))
+            manifest = json.loads((staging / "manifest.json").read_text(encoding="utf-8"))
+            if "storage_sha256" in manifest:
+                for name in STORAGE_TOOLS:
+                    member = "mshell-btrfs/" + name
+                    if names.count(member) != 1:
+                        raise ValueError("missing or duplicate cached storage tool: " + name)
+                    extract_regular(archive, member, staging / name)
         if manifest.get("version") != expected_version:
             raise ValueError("cached runtime DSM version mismatch")
         validate_bundle(staging, manifest)
@@ -358,6 +385,10 @@ def build_mini(source, target, hda, provenance, installed=None):
                 raise ValueError("missing loader files")
         net = None
         if hda:
+            if any(name == "mshell-btrfs" or name.startswith("mshell-btrfs/") for name in names):
+                # Validate the old runtime before replacing it; never trust an
+                # unverified cache merely because the new PAT is genuine.
+                extract_cached_runtime(source, identity, work / "old-runtime")
             manifest = prepare_runtime_bundle(hda, identity, bundle, provenance)
             if installed:
                 validate_against_installed(bundle, manifest, installed)
@@ -370,7 +401,7 @@ def build_mini(source, target, hda, provenance, installed=None):
         with tempfile.TemporaryDirectory(dir=target.parent) as stage:
             mini = Path(stage) / "new.pat"
             if hda:
-                create_mini_pat(source, bundle, mini, net)
+                create_mini_pat(source, bundle, mini, net, replace_runtime=True)
             else:
                 shutil.copyfile(source, mini)
             restored = extract_cached_runtime(mini, identity, work / "verify")
@@ -386,13 +417,31 @@ def build_mini(source, target, hda, provenance, installed=None):
                 publish_noreplace(mini, target)
 
 
-def loader_cache(source, target, receipt):
+def loader_cache(source, target, receipt, config_path=None, model=None, release=None, extractor=None):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         with tarfile.open(source) as archive:
             members = {m.name.removeprefix("./"): m for m in archive}
             if "hda1.tgz" not in members:
-                return build_mini(source, target, None, None)
+                old_version = work / "old-version"
+                extract_regular(archive, "VERSION", old_version)
+                old_identity = version(old_version)
+                old_bundle = work / "old-bundle"
+                old_manifest = extract_cached_runtime(source, old_identity, old_bundle)
+                if "storage_sha256" in old_manifest:
+                    return build_mini(source, target, None, None)
+                if not all((config_path, model, release, extractor)):
+                    raise ValueError("legacy Mini PAT requires verified original PAT to add storage tools")
+                pat = work / "original.pat"
+                config = json.loads(Path(config_path).read_text(encoding="utf-8"))
+                provenance = download_pat_from_config(config, model, release, pat)
+                extracted = work / "original"
+                extracted.mkdir()
+                call(extractor, "-i", str(pat), "-d", str(extracted), "-f", "VERSION", "hda1.tgz")
+                new_identity = version(extracted / "VERSION")
+                if any(old_identity[k] != new_identity[k] for k in ("majorversion", "minorversion", "micro", "buildnumber")):
+                    raise ValueError("original PAT and Mini PAT version differ")
+                return build_mini(source, target, extracted / "hda1.tgz", provenance)
             hda = work / "hda1.tgz"
             with archive.extractfile(members["hda1.tgz"]) as stream, hda.open("xb") as out:
                 shutil.copyfileobj(stream, out)
@@ -464,7 +513,9 @@ def prepare_cache_from_installed(cache_dir, installed_root, config_path, extract
 
 def main():
     if sys.argv[1:2] == ["loader-cache"]:
-        loader_cache(Path(sys.argv[2]), Path(sys.argv[3]), json.loads(sys.argv[4]))
+        if len(sys.argv) not in (5, 9):
+            raise ValueError("loader-cache requires source, target, receipt and optional config, model, release, extractor")
+        loader_cache(Path(sys.argv[2]), Path(sys.argv[3]), json.loads(sys.argv[4]), *sys.argv[5:])
         return 0
     p = argparse.ArgumentParser()
     p.add_argument("--pat", type=Path)

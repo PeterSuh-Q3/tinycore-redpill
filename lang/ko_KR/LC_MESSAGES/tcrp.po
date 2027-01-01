@@ -1376,3 +1376,11 @@ msgstr "DSM PAT 다운로드와 읽기 전용 검사에는 몇 분이 걸릴 수
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "선택한 디스크가 Btrfs 볼륨에 속합니다. 초기화 전에 읽기 전용 검사를 실행하시겠습니까?"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "남아 있는 미러의 DSM 시스템 관리 정보가 변경됩니다. 오류나 전원 중단으로 DSM이 부팅되지 않거나 데이터가 손실될 수 있습니다. 자동 백업이나 복원은 제공되지 않습니다."
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "초기화 후 DSM에서 스토리지 풀과 시스템 상태를 확인하십시오."

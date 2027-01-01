@@ -1373,3 +1373,11 @@ msgstr "A DSM PAT letöltése és az ellenőrzés több percig is eltarthat."
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "A kiválasztott lemez Btrfs-kötethez tartozik. Futtat írásvédett ellenőrzést az inicializálás előtt?"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "A megmaradó tükrök DSM-rendszermetaadatai módosulnak. Hiba vagy áramszünet megakadályozhatja a DSM indulását vagy adatvesztést okozhat. Automatikus mentés és visszaállítás nincs."
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "Inicializálás után ellenőrizze a tárolókészletet és a rendszer állapotát a DSM-ben."

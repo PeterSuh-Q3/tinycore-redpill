@@ -13,6 +13,85 @@ spec.loader.exec_module(tool)
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_extended_cache_roundtrip_and_legacy_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = root / "bundle"
+            bundle.mkdir()
+            for name in (*tool.FILES, *tool.STORAGE_TOOLS):
+                (bundle / name).write_bytes(name.encode())
+            manifest = {"schema": 1, "version": {"buildnumber": "90080"},
+                        "sha256": {n: tool.file_hash(bundle / n) for n in tool.FILES},
+                        "storage_sha256": {n: tool.file_hash(bundle / n) for n in tool.STORAGE_TOOLS}}
+            (bundle / "manifest.json").write_text(__import__("json").dumps(manifest))
+            source = root / "base.tar"
+            with tarfile.open(source, "w") as archive:
+                for name in tool.ESSENTIAL:
+                    item = tarfile.TarInfo(name)
+                    item.size = 1
+                    archive.addfile(item, io.BytesIO(b"x"))
+            mini = root / "mini.pat"
+            tool.create_mini_pat(source, bundle, mini)
+            restored = root / "restored"
+            result = tool.extract_cached_runtime(mini, manifest["version"], restored)
+            self.assertEqual(result["storage_sha256"], manifest["storage_sha256"])
+            self.assertEqual((restored / "mdadm").read_bytes(), b"mdadm")
+            (restored / "debugfs").write_bytes(b"bad")
+            with self.assertRaises(ValueError):
+                tool.validate_bundle(restored, result)
+
+    def test_replacing_runtime_preserves_loader_and_netconsole(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base, bundle = root / "base.tar", root / "bundle"
+            bundle.mkdir()
+            for name in tool.FILES:
+                (bundle / name).write_bytes(name.encode())
+            manifest = {"schema": 1, "version": {"buildnumber": "90080"},
+                        "sha256": {n: tool.file_hash(bundle / n) for n in tool.FILES}}
+            (bundle / "manifest.json").write_text(__import__("json").dumps(manifest))
+            with tarfile.open(base, "w") as archive:
+                for name in (*tool.ESSENTIAL, tool.NET, "extra-loader-data"):
+                    item = tarfile.TarInfo(name)
+                    item.size = 1
+                    archive.addfile(item, io.BytesIO(b"x"))
+            old, new = root / "old.pat", root / "new.pat"
+            tool.create_mini_pat(base, bundle, old)
+            for name in tool.STORAGE_TOOLS:
+                (bundle / name).write_bytes(name.encode())
+            manifest["storage_sha256"] = {n: tool.file_hash(bundle / n) for n in tool.STORAGE_TOOLS}
+            (bundle / "manifest.json").write_text(__import__("json").dumps(manifest))
+            tool.create_mini_pat(old, bundle, new, replace_runtime=True)
+            tool.extract_cached_runtime(new, manifest["version"], root / "restored")
+            with tarfile.open(new) as archive:
+                self.assertEqual(archive.extractfile("./extra-loader-data").read(), b"x")
+                self.assertEqual(archive.extractfile("./" + tool.NET).read(), b"x")
+
+    def test_legacy_loader_cache_requires_verified_original(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base, bundle = root / "base.tar", root / "bundle"
+            bundle.mkdir()
+            for name in tool.FILES:
+                (bundle / name).write_bytes(name.encode())
+            identity = dict(majorversion="7", minorversion="4", micro="1", buildnumber="90080", smallfixnumber="0")
+            manifest = {"schema": 1, "version": identity,
+                        "sha256": {n: tool.file_hash(bundle / n) for n in tool.FILES}}
+            (bundle / "manifest.json").write_text(__import__("json").dumps(manifest))
+            with tarfile.open(base, "w") as archive:
+                for name in tool.ESSENTIAL:
+                    data = ("\n".join(k + '="' + v + '"' for k, v in identity.items()) + "\n").encode() if name == "VERSION" else b"x"
+                    item = tarfile.TarInfo(name)
+                    item.size = len(data)
+                    archive.addfile(item, io.BytesIO(data))
+            old = root / "old.pat"
+            tool.create_mini_pat(base, bundle, old)
+            before = old.read_bytes()
+            with self.assertRaisesRegex(ValueError, "verified original PAT"):
+                tool.loader_cache(old, root / "result.pat", None)
+            self.assertEqual(old.read_bytes(), before)
+            self.assertFalse((root / "result.pat").exists())
+
     def test_installed_runtime_is_an_independent_cache_baseline(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -86,8 +165,8 @@ class ArchiveTests(unittest.TestCase):
             root = Path(tmp)
             archive = root / "hda1.tgz"
             with tarfile.open(archive, "w:gz") as t:
-                for name in tool.FILES:
-                    path = ("usr/sbin/" if name == "btrfs" else "usr/lib/") + name
+                for name in (*tool.FILES, *tool.STORAGE_TOOLS):
+                    path = ("usr/sbin/" if name in ("btrfs", "mdadm", "e2fsck", "debugfs") else "usr/lib/") + name
                     data = name.encode()
                     entry = tarfile.TarInfo(path)
                     entry.size = len(data)
@@ -96,6 +175,10 @@ class ArchiveTests(unittest.TestCase):
             manifest = tool.prepare_runtime_bundle(archive, {"buildnumber": "90080"}, dest,
                                                    {"pat_sha256": "1" * 64})
             self.assertTrue(tool.validate_bundle(dest, manifest))
+            self.assertEqual(set(manifest["storage_sha256"]), set(tool.STORAGE_TOOLS))
+            (dest / "mdadm").write_bytes(b"tampered")
+            with self.assertRaises(ValueError):
+                tool.validate_bundle(dest, manifest)
             with self.assertRaises(ValueError):
                 tool.prepare_runtime_bundle(archive, {}, dest, {"pat_sha256": "1" * 64})
 

@@ -1373,3 +1373,11 @@ msgstr "Il download del PAT DSM e il controllo possono richiedere diversi minuti
 #: disk-initialization-group
 msgid "A selected disk belongs to a Btrfs volume. Run a read-only check before initialization?"
 msgstr "Un disco selezionato appartiene a un volume Btrfs. Eseguire un controllo in sola lettura prima dell'inizializzazione?"
+
+#: disk-initialization-pool-cleanup
+msgid "DSM system metadata on surviving mirrors will be modified. Failure or power loss may prevent DSM boot or cause data loss. No automatic backup or rollback is provided."
+msgstr "I metadati di sistema DSM sui mirror rimanenti saranno modificati. Un errore o un'interruzione di corrente può impedire l'avvio di DSM o causare la perdita di dati. Non sono previsti backup o ripristino automatici."
+
+#: disk-initialization-pool-cleanup
+msgid "After initialization, verify the storage pool and system status in DSM."
+msgstr "Dopo l'inizializzazione, verificare il pool di archiviazione e lo stato del sistema in DSM."
