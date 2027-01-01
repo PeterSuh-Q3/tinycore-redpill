@@ -282,3 +282,49 @@ working 멤버 수를 확인한다. 각 멤버의 UUID와 슬롯이 일치하고
 단일 loop ext4 초기화도 확인했다. 기존 실제 풀 디스크는 삭제하지 않았다.
 실제 시스템 디스크/데이터 RAID 그룹의 파괴적 초기화와 초기화 후 DSM 풀 생성은
 아직 검증하지 않았다.
+
+### DSM 정상 제거와 Alpine 초기화 비교: 단일 디스크 SHR
+
+폐기 가능한 풀 2를 두 실기에서 각각 구성해 비교했다. 다음 장치명과 UUID는
+당시 시험값이며 재부팅이나 다른 시스템에 재사용하면 안 된다.
+
+* 45.159 DSM: `vg2`는 `/dev/md3`, 멤버는 `/dev/sata3p5`. RAID UUID는
+  `f416de2f:72e2d687:37994a5c:ccc9e25e`였다. `pvs`, `lvs`,
+  `mdadm -D /dev/md3`, `/proc/mdstat`로 식별했다.
+* 45.87 Alpine: `vg2`는 `/dev/md127`, 멤버는 80GiB `/dev/sdb5`,
+  로더는 `/dev/sdd`. RAID UUID는 `271e9297:737aa4b3:ba7c29cd:33c39d50`,
+  VG UUID는 `ePFFBW-Qag4-BbHG-Le1C-iN8V-4G5r-8DkawD`였다. 풀 1은
+  별도 디스크 두 개의 `/dev/md126` RAID1이었다.
+
+DSM에서 `/etc/space`, `/var/lib/space`, `/etc/lvm/backup`과 archive를
+보존하고 `SYNO.Storage.CGI.Pool`의 `pre_delete_check` 후 `delete`를
+`space_id="reuse_2"`, `force=true`로 호출했다. 비동기 처리 종료 후
+`/proc/mdstat`, `pvs`, `lvs`, 로그와 파일을 비교했다. 정상 제거는 볼륨과
+RAID를 정리하고 `volume_id`, `pool_id`, `md_id`, `pool_vg_id`를 해제했다.
+`/var/lib/space/space_resource`, `space_table`, `pool_compatibility`,
+`/etc/space/vspace_layer.conf`, `/etc/lvm/backup/vg2`가 변경됐으며,
+과거 이력은 남고 새 이력이 추가됐다. 이는 관찰된 파일이지 전체 내부 상태가
+이 파일들에 한정된다는 증거는 아니다.
+
+Alpine에서는 기존 헬퍼로 `recovery-plan /dev/sdd --group /dev/sdb`를
+생성해 VG·RAID와 UUID를 재확인하고 `recovery-apply /dev/sdd PLAN`을
+실행했다. `vgchange -an`, `mdadm --stop` 후 각 파티션 및 디스크에
+`wipefs --all --force --lock=nonblock`을 사용했다. 풀 1은 유지됐지만
+대상 디스크의 시스템·스왑 서명도 제거됐고, 남은 시스템 미러의 DSM 관리
+파일과 vg2 백업은 그대로였다. 이것은 데이터 파티션만 정리한 시험이 아니다.
+
+후속 시험에서 시스템 미러의 파일시스템 영역이 바이트 단위로 같은지
+비교하고 관리 파일을 백업했다. 원본과 같은 격리 이미지에서 풀 2의 네
+ID, 풀 객체, 호환성 항목, 볼륨 매핑 및 vg2 백업만 제거한 뒤 변경 블록의
+원본 일치를 확인하고 양쪽 미러에 적용했다. `wipefs` 및 RAID 슈퍼블록
+영역은 수정하지 않았고, 풀 1 객체 해시와 vg1 백업이 보존됐다. Alpine
+`e2fsck -fn`에서는 작업 전부터 DSM 파일시스템의 인덱스 경고가 있었으며
+수정 전후 비교에서 추가 경고는 확인되지 않았다. 이 검사는 DSM의 검사를
+대체하지 않는다. DSM 재부팅 후 저장소 API에서 풀 2와 누락 풀이 없고,
+풀 1 정상·볼륨 1 마운트·시스템 및 스왑 RAID 조립을 확인했다.
+
+이 시험의 블록 직접 적용은 일회성 실험이며 정규 구현 방식으로 승인된
+것이 아니다. DSM `mdadm`은 해당 0.90 메타데이터를 읽었으므로 같은 PAT의
+`mdadm`, `e2fsck`, `debugfs` 및 의존 라이브러리 추출과 호환성을 검증한다.
+정규화 전에는 정확한 UUID 연결, 백업·복구, RAID 전체 멤버, 실패 시 중단,
+DSM 재기동 및 다른 구성에서의 안전성을 별도 검증해야 한다.
