@@ -1385,3 +1385,43 @@ msgstr "DSM system metadata on surviving mirrors will be modified. Failure or po
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "After initialization, verify the storage pool and system status in DSM."
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "Checking selected devices"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "Copying system filesystem to temporary storage"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "Preparing DSM metadata"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "Checking temporary filesystem"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "Comparing system RAID mirrors"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "Writing and verifying DSM metadata"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "Deactivating selected RAID and LVM"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "Removing and verifying disk signatures"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "Initialization completed"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "Elapsed seconds:"

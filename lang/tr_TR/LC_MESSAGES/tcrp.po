@@ -1381,3 +1381,43 @@ msgstr "Kalan aynalardaki DSM sistem üst verileri değiştirilecektir. Hata vey
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "Başlatma sonrasında DSM'de depolama havuzunu ve sistem durumunu kontrol edin."
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "Seçili aygıtlar denetleniyor"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "Sistem dosya sistemi geçici alana kopyalanıyor"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "DSM meta verileri hazırlanıyor"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "Geçici dosya sistemi denetleniyor"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "Sistem RAID aynaları karşılaştırılıyor"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "DSM meta verileri yazılıyor ve doğrulanıyor"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "Seçili RAID ve LVM devre dışı bırakılıyor"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "Disk imzaları kaldırılıyor ve doğrulanıyor"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "Başlatma tamamlandı"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "Geçen saniye:"

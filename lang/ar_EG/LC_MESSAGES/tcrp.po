@@ -1381,3 +1381,43 @@ msgstr "ستتغير بيانات نظام DSM على النسخ المتبقي�
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "بعد التهيئة، تحقق من مجموعة التخزين وحالة النظام في DSM."
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "جارٍ فحص الأجهزة المحددة"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "جارٍ نسخ نظام ملفات النظام إلى مساحة مؤقتة"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "جارٍ إعداد بيانات DSM الوصفية"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "جارٍ فحص نظام الملفات المؤقت"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "جارٍ مقارنة مرايا RAID للنظام"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "جارٍ كتابة بيانات DSM الوصفية والتحقق منها"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "جارٍ تعطيل RAID وLVM المحددين"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "جارٍ إزالة توقيعات القرص والتحقق منها"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "اكتملت التهيئة"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "الثواني المنقضية:"

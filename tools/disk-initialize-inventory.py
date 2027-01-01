@@ -13,7 +13,38 @@ import sys
 import re
 import stat
 import tempfile
+import time
 from pathlib import Path
+
+
+class InitializationProgress:
+    """Machine-readable progress on stdout; normal diagnostic output remains intact."""
+    def __init__(self):
+        self.stage = None
+        self.started = self.last = time.monotonic()
+
+    def __call__(self, stage, percent, done=0, total=0):
+        now = time.monotonic()
+        if stage != self.stage:
+            self.stage, self.started, self.last = stage, now, 0
+        if self.last and now - self.last < 0.25 and done != total:
+            return
+        self.last = now
+        elapsed = max(now - self.started, 0.001)
+        if total and stage in ('copy', 'compare'):
+            detail = (f'{done / 1048576:.0f} / {total / 1048576:.0f} MiB, '
+                      f'{done / 1048576 / elapsed:.1f} MiB/s')
+        elif total:
+            detail = f'{done} / {total}'
+        else:
+            detail = f'{elapsed:.0f}s'
+        print(f'MSHELL_PROGRESS {min(100, max(0, int(percent)))} {stage} {detail}', flush=True)
+
+    def mirror(self, stage, done, total):
+        bounds = {'copy': (5, 40), 'prepare': (42, 42),
+                  'check': (45, 45), 'compare': (50, 80)}
+        low, high = bounds[stage]
+        self(stage, low + (high - low) * done / max(total, 1), done, total if high != low else 0)
 
 
 def run(*args):
@@ -281,7 +312,7 @@ def selected_pool_cleanup(data, loader, selected):
     return inspect_selected_pool_cleanup(data, loader, selected) if candidates else None
 
 
-def execute_pool_cleanup(plan, loader, selected):
+def execute_pool_cleanup(plan, loader, selected, progress=None):
     """Stage DSM metadata and update remaining mirrors; no automatic rollback."""
     module_path = Path(__file__).with_name("dsm-mirror-transaction.py")
     spec = importlib.util.spec_from_file_location("mshell_mirror_transaction", module_path)
@@ -338,11 +369,16 @@ def execute_pool_cleanup(plan, loader, selected):
         if "storage_sha256" not in manifest:
             raise RuntimeError("DSM storage tools unavailable")
         checker = [str(runtime / "ld-linux-x86-64.so.2"), "--library-path", str(runtime), str(runtime / "e2fsck")]
-        size, changes = mirror.stage_mirror_changes(devices, paths, plan["originals"], plan["edits"], checker)
+        size, changes = mirror.stage_mirror_changes(devices, paths, plan["originals"], plan["edits"], checker,
+                                                   progress.mirror if progress else None)
     if inspect_selected_pool_cleanup(inventory(), loader, selected) != plan:
         raise RuntimeError("pool or system identity changed during staging")
     print("Writing DSM metadata to %s system mirrors; no automatic rollback." % len(devices), flush=True)
+    if progress:
+        progress('write', 82)
     written = mirror.apply_verified_changes(devices, changes, size, recheck)
+    if progress:
+        progress('write', 88, len(devices), len(devices))
     print("Verified system mirror blocks: %s" % written, flush=True)
 
 
@@ -927,9 +963,11 @@ def initialize_disk(disk):
         raise RuntimeError("verification failed: " + disk["device"])
 
 
-def initialize_many(disks):
+def initialize_many(disks, progress=None):
     for index, disk in enumerate(disks):
         try:
+            if progress:
+                progress('wipe', 90 + 9 * index / len(disks), index, len(disks))
             initialize_disk(disk)
         except (OSError, ValueError, KeyError, RuntimeError) as error:
             print("FAILED or partially processed: " + disk["device"], flush=True)
@@ -937,6 +975,10 @@ def initialize_many(disks):
                 print("NOT PROCESSED: " + remaining["device"], flush=True)
             raise RuntimeError(str(error)) from error
         print("COMPLETED (unrecognized residual metadata cannot be excluded): " + disk["device"], flush=True)
+        if progress:
+            progress('wipe', 90 + 9 * (index + 1) / len(disks), index + 1, len(disks))
+    if progress:
+        progress('complete', 100)
 
 
 def main():
@@ -982,10 +1024,15 @@ def main():
             cleanup = selected_pool_cleanup(data, loader, requested)
             if cleanup != plan.get("pool_cleanup"):
                 raise RuntimeError("DSM pool cleanup plan changed; rescan")
+            progress = InitializationProgress()
+            progress('inspect', 0)
             if cleanup is not None:
-                execute_pool_cleanup(cleanup, loader, requested)
+                execute_pool_cleanup(cleanup, loader, requested, progress)
+            progress('deactivate', 89)
             deactivate_selected(data, fresh, plan.get("deactivation"))
-        initialize_many(fresh)
+        else:
+            progress = None
+        initialize_many(fresh, progress)
 
 
 if __name__ == "__main__":

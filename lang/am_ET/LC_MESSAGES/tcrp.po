@@ -1381,3 +1381,43 @@ msgstr "በቀሩት መስታወቶች ላይ ያለው የ DSM ስርዓት �
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "ካስጀመሩ በኋላ በ DSM ውስጥ የማከማቻ ገንዳውን እና የስርዓት ሁኔታን ያረጋግጡ።"
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "የተመረጡ መሣሪያዎችን በመፈተሽ ላይ"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "የስርዓት ፋይል ስርዓትን ወደ ጊዜያዊ ማከማቻ በመቅዳት ላይ"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "የDSM ሜታዳታ በማዘጋጀት ላይ"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "ጊዜያዊ ፋይል ስርዓትን በመፈተሽ ላይ"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "የስርዓት RAID መስተዋቶችን በማነጻጸር ላይ"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "የDSM ሜታዳታ በመጻፍ እና በማረጋገጥ ላይ"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "የተመረጡ RAID እና LVM በማሰናከል ላይ"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "የዲስክ ፊርማዎችን በማስወገድ እና በማረጋገጥ ላይ"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "ማስጀመር ተጠናቋል"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "ያለፉ ሰከንዶች:"

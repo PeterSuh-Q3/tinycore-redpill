@@ -1381,3 +1381,43 @@ msgstr "शेष मिरर पर DSM सिस्टम मेटाडे�
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "आरंभीकरण के बाद DSM में स्टोरेज पूल और सिस्टम की स्थिति जांचें।"
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "चुने गए उपकरणों की जाँच"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "सिस्टम फ़ाइल सिस्टम को अस्थायी स्थान पर कॉपी किया जा रहा है"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "DSM मेटाडेटा तैयार किया जा रहा है"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "अस्थायी फ़ाइल सिस्टम की जाँच"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "सिस्टम RAID मिरर की तुलना"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "DSM मेटाडेटा लिखना और सत्यापित करना"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "चुने गए RAID और LVM को निष्क्रिय करना"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "डिस्क हस्ताक्षर हटाना और सत्यापित करना"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "आरंभीकरण पूरा हुआ"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "बीते सेकंड:"

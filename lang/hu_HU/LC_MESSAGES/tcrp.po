@@ -1381,3 +1381,43 @@ msgstr "A megmaradó tükrök DSM-rendszermetaadatai módosulnak. Hiba vagy ára
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "Inicializálás után ellenőrizze a tárolókészletet és a rendszer állapotát a DSM-ben."
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "Kiválasztott eszközök ellenőrzése"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "Rendszerfájlrendszer másolása ideiglenes tárhelyre"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "DSM metaadatok előkészítése"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "Ideiglenes fájlrendszer ellenőrzése"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "Rendszer RAID tükrök összehasonlítása"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "DSM metaadatok írása és ellenőrzése"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "Kiválasztott RAID és LVM kikapcsolása"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "Lemezszignatúrák törlése és ellenőrzése"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "Inicializálás kész"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "Eltelt másodperc:"

@@ -1381,3 +1381,43 @@ msgstr "將修改剩餘鏡像上的 DSM 系統中繼資料。故障或斷電可�
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "初始化後，請在 DSM 中檢查儲存集區與系統狀態。"
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "檢查所選裝置"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "將系統檔案系統複製到暫存空間"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "準備 DSM 中繼資料"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "檢查暫存檔案系統"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "比較系統 RAID 鏡像"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "寫入並驗證 DSM 中繼資料"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "停用所選 RAID 和 LVM"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "移除並驗證磁碟簽章"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "初始化完成"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "經過秒數："

@@ -1381,3 +1381,43 @@ msgstr "ข้อมูลระบบ DSM บนมิเรอร์ที่�
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "หลังการเริ่มต้น ให้ตรวจสอบพูลจัดเก็บข้อมูลและสถานะระบบใน DSM"
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "กำลังตรวจสอบอุปกรณ์ที่เลือก"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "กำลังคัดลอกระบบไฟล์ไปยังพื้นที่ชั่วคราว"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "กำลังเตรียมข้อมูลเมตา DSM"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "กำลังตรวจสอบระบบไฟล์ชั่วคราว"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "กำลังเปรียบเทียบมิเรอร์ RAID ของระบบ"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "กำลังเขียนและตรวจสอบข้อมูลเมตา DSM"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "กำลังปิดใช้งาน RAID และ LVM ที่เลือก"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "กำลังลบและตรวจสอบลายเซ็นดิสก์"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "เริ่มต้นเสร็จสมบูรณ์"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "เวลาที่ผ่านไป (วินาที):"

@@ -11,6 +11,20 @@ spec.loader.exec_module(mirror)
 
 
 class MirrorTransactionTests(unittest.TestCase):
+    def test_sparse_copy_reports_actual_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'source'
+            source.write_bytes(bytes(8192))
+            events = []
+            fd = os.open(source, os.O_RDONLY)
+            try:
+                mirror.copy_sparse_filesystem(fd, root / 'copy', 8192,
+                                              lambda n, total: events.append((n, total)))
+            finally:
+                os.close(fd)
+            self.assertEqual(events[-1], (8192, 8192))
+
     def test_sparse_staging_and_checked_metadata_edits(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

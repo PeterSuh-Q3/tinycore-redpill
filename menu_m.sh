@@ -4217,6 +4217,7 @@ function diskInitializeSelectPool() {
 function diskInitializeMenu() {
   local tool="${MSHELL_DISK_INITIALIZE_HELPER:-/home/tc/tools/disk-initialize-inventory.py}" loader_path temp_dir selection index count
   local disk group title msg result idx name desc n paths_json plan_status group_mode group_details selection_scope
+  local line percent stage detail label
   local t_missing t_duplicate t_verified t_unverified t_inactive
   local -a options selected
   title="$(gettext 'tcrp' 'Initialize Disks (excluding loader)')"
@@ -4281,8 +4282,42 @@ function diskInitializeMenu() {
       fi
       dialog --title "$title" --cr-wrap --defaultno --yesno "$(gettext 'tcrp' 'Irreversible: initialize these entire disks? All partitions and data may be lost. This is not secure erasure.')\n$desc" 0 0 || continue
     fi
-    sudo -n python3 "$tool" recovery-apply "$loader_path" "$temp_dir/plan.json" >"$temp_dir/result" 2>&1
-    plan_status=$?
+    # Keep the complete diagnostics while feeding only progress events to the gauge.
+    # The operation runs independently of dialog: closing or losing the gauge
+    # must never terminate a writer midway through a disk operation.
+    (
+      sudo -n python3 -u "$tool" recovery-apply "$loader_path" "$temp_dir/plan.json" >"$temp_dir/result" 2>&1
+      printf '%s\n' "$?" >"$temp_dir/status"
+    ) &
+    local operation_pid=$! operation_started=$SECONDS
+    while true; do
+        line="$(awk '/^MSHELL_PROGRESS / { last=$0 } END { print last }' "$temp_dir/result" 2>/dev/null)"
+        if [[ "$line" =~ ^MSHELL_PROGRESS\ ([0-9]+)\ ([a-z]+)(\ (.*))?$ ]]; then
+          percent="${BASH_REMATCH[1]}"; stage="${BASH_REMATCH[2]}"; detail="${BASH_REMATCH[4]}"
+          case "$stage" in
+            inspect) label="$(gettext 'tcrp' 'Checking selected devices')" ;;
+            copy) label="$(gettext 'tcrp' 'Copying system filesystem to temporary storage')" ;;
+            prepare) label="$(gettext 'tcrp' 'Preparing DSM metadata')" ;;
+            check) label="$(gettext 'tcrp' 'Checking temporary filesystem')" ;;
+            compare) label="$(gettext 'tcrp' 'Comparing system RAID mirrors')" ;;
+            write) label="$(gettext 'tcrp' 'Writing and verifying DSM metadata')" ;;
+            deactivate) label="$(gettext 'tcrp' 'Deactivating selected RAID and LVM')" ;;
+            wipe) label="$(gettext 'tcrp' 'Removing and verifying disk signatures')" ;;
+            complete) label="$(gettext 'tcrp' 'Initialization completed')" ;;
+            *) label="" ;;
+          esac
+          [ -z "$label" ] || printf 'XXX\n%s\n%s\n%s\n%s %s\nXXX\n' "$percent" "$label" "$detail" "$(gettext 'tcrp' 'Elapsed seconds:')" "$((SECONDS - operation_started))"
+        else
+          printf 'XXX\n0\n%s\n%s %s\nXXX\n' "$(gettext 'tcrp' 'Checking selected devices')" "$(gettext 'tcrp' 'Elapsed seconds:')" "$((SECONDS - operation_started))"
+        fi
+        [ ! -s "$temp_dir/status" ] || break
+        kill -0 "$operation_pid" 2>/dev/null || break
+        sleep 1
+    done |
+      dialog --title "$title" --gauge "$(gettext 'tcrp' 'Checking selected devices')" 10 78 0
+    wait "$operation_pid" || true
+    plan_status="$(cat "$temp_dir/status" 2>/dev/null)"
+    [[ "$plan_status" =~ ^[0-9]+$ ]] || plan_status=1
     if [ "$plan_status" -eq 0 ]; then
       result="$(gettext 'tcrp' 'Initialization completed. Unrecognized residual metadata may remain.')"
       if jq -e '.pool_cleanup != null' "$temp_dir/plan.json" >/dev/null; then
@@ -4295,7 +4330,7 @@ function diskInitializeMenu() {
     fi
     dialog --title "$title" --msgbox "$result\n$(cat "$temp_dir/result")" 0 0
   done
-  rm -f "$temp_dir/inventory.json" "$temp_dir/error" "$temp_dir/choice" "$temp_dir/plan.json" "$temp_dir/result" "$temp_dir/group-details" "$temp_dir/pools.json" "$temp_dir/selected"
+  rm -f "$temp_dir/inventory.json" "$temp_dir/error" "$temp_dir/choice" "$temp_dir/plan.json" "$temp_dir/result" "$temp_dir/status" "$temp_dir/group-details" "$temp_dir/pools.json" "$temp_dir/selected"
   rmdir "$temp_dir" 2>/dev/null || true
 }
 

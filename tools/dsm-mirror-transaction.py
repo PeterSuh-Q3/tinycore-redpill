@@ -131,7 +131,7 @@ def ext4_filesystem_size(fd, partition_size):
     return size
 
 
-def copy_sparse_filesystem(source_fd, destination, filesystem_size):
+def copy_sparse_filesystem(source_fd, destination, filesystem_size, progress=None):
     """Copy filesystem bytes into a new sparse staging file, never the RAID tail."""
     if filesystem_size <= 0 or filesystem_size % 4096:
         raise ValueError("invalid filesystem size")
@@ -152,6 +152,8 @@ def copy_sparse_filesystem(source_fd, destination, filesystem_size):
             space = os.fstatvfs(fd)
             if space.f_bavail * space.f_frsize < 512 * 1024 * 1024:
                 raise OSError("insufficient staging space; leaving RAM reserve")
+            if progress:
+                progress(offset + count, filesystem_size)
         os.ftruncate(fd, filesystem_size)
         os.fsync(fd)
     finally:
@@ -202,7 +204,7 @@ def apply_staged_metadata(root, files, originals, edits):
             os.close(fd)
 
 
-def collect_mirror_changes(original, modified, mirrors, filesystem_size, max_changed_blocks=4096):
+def collect_mirror_changes(original, modified, mirrors, filesystem_size, max_changed_blocks=4096, progress=None):
     """Compare a staging image to all mirror preimages without writing them.
 
     Inputs are already-open, independently verified file descriptors. Only
@@ -224,6 +226,8 @@ def collect_mirror_changes(original, modified, mirrors, filesystem_size, max_cha
         for fd in mirrors:
             if os.pread(fd, count, base) != before:
                 raise ValueError("system mirror content differs")
+        if progress:
+            progress(base + count, filesystem_size)
         if before == after:
             continue
         for offset in range(0, count, 4096):
@@ -236,7 +240,7 @@ def collect_mirror_changes(original, modified, mirrors, filesystem_size, max_cha
     return changes
 
 
-def stage_mirror_changes(mirror_paths, files, originals, edits, checker=None):
+def stage_mirror_changes(mirror_paths, files, originals, edits, checker=None, progress=None):
     """Produce a block change set on a disposable sparse ext4 image only.
 
     This does not write to any mirror. Caller must separately establish device
@@ -262,13 +266,18 @@ def stage_mirror_changes(mirror_paths, files, originals, edits, checker=None):
         size = ext4_filesystem_size(fds[0], partition_sizes[0])
         if any(ext4_filesystem_size(fd, length) != size for fd, length in zip(fds, partition_sizes)):
             raise ValueError("system filesystem sizes differ")
-        copy_sparse_filesystem(fds[0], image, size)
+        copy_sparse_filesystem(fds[0], image, size,
+                               (lambda n, total: progress('copy', n, total)) if progress else None)
+        if progress:
+            progress('prepare', 0, 1)
         subprocess.run(["mount", "-t", "ext4", "-o", "loop,rw,noload", str(image), str(mountpoint)], check=True)
         mounted = True
         apply_staged_metadata(mountpoint, files, originals, edits)
         subprocess.run(["umount", str(mountpoint)], check=True)
         mounted = False
         if checker:
+            if progress:
+                progress('check', 0, 1)
             checked = subprocess.run([*checker, "-fn", str(image)], capture_output=True, text=True)
             if checked.returncode:
                 raise RuntimeError("DSM e2fsck rejected staging image: " + (checked.stdout + checked.stderr)[-2000:])
@@ -276,7 +285,8 @@ def stage_mirror_changes(mirror_paths, files, originals, edits, checker=None):
         try:
             if ext4_filesystem_size(staged, partition_sizes[0]) != size:
                 raise ValueError("staged filesystem boundary changed")
-            return size, collect_mirror_changes(fds[0], staged, fds, size)
+            return size, collect_mirror_changes(fds[0], staged, fds, size,
+                progress=(lambda n, total: progress('compare', n, total)) if progress else None)
         finally:
             os.close(staged)
     finally:

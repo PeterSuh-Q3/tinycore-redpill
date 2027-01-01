@@ -1381,3 +1381,43 @@ msgstr "Metadata sistem DSM pada cermin yang tersisa akan diubah. Kegagalan atau
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "Setelah inisialisasi, periksa pool penyimpanan dan status sistem di DSM."
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "Memeriksa perangkat terpilih"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "Menyalin sistem berkas ke penyimpanan sementara"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "Menyiapkan metadata DSM"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "Memeriksa sistem berkas sementara"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "Membandingkan cermin RAID sistem"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "Menulis dan memverifikasi metadata DSM"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "Menonaktifkan RAID dan LVM terpilih"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "Menghapus dan memverifikasi tanda tangan disk"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "Inisialisasi selesai"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "Detik berlalu:"

@@ -1381,3 +1381,43 @@ msgstr "Se modificarán los metadatos del sistema DSM en los espejos restantes. 
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "Después de inicializar, compruebe el grupo de almacenamiento y el estado del sistema en DSM."
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "Comprobando dispositivos seleccionados"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "Copiando el sistema de archivos a un espacio temporal"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "Preparando metadatos DSM"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "Comprobando el sistema de archivos temporal"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "Comparando espejos RAID del sistema"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "Escribiendo y verificando metadatos DSM"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "Desactivando RAID y LVM seleccionados"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "Eliminando y verificando firmas de disco"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "Inicialización completada"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "Segundos transcurridos:"

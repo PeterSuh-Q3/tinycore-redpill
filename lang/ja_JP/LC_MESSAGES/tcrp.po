@@ -1381,3 +1381,43 @@ msgstr "残るミラー上の DSM システム情報を変更します。障害�
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "初期化後、DSM でストレージプールとシステムの状態を確認してください。"
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "選択したデバイスを確認中"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "システムファイルシステムを一時領域にコピー中"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "DSM メタデータを準備中"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "一時ファイルシステムを確認中"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "システム RAID ミラーを比較中"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "DSM メタデータを書き込み検証中"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "選択した RAID と LVM を無効化中"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "ディスク署名を削除し検証中"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "初期化完了"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "経過秒数："

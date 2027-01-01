@@ -1384,3 +1384,43 @@ msgstr "남아 있는 미러의 DSM 시스템 관리 정보가 변경됩니다. 
 #: disk-initialization-pool-cleanup
 msgid "After initialization, verify the storage pool and system status in DSM."
 msgstr "초기화 후 DSM에서 스토리지 풀과 시스템 상태를 확인하십시오."
+
+#: disk-initialization-progress
+msgid "Checking selected devices"
+msgstr "선택한 장치 확인 중"
+
+#: disk-initialization-progress
+msgid "Copying system filesystem to temporary storage"
+msgstr "시스템 파일시스템을 임시 공간에 복사 중"
+
+#: disk-initialization-progress
+msgid "Preparing DSM metadata"
+msgstr "DSM 관리 정보 준비 중"
+
+#: disk-initialization-progress
+msgid "Checking temporary filesystem"
+msgstr "임시 파일시스템 검사 중"
+
+#: disk-initialization-progress
+msgid "Comparing system RAID mirrors"
+msgstr "시스템 RAID 미러 비교 중"
+
+#: disk-initialization-progress
+msgid "Writing and verifying DSM metadata"
+msgstr "DSM 관리 정보 기록 및 검증 중"
+
+#: disk-initialization-progress
+msgid "Deactivating selected RAID and LVM"
+msgstr "선택한 RAID 및 LVM 비활성화 중"
+
+#: disk-initialization-progress
+msgid "Removing and verifying disk signatures"
+msgstr "디스크 서명 제거 및 검증 중"
+
+#: disk-initialization-progress
+msgid "Initialization completed"
+msgstr "초기화 완료"
+
+#: disk-initialization-progress
+msgid "Elapsed seconds:"
+msgstr "경과 시간(초):"
